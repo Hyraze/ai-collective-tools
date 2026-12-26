@@ -1481,6 +1481,7 @@ Use these hashtags in search to filter out the tools
 - [Serplux](https://serplux.com/) - AI Growth Agents to Boost Traffic, Rankings & Sales - 24/7 `#paid`
 - [Surfer SEO](https://surferseo.com/) - SEO tool that helps users optimize their content for better search engine rankings. `#paid`
 - [The SEO Agent](https://www.theseoagent.ai) - Finds keywords with real search data, shows an outline to approve, writes a fact-checked article, publishes to WordPress, Webflow, Shopify, Ghost, and others, and has a hosted MCP server. `#paid` `#seo` `#mcp`
+- [Top10Gap](https://top10gap.com/) - YouTube SEO tool that audits the live Top-10 results for 320 buyer-intent keywords and scores stale or weak ranking videos with a 0-100 Hijack Score, with a free open dataset and a keyless read-only MCP server. `#freemium` `#seo` `#mcp`
 - [Verand](https://verand.ai/) - Writes articles from your own expertise, blocks non-compliant claims before they publish, and tracks your rankings and mentions in AI answers. `#paid` `#seo`
 
 **[⬆️ Back to Top](#table-of-contents)**
