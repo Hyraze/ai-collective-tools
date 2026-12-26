@@ -103,6 +103,7 @@ Use these hashtags in search to filter out the tools
 - [CarveRelief](https://carverelief.com/image-to-stl) - Convert a photo or drawing into a flat-backed relief STL for CNC carving or 3D printing. `#freemium`
 - [GET3D-Nvidia](https://nv-tlabs.github.io/GET3D/) - Generative 3D Textured Shapes from Images. `#free`
 - [Heroify](https://www.heroify.lol/) - Generate high-quality 3D graphics for landing pages. `#paid`
+- [itwalks](https://abdumutalipabay0.github.io/itwalks/) - 3D-printable robot dog that you change by telling your coding agent what you want; print files, shopping list and ESP32 program follow, with a walk found in simulation. `#opensource` `#free`
 - [Luphra](https://www.luphra.com/) - Prompt-to-matter: AI that turns prompts and sketches into editable 3D and physical products. `#freemium`
 - [Meshy](https://www.meshy.ai) - Create Stunning 3D Game Assets with AI `#free`
 - [Mint Modeler](https://mint.gg/) - AI 3D model generator, hosted remote MCP server (`https://mcp.mint.gg/mcp`), REST API, and 8,573+ free CC0 GLB 3D models `#freemium`
