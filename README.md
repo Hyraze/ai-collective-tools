@@ -831,6 +831,7 @@ Use these hashtags in search to filter out the tools
 
 ## Email Assistant
 
+- [Donezo Inbox](https://donezoinbox.com/) - Email client and hosted MCP server for Gmail and Microsoft inboxes, with search, draft replies, and send approval enabled by default. `#freemium` `#mcp`
 - [Rytr](https://rytr.me/) - AI writing assistant for fast, affordable, high-quality content. `#freemium`
 - [Superhuman](https://superhuman.com/) -Email client designed for Gmail, focusing on speed and productivity with features like AI email prioritization and instant actions `#paid`
 - [Zapier](https://zapier.com/blog/best-ai-email-assistant/) - Discover the top AI email assistants that streamline your inbox and supercharge your productivity. `#freemium`
