@@ -473,6 +473,7 @@ Use these hashtags in search to filter out the tools
 - [Miaoban Board](https://miaoban.com/) - Online space for graphic drawing and brainstorming. `#free`
 - [Midjourney](https://www.midjourney.com/) - AI art generator that creates stunning images from text prompts. `#paid`
 - [Miro AI](https://miro.com/ai/) - Collaborative mind mapping and visualizing ideas. `#free`
+- [Mova UI](https://mova-ui.com/) - Open-source React motion component library with 220+ interactive components, AI agent UI primitives, and a motion skill for Claude Code, Cursor, and Codex. `#free` `#opensource`
 - [Napkin AI](https://napkin.ai/) - Visual elements for business storytelling. `#free`
 - [Onlook](https://www.onlook.com) - An open-source visual editor that lets designers edit a real React codebase on a canvas, with changes landing as code and pull requests. `#free` `#opensource`
 - [Paintit.ai](https://paintit.ai/interior-ai/) - Paintit.ai is an AI-powered tool that enables users to generate unique AI interior visualizations in minutes `#free`
