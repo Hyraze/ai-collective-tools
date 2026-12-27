@@ -1317,6 +1317,7 @@ Use these hashtags in search to filter out the tools
 - [Arteon Tools](https://arteontools.com/ai-assistants) - Free MCP server that lets Claude, ChatGPT and other assistants convert about 1,200 units, count words, score readability, check WCAG contrast and convert colors. `#free` `#mcp`
 - [AUTOMATER.ai](https://automater.ai/) - Tray app that keeps track of every AI coding agent you run: a searchable library of past sessions, a flag when an agent is waiting on you, and usage across 9 providers. `#freemium`
 - [Calendly AI](https://calendly.com/) - AI-powered scheduling assistant for meetings and appointments. `#freemium`
+- [Can](https://can.zeeland.studio/) - Free local-first infinite canvas for notes, documents, flowcharts, and mind maps on Web and macOS, with an official MCP server for AI agents and an embeddable React SDK. `#free` `#mcp`
 - [Cloud One](https://yun.baidu.com/) - Baidu Netdisk document assistant and summary. `#free`
 - [DigestDiff](https://www.digestdiff.com/) - Codebase Insights Without Code Access with DigestDiff `#free`
 - [Ekamula](https://ekamula.com/) - Long-term memory for your AI that saves what matters as you work and recalls it in later chats; AI assistants connect through its hosted remote MCP server (https://mcp.ekamula.com/mcp, OAuth sign-in). `#mcp` `#free`
