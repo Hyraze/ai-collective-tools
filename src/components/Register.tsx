@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { Loader2, Github } from 'lucide-react';
 import { GoogleLogin } from '@react-oauth/google';
 import { useLocale } from '../lib/i18n';
+import { AUTH_REDIRECT_KEY, clearAuthRedirect, resolveAuthTarget, storeAuthRedirect } from '../lib/authRedirect';
 
 export default function Register() {
   const [name, setName] = useState('');
@@ -12,20 +13,29 @@ export default function Register() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { register, loginWithGoogle, loginWithGithub } = useAuth();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as any)?.from || sessionStorage.getItem('authRedirect') || '/';
+  const target = resolveAuthTarget((location.state as any)?.from || sessionStorage.getItem(AUTH_REDIRECT_KEY), locale);
+  const from = target.internal;
+  const goToTarget = () => {
+    clearAuthRedirect();
+    // GitHub OAuth returns to the registered English callback, so a stored
+    // localized target needs a full load to re-enter that locale's basename.
+    if (target.locale !== locale) window.location.assign(target.full);
+    else navigate(target.internal, { replace: true });
+  };
 
   useEffect(() => {
     const fromState = (location.state as any)?.from;
     if (fromState) {
-      sessionStorage.setItem('authRedirect', fromState);
-    } else {
-      // If we landed here without a target (e.g. sidebar login), clear any stale target
-      sessionStorage.removeItem('authRedirect');
+      storeAuthRedirect(fromState, locale);
+    } else if (!new URLSearchParams(window.location.search).has('code')) {
+      // Landed here without a target (e.g. sidebar login): clear stale target.
+      // An OAuth callback has no router state but must keep the stored one.
+      clearAuthRedirect();
     }
-  }, [location.state]);
+  }, [location.state, locale]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,8 +43,7 @@ export default function Register() {
     setLoading(true);
     try {
       await register(name, email, password);
-      sessionStorage.removeItem('authRedirect');
-      navigate(from, { replace: true });
+      goToTarget();
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -49,8 +58,7 @@ export default function Register() {
       setLoading(true);
       loginWithGithub(code)
         .then(() => {
-          sessionStorage.removeItem('authRedirect');
-          navigate(from, { replace: true });
+          goToTarget();
         })
         .catch(err => {
           setError(err.message);
@@ -67,6 +75,7 @@ export default function Register() {
       setError(t('githubNotConfigured'));
       return;
     }
+    storeAuthRedirect(target.full, locale);
     const redirectUri = `${window.location.origin  }/register`;
     window.location.href = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&scope=user:email`;
   };
@@ -87,7 +96,7 @@ export default function Register() {
           </h2>
           <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
             {t('or')}{' '}
-            <Link to="/login" className="font-bold text-amber-700 underline underline-offset-4 hover:text-amber-800 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-amber-300 dark:hover:text-amber-200">
+            <Link to="/login" state={{ from: target.full }} className="font-bold text-amber-700 underline underline-offset-4 hover:text-amber-800 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-amber-300 dark:hover:text-amber-200">
               {t('signInExisting')}
             </Link>
           </p>
@@ -113,8 +122,7 @@ export default function Register() {
                     setError('');
                     try {
                       await loginWithGoogle(credentialResponse.credential);
-                      sessionStorage.removeItem('authRedirect');
-                      navigate(from, { replace: true });
+                      goToTarget();
                     } catch (err: any) {
                       setError(err.message);
                     }
