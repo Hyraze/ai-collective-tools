@@ -22,6 +22,11 @@ We're thrilled to invite you to this our open-source community dedicated in crea
 
 **Star the repo if you find it useful.** Stars help collectiveai.tools reach more developers, which means every tool you add gets seen by more people.
 
+[![English](https://img.shields.io/badge/README-English-blue)](README.md) [![中文](https://img.shields.io/badge/README-%E4%B8%AD%E6%96%87-red)](README.zh-CN.md) [![中文网站](https://img.shields.io/badge/%E7%BD%91%E7%AB%99-%E4%B8%AD%E6%96%87-red)](https://collectiveai.tools/zh)
+
+**Sponsor:** [collectiveai.tools/sponsor](https://collectiveai.tools/sponsor) · hello@collectiveai.tools
+**Blog:** [collectiveai.tools/blog](https://collectiveai.tools/blog)
+
 ## Pricing
 
 Use these hashtags in search to filter out the tools
