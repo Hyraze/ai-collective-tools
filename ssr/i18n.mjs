@@ -29,13 +29,14 @@ export function localizePath(locale, path) {
 }
 
 // Chinese listing descriptions come from the backend: on zh pages, ai-tools
-// list/detail/leaderboard reads ask for them with lang=zh. Names and pricing
-// are unaffected (backend keeps them as contributed). Other locales and
-// endpoints (mcp, prompts, votes, admin, ...) pass through untouched, and
-// existing query params keep their exact encoding and order.
+// list/detail/leaderboard and MCP list/detail reads ask for them with
+// lang=zh. Names and pricing are unaffected (backend keeps them as
+// contributed). Other locales and endpoints (prompts, votes, admin, ...)
+// pass through untouched, and existing query params keep their exact
+// encoding and order.
 export function withAiToolsLang(endpoint, locale) {
   if (locale !== 'zh' || typeof endpoint !== 'string') return endpoint;
-  if (!/^\/api\/ai-tools(?:\/[^/?#]+)?(?:\?[^#]*)?(?:#.*)?$/.test(endpoint))
+  if (!/^\/api\/(?:ai-tools(?:\/[^/?#]+)?|mcp)(?:\?[^#]*)?(?:#.*)?$/.test(endpoint))
     return endpoint;
   const hashAt = endpoint.indexOf('#');
   const hash = hashAt === -1 ? '' : endpoint.slice(hashAt);

@@ -70,7 +70,7 @@ export function adaptHuggingFace(item: HuggingFaceItem, kind: HuggingFaceKind): 
 }
 
 async function getJson(url: string, signal: AbortSignal): Promise<any> {
-  // aiToolsEndpoint adds lang=zh on zh pages for ai-tools reads only;
+  // aiToolsEndpoint adds lang=zh on zh pages for ai-tools/MCP reads only;
   // search/browse for every other source passes through unchanged.
   const res = await fetch(aiToolsEndpoint(url), { signal });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);

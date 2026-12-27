@@ -178,10 +178,10 @@ describe('api', () => {
   });
 });
 
-describe('ai-tools lang=zh URL building', () => {
+describe('listing lang=zh URL building', () => {
   afterEach(() => window.history.pushState({}, '', '/'));
 
-  it('appends lang=zh to ai-tools list/detail/leaderboard/search on zh, preserving params', () => {
+  it('appends lang=zh to ai-tools and MCP list/detail/search on zh, preserving params', () => {
     expect(withAiToolsLang('/api/ai-tools?limit=12&sort=popular', 'zh'))
       .toBe('/api/ai-tools?limit=12&sort=popular&lang=zh');
     expect(withAiToolsLang('/api/ai-tools?limit=5&search=hello%20world', 'zh'))
@@ -195,7 +195,9 @@ describe('ai-tools lang=zh URL building', () => {
     expect(withAiToolsLang('/api/ai-tools?lang=zh&limit=5', 'zh')).toBe('/api/ai-tools?lang=zh&limit=5');
     for (const locale of ['en', 'es', 'hi', 'ja'])
       expect(withAiToolsLang('/api/ai-tools?limit=5', locale)).toBe('/api/ai-tools?limit=5');
-    expect(withAiToolsLang('/api/mcp?limit=5', 'zh')).toBe('/api/mcp?limit=5');
+    expect(withAiToolsLang('/api/mcp?limit=5', 'zh')).toBe('/api/mcp?limit=5&lang=zh');
+    expect(withAiToolsLang('/api/mcp?id=abc&limit=1', 'zh')).toBe('/api/mcp?id=abc&limit=1&lang=zh');
+    expect(withAiToolsLang('/api/mcp-server?limit=5', 'zh')).toBe('/api/mcp-server?limit=5');
     expect(withAiToolsLang('/api/prompts?limit=5', 'zh')).toBe('/api/prompts?limit=5');
     expect(withAiToolsLang('/api/ai-tools/votes/mine', 'zh')).toBe('/api/ai-tools/votes/mine');
     expect(withAiToolsLang('/api/ai-tools/abc123/vote', 'zh')).toBe('/api/ai-tools/abc123/vote');

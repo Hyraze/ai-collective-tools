@@ -16,7 +16,7 @@ export function usePublicData<T>(endpoint: string): T | undefined {
   const snapshot = useContext(PublicDataContext);
   const { pathname } = useLocation();
   const { locale } = useLocale();
-  // SSR stores zh ai-tools reads under their lang=zh endpoint; look up the
+  // SSR stores zh listing reads under their lang=zh endpoint; look up the
   // same key so hydration reuses the Chinese descriptions.
   const key = withAiToolsLang(endpoint, locale) as string;
   return snapshot?.path === pathname

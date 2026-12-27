@@ -390,7 +390,7 @@ async function loadBasePublicPage(path, getJson, query = {}, locale = 'en') {
     }
     if (path.startsWith('/mcp-catalog/')) {
       const result = await getJson(
-        `/api/mcp?id=${encodeURIComponent(path.split('/')[2])}&limit=1`
+        withAiToolsLang(`/api/mcp?id=${encodeURIComponent(path.split('/')[2])}&limit=1`, locale)
       );
       const server = array(result.data)[0];
       if (!server) return failure(path, 404);
@@ -420,7 +420,7 @@ async function loadBasePublicPage(path, getJson, query = {}, locale = 'en') {
     if (path === '/') {
       const [tools, mcp, prompts, skills, repos, stats] = await Promise.all([
         getJson(withAiToolsLang('/api/ai-tools?limit=12&sort=popular', locale)),
-        getJson('/api/mcp?limit=12&sort=popular').catch(() => null),
+        getJson(withAiToolsLang('/api/mcp?limit=12&sort=popular', locale)).catch(() => null),
         getJson('/api/prompts?limit=12&sort=rating').catch(() => null),
         getJson('/api/skills').catch(() => null),
         getJson('/api/trending-repos').catch(() => null),
@@ -463,7 +463,7 @@ async function loadBasePublicPage(path, getJson, query = {}, locale = 'en') {
       const result = await getJson(
         isTool
           ? withAiToolsLang(`/api/ai-tools?limit=48${category ? `&category=${encodeURIComponent(categorySlug)}` : ''}`, locale)
-          : '/api/mcp?limit=20'
+          : withAiToolsLang('/api/mcp?limit=20', locale)
       );
       const allItems = array(result.data);
       const items = category
