@@ -101,7 +101,7 @@ describe('shared public React rendering', () => {
     ],
     [
       '/prompts',
-      '/api/prompts?limit=500&sort=rating',
+      '/api/prompts?limit=10&page=1&sort=fabric',
       {
         prompts: [
           {

@@ -13,7 +13,6 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { useAuth } from '../context/AuthContext';
 import { cn } from '../lib/utils';
-import { fabricFirst } from '../lib/promptsOrder';
 import { useLocale } from '@/lib/i18n';
 
 interface Prompt {
@@ -36,8 +35,7 @@ interface CommunityPromptsProps {
   showHeader?: boolean;
 }
 
-const PROMPT_FETCH_LIMIT = 500;
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 10;
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500';
@@ -46,41 +44,60 @@ const CommunityPrompts: React.FC<CommunityPromptsProps> = ({ showHeader = true }
   const { user } = useAuth();
   const { t } = useLocale();
   const sourceLabel = (source: string) => (source === 'user' ? t('promptSourceUser') : source);
-  const initial = usePublicData<{ prompts: Prompt[]; total?: number }>(`/api/prompts?limit=${PROMPT_FETCH_LIMIT}&sort=rating`);
+  // Initial load is one page of 10 (SSR snapshot when present); Load more
+  // appends the next server page. Search and source filter are server-side.
+  const initial = usePublicData<{ prompts: Prompt[]; total?: number }>(`/api/prompts?limit=${PAGE_SIZE}&page=1&sort=fabric`);
   const [prompts, setPrompts] = useState<Prompt[]>(initial?.prompts ?? []);
   const [total, setTotal] = useState(initial?.total ?? initial?.prompts.length ?? 0);
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(!initial);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [search, setSearch] = useState('');
   const [copyId, setCopyId] = useState<string | null>(null);
   const [activeFilter, setActiveFilter] = useState<'all' | 'user' | 'fabric' | 'anthropic'>('all');
+  const requestSeq = useRef(0);
+  const skipFirstFetch = useRef(Boolean(initial));
 
-  const fetchPrompts = useCallback(async () => {
+  const fetchPage = useCallback(async (nextPage: number, append: boolean) => {
+    const seq = ++requestSeq.current;
+    if (append) setLoadingMore(true); else setLoading(true);
     try {
-      setLoading(!initial);
+      const isDefault = activeFilter === 'all' && search.trim() === '';
       const query = new URLSearchParams({
-        limit: String(PROMPT_FETCH_LIMIT),
-        sort: 'rating'
+        limit: String(PAGE_SIZE),
+        page: String(nextPage),
+        // Default view pins Fabric first server-side; search/filter rank by votes.
+        sort: isDefault ? 'fabric' : 'rating',
       });
-      if (search) query.append('search', search);
+      if (search.trim()) query.append('search', search.trim());
+      if (activeFilter !== 'all') query.append('source', activeFilter);
 
       const res = await fetch(`/api/prompts?${query.toString()}`);
       const data = await res.json();
-      if (data.prompts) {
-        setPrompts(data.prompts);
-        setTotal(typeof data.total === 'number' ? data.total : data.prompts.length);
-      }
+      if (seq !== requestSeq.current || !data.prompts) return;
+      setPrompts(prev => append
+        ? [...prev, ...data.prompts.filter((p: Prompt) => !prev.some(existing => existing._id === p._id))]
+        : data.prompts);
+      setTotal(typeof data.total === 'number' ? data.total : data.prompts.length);
+      setPage(nextPage);
     } catch (err) {
-
       console.error('Failed to fetch prompts:', err);
     } finally {
-      setLoading(false);
+      if (seq === requestSeq.current) {
+        setLoading(false);
+        setLoadingMore(false);
+      }
     }
-  }, [search, initial]);
+  }, [search, activeFilter]);
 
   useEffect(() => {
-    fetchPrompts();
-  }, [fetchPrompts]);
+    if (skipFirstFetch.current) {
+      skipFirstFetch.current = false;
+      return;
+    }
+    const timer = window.setTimeout(() => fetchPage(1, false), search ? 300 : 0);
+    return () => window.clearTimeout(timer);
+  }, [fetchPage, search]);
 
   const handleVote = async (id: string, value: 1 | -1) => {
     if (!user) {
@@ -108,7 +125,7 @@ const CommunityPrompts: React.FC<CommunityPromptsProps> = ({ showHeader = true }
     } catch (err) {
 
       console.error('Vote failed:', err);
-      fetchPrompts(); // Revert
+      setPrompts(prev => prev.map(p => p._id === id ? { ...p, rating: p.rating - value } : p));
     }
   };
 
@@ -153,39 +170,37 @@ const CommunityPrompts: React.FC<CommunityPromptsProps> = ({ showHeader = true }
     }, { replace: true });
   }, [setSearchParams]);
 
-  // Deep link /prompts?prompt=<id>: open that prompt once loaded (SSR snapshot
-  // covers first Fabric page; client fetch covers the rest), expanding the
-  // visible list so its row is highlighted/scrolled into view.
+  // Deep link /prompts?prompt=<id>: open from loaded rows when present,
+  // otherwise fetch just that one prompt by id (no full-library load).
   useEffect(() => {
     if (!deepLinkId || handledDeepLink.current === deepLinkId) return;
-    const ordered = fabricFirst(prompts);
-    const index = ordered.findIndex((prompt) => prompt._id === deepLinkId);
-    if (index === -1) {
-      if (total > 0 && prompts.length >= total) closePrompt();
+    if (selectedPrompt?._id === deepLinkId) {
+      handledDeepLink.current = deepLinkId;
       return;
     }
+    const loaded = prompts.find((prompt) => prompt._id === deepLinkId);
+    if (loaded) {
+      handledDeepLink.current = deepLinkId;
+      setSelectedPrompt(loaded);
+      return;
+    }
+    if (loading) return;
     handledDeepLink.current = deepLinkId;
-    setSelectedPrompt(ordered[index]);
-    setVisibleCount((count) => Math.max(count, index + 1));
-    const timer = window.setTimeout(() => {
-      document.getElementById(`prompt-${deepLinkId}`)?.scrollIntoView({ block: 'center' });
-    }, 50);
-    return () => window.clearTimeout(timer);
-  }, [deepLinkId, prompts, total, closePrompt]);
+    let cancelled = false;
+    fetch(`/api/prompts?limit=1&id=${encodeURIComponent(deepLinkId)}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (cancelled) return;
+        const prompt = data.prompts?.[0];
+        if (prompt) setSelectedPrompt({ ...prompt, tags: prompt.tags ?? [], votes: prompt.votes ?? [] });
+        else closePrompt();
+      })
+      .catch(() => { if (!cancelled) closePrompt(); });
+    return () => { cancelled = true; };
+  }, [deepLinkId, prompts, loading, selectedPrompt, closePrompt]);
 
-  // Default view: Fabric prompts pinned on top (stable, rating order kept
-  // within groups). Search/filter views keep the API order untouched.
   const isDefaultView = activeFilter === 'all' && search.trim() === '';
-  const filteredPrompts = activeFilter === 'all'
-    ? (isDefaultView ? fabricFirst(prompts) : prompts)
-    : prompts.filter(p => p.source === activeFilter);
-  const fabricCount = filteredPrompts.filter(p => p.source === 'fabric').length;
-  const visiblePrompts = filteredPrompts.slice(0, visibleCount);
-  const displayCount = isDefaultView ? Math.max(total, filteredPrompts.length) : filteredPrompts.length;
-
-  useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
-  }, [search, activeFilter]);
+  const hasMore = prompts.length < total;
 
   return (
     <section className="relative text-zinc-950 dark:text-zinc-50">
@@ -245,20 +260,20 @@ const CommunityPrompts: React.FC<CommunityPromptsProps> = ({ showHeader = true }
       <div className="mx-auto max-w-5xl px-4 pb-24 sm:px-6 lg:px-8">
         {loading ? (
              <div role="status" className="animate-pulse py-20 text-center text-zinc-500 dark:text-zinc-400">{t('loadingPrompts')}</div>
-        ) : filteredPrompts.length === 0 ? (
+        ) : prompts.length === 0 ? (
              <div className="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-16 text-center text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
                 {t('noPromptsFound')}
              </div>
         ) : (
             <>
             <p className="mb-4 text-sm text-zinc-500 dark:text-zinc-400">
-              {t(isDefaultView && fabricCount > 0 ? 'promptsCountFabric' : 'promptsCountRanked', { count: displayCount.toLocaleString() })}
+              {t(isDefaultView ? 'promptsCountFabric' : 'promptsCountRanked', { count: total.toLocaleString() })}
             </p>
             <ol
               aria-label={t('promptsRankedLabel')}
               className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-[4px_4px_0_rgb(23_19_10/0.08)] dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900"
             >
-                {visiblePrompts.map((prompt, index) => (
+                {prompts.map((prompt, index) => (
                     <li
                         key={prompt._id}
                         id={`prompt-${prompt._id}`}
@@ -349,14 +364,15 @@ const CommunityPrompts: React.FC<CommunityPromptsProps> = ({ showHeader = true }
                     </li>
                 ))}
             </ol>
-            {visibleCount < filteredPrompts.length && (
+            {hasMore && (
               <div className="mt-6 text-center">
                 <p className="mb-3 text-sm text-zinc-500 dark:text-zinc-400">
-                  {t('showingOf', { shown: visiblePrompts.length.toLocaleString(), total: filteredPrompts.length.toLocaleString() })}
+                  {t('showingOf', { shown: prompts.length.toLocaleString(), total: total.toLocaleString() })}
                 </p>
                 <button
                   type="button"
-                  onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+                  onClick={() => fetchPage(page + 1, true)}
+                  disabled={loadingMore}
                   className={cn('inline-flex h-11 items-center rounded-md border border-zinc-300 bg-white px-5 text-sm font-black text-zinc-950 transition-colors hover:border-amber-500 hover:bg-amber-400/10 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50', focusRing)}
                 >
                   {t('showMorePrompts')}

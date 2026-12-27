@@ -1,83 +1,91 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import CommunityPrompts from './CommunityPrompts';
 
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
 
-function makePrompts() {
-  const fabric = Array.from({ length: 267 }, (_, i) => ({
-    _id: `f${i}`,
-    title: `Fabric Prompt ${i + 1}`,
-    description: 'Fabric pattern',
+function makePrompt(i: number, source = 'fabric') {
+  return {
+    _id: `${source[0]}${i}`,
+    title: `${source[0].toUpperCase()}${source.slice(1)} Prompt ${i + 1}`,
+    description: `${source} pattern`,
     content: 'content',
-    tags: ['fabric'],
-    source: 'fabric',
+    tags: [source],
+    source,
     rating: 0,
     votes: [],
     createdAt: '2026-12-24T00:00:00.000Z',
-  }));
-  const anthropic = Array.from({ length: 64 }, (_, i) => ({
-    _id: `a${i}`,
-    title: `Anthropic Prompt ${i + 1}`,
-    description: 'Anthropic prompt',
-    content: 'content',
-    tags: ['anthropic'],
-    source: 'anthropic',
-    rating: 100 - i,
-    votes: [],
-    createdAt: '2026-12-24T00:00:00.000Z',
-  }));
-  const user = [
-    {
-      _id: 'u1',
-      title: 'User Prompt',
-      description: 'User prompt',
-      content: 'content',
-      tags: [],
-      source: 'user',
-      rating: 999,
-      votes: [],
-      createdAt: '2026-12-24T00:00:00.000Z',
-    },
-  ];
-  // API rating order: user/anthropic first, Fabric buried — page must re-pin.
-  return [...user, ...anthropic, ...fabric];
+  };
 }
 
-describe('CommunityPrompts Fabric ordering', () => {
-  it('fetches limit=500, pins all Fabric first, counts 332, and paginates rendering', async () => {
-    const prompts = makePrompts();
-    const fetcher = vi.fn(async (url: string) => ({
+// Server-shaped mock: honors limit/page/source/search/id like the Go API.
+function mockApi() {
+  const fabric = Array.from({ length: 267 }, (_, i) => makePrompt(i, 'fabric'));
+  const anthropic = Array.from({ length: 64 }, (_, i) => makePrompt(i, 'anthropic'));
+  const all = [...fabric, ...anthropic, makePrompt(0, 'user')];
+  const fetcher = vi.fn(async (url: string) => {
+    const params = new URLSearchParams(url.split('?')[1] ?? '');
+    const limit = Number(params.get('limit') ?? 10);
+    const page = Number(params.get('page') ?? 1);
+    let rows = all;
+    if (params.get('id')) rows = all.filter((p) => p._id === params.get('id'));
+    if (params.get('source')) rows = rows.filter((p) => p.source === params.get('source'));
+    if (params.get('search')) {
+      const q = params.get('search')!.toLowerCase();
+      rows = rows.filter((p) => p.title.toLowerCase().includes(q));
+    }
+    return {
       ok: true,
-      json: async () => ({ prompts, total: 332 }),
-      url,
-    }));
-    vi.stubGlobal('fetch', fetcher);
+      json: async () => ({
+        prompts: rows.slice((page - 1) * limit, page * limit),
+        total: rows.length,
+      }),
+    };
+  });
+  vi.stubGlobal('fetch', fetcher);
+  return fetcher;
+}
 
+describe('CommunityPrompts pagination', () => {
+  it('loads only 10 first, then appends the next page on Load more', async () => {
+    const fetcher = mockApi();
     render(<CommunityPrompts showHeader={false} />, { wrapper: MemoryRouter });
 
     expect(await screen.findByText(/332 prompts — Fabric first/)).toBeInTheDocument();
-    expect(fetcher).toHaveBeenCalledWith('/api/prompts?limit=500&sort=rating');
-
-    const headings = screen.getAllByRole('heading', { level: 3 });
-    expect(headings).toHaveLength(50);
-    expect(headings[0]).toHaveTextContent('Fabric Prompt 1');
-    expect(headings[49]).toHaveTextContent('Fabric Prompt 50');
-    expect(screen.queryByText('Anthropic Prompt 1')).toBeNull();
+    expect(fetcher).toHaveBeenCalledWith('/api/prompts?limit=10&page=1&sort=fabric');
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(10);
+    expect(screen.getByText(/Showing 10 of 332/)).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Show more prompts' }));
-    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(100);
-    expect(screen.getByText(/Showing 100 of 332/)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(20));
+    expect(fetcher).toHaveBeenCalledWith('/api/prompts?limit=10&page=2&sort=fabric');
+    expect(screen.getByText(/Showing 20 of 332/)).toBeInTheDocument();
   });
 
-  it('deep link opens the prompt modal, expands list, and closing clears the param', async () => {
-    const prompts = makePrompts();
-    vi.stubGlobal('fetch', vi.fn(async () => ({
-      ok: true,
-      json: async () => ({ prompts, total: 332 }),
-    })));
+  it('searches and filters by source on the server', async () => {
+    const fetcher = mockApi();
+    render(<CommunityPrompts showHeader={false} />, { wrapper: MemoryRouter });
+    await screen.findByText(/332 prompts/);
+
+    await userEvent.click(screen.getByRole('button', { name: 'anthropic' }));
+    await waitFor(() =>
+      expect(fetcher).toHaveBeenCalledWith('/api/prompts?limit=10&page=1&sort=rating&source=anthropic'),
+    );
+    expect(await screen.findByText(/64 prompts/)).toBeInTheDocument();
+    expect(screen.getByText('Anthropic Prompt 1')).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText('Search prompts'), 'Prompt 2');
+    await waitFor(() =>
+      expect(fetcher).toHaveBeenCalledWith(
+        '/api/prompts?limit=10&page=1&sort=rating&search=Prompt+2&source=anthropic',
+      ),
+    );
+  });
+
+  it('deep link fetches just that prompt by id and opens the modal', async () => {
+    const fetcher = mockApi();
     const LocationProbe = () => {
       const location = useLocation();
       return <div data-testid="location">{location.pathname + location.search}</div>;
@@ -89,20 +97,18 @@ describe('CommunityPrompts Fabric ordering', () => {
       </MemoryRouter>,
     );
 
-    // a0 is Anthropic #1, beyond the first 50 Fabric rows in default order.
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Anthropic Prompt 1' })).toBeInTheDocument();
-    expect(screen.getByTestId('location')).toHaveTextContent('/prompts?prompt=a0');
-    expect(document.getElementById('prompt-a0')).not.toBeNull();
+    expect(fetcher).toHaveBeenCalledWith('/api/prompts?limit=1&id=a0');
+    // List still shows only the first page of 10 behind the modal.
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(10);
 
     await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByTestId('location')).toHaveTextContent(/^\/prompts$/);
   });
 
-  it('opens instantly from router state while the full list is still loading', () => {
-    // Homepage click: prompt content already loaded there, passed via state.
-    // List fetch never resolves — modal must not wait for limit=500.
+  it('opens instantly from router state while the first page is still loading', () => {
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
     const prompt = {
       _id: 'p1', title: 'Instant Prompt', description: 'desc', content: 'full content here',

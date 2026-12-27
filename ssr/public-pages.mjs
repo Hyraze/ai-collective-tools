@@ -61,20 +61,14 @@ const array = value => {
   if (!Array.isArray(value)) throw new Error('Invalid public data');
   return value;
 };
-// Matches the React default view: Fabric prompts first, stable within groups.
-const fabricFirst = prompts => [
-  ...prompts.filter(p => p?.source === 'fabric'),
-  ...prompts.filter(p => p?.source !== 'fabric'),
-];
-// Hydration snapshot for /prompts: first page only (Fabric-first) + total.
-// Embedding all 332 full prompt bodies would bloat HTML by >1MB; the client
-// refetches limit=500 after hydration for filter/search/show-more.
+// Hydration snapshot for /prompts: first page of 10 (Fabric-first, sorted
+// server-side) + total. Load more/search/filter fetch further pages.
 export const trimPromptsSnapshot = (endpoint, data) => {
-  if (!endpoint.startsWith('/api/prompts?limit=500') || !Array.isArray(data?.prompts))
+  if (!endpoint.startsWith('/api/prompts?limit=10') || !Array.isArray(data?.prompts))
     return data;
   return {
     ...data,
-    prompts: fabricFirst(data.prompts).slice(0, 50),
+    prompts: data.prompts.slice(0, 10),
     total: typeof data.total === 'number' ? data.total : data.prompts.length,
   };
 };
@@ -509,18 +503,21 @@ async function loadBasePublicPage(path, getJson, query = {}, locale = 'en') {
       );
     }
     if (path === '/prompts') {
-      // No source filter exists upstream, so fetch the full library (332 today,
-      // limit=500) and pin Fabric first; render only the first page in HTML.
-      const result = await getJson('/api/prompts?limit=500&sort=rating');
-      const all = fabricFirst(array(result.prompts));
+      // First page of 10 only, Fabric-first sorted server-side; the Fabric
+      // count comes from a limit=1 source-filtered total.
+      const [result, fabricResult] = await Promise.all([
+        getJson('/api/prompts?limit=10&page=1&sort=fabric'),
+        getJson('/api/prompts?limit=1&source=fabric').catch(() => null),
+      ]);
+      const all = array(result.prompts);
       const total = typeof result.total === 'number' ? result.total : all.length;
-      const fabricCount = all.filter(prompt => prompt?.source === 'fabric').length;
+      const fabricCount = typeof fabricResult?.total === 'number' ? fabricResult.total : all.filter(prompt => prompt?.source === 'fabric').length;
       return page(
         path,
         'Community AI Prompts | Collective AI Tools',
         'Discover, rate, and share AI prompts for coding, writing, and productivity.',
         `<h1>Prompts Library</h1><p>${total.toLocaleString('en-US')} prompts — Fabric first (${fabricCount.toLocaleString('en-US')} Fabric patterns), then ranked by community votes.</p>${all
-          .slice(0, 50)
+          .slice(0, 10)
           .map(prompt =>
             heading(
               prompt.title,
