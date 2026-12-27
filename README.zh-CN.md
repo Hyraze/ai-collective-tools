@@ -6,9 +6,9 @@
 
 > AI 工具与 MCP 服务器的开放索引。定价经审核，排名靠实力。
 
-**1,800+ AI 工具 · 1,200+ MCP 服务器**，另有提示词、智能体技能与热门仓库。所有工具与 MCP 服务器的描述均已翻译为简体中文。
-
 [![English](https://img.shields.io/badge/README-English-blue)](README.md) [![中文](https://img.shields.io/badge/README-%E4%B8%AD%E6%96%87-red)](README.zh-CN.md) [![中文网站](https://img.shields.io/badge/%E7%BD%91%E7%AB%99-%E4%B8%AD%E6%96%87-red)](https://collectiveai.tools/zh)
+
+**1,800+ AI 工具 · 1,200+ MCP 服务器**，另有提示词、智能体技能与热门仓库。所有工具与 MCP 服务器的描述均已翻译为简体中文。
 
 🌐 [中文网站](https://collectiveai.tools/zh) · [English site](https://collectiveai.tools) · [博客](https://collectiveai.tools/blog) · [提交工具](https://collectiveai.tools/submit) · [智能体 / MCP](https://collectiveai.tools/agents)
 

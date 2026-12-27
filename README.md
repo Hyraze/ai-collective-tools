@@ -16,13 +16,11 @@ We're thrilled to invite you to this our open-source community dedicated in crea
 ![GitHub license](https://img.shields.io/github/license/hanishrao/collective-ai-tools)
 ![GitHub issues](https://img.shields.io/github/issues/hanishrao/collective-ai-tools)
 ![GitHub pull requests](https://img.shields.io/github/issues-pr/hanishrao/collective-ai-tools)
-[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2FHyraze%2Fai-collective-tools.svg?type=small)](https://app.fossa.com/projects/git%2Bgithub.com%2FHyraze%2Fai-collective-tools?ref=badge_small) [![Telegram](https://img.shields.io/badge/Telegram-2CA5E0?style=flat&logo=telegram&logoColor=white)](https://t.me/collectiveaitools)
+[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2FHyraze%2Fai-collective-tools.svg?type=small)](https://app.fossa.com/projects/git%2Bgithub.com%2FHyraze%2Fai-collective-tools?ref=badge_small) [![Telegram](https://img.shields.io/badge/Telegram-2CA5E0?style=flat&logo=telegram&logoColor=white)](https://t.me/collectiveaitools) [![English](https://img.shields.io/badge/README-English-blue)](README.md) [![中文](https://img.shields.io/badge/README-%E4%B8%AD%E6%96%87-red)](README.zh-CN.md) [![中文网站](https://img.shields.io/badge/%E7%BD%91%E7%AB%99-%E4%B8%AD%E6%96%87-red)](https://collectiveai.tools/zh)
 
 [![Product Hunt](https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=419835&theme=light)](https://www.producthunt.com/posts/ai-collective-tools)
 
 **Star the repo if you find it useful.** Stars help collectiveai.tools reach more developers, which means every tool you add gets seen by more people.
-
-[![English](https://img.shields.io/badge/README-English-blue)](README.md) [![中文](https://img.shields.io/badge/README-%E4%B8%AD%E6%96%87-red)](README.zh-CN.md) [![中文网站](https://img.shields.io/badge/%E7%BD%91%E7%AB%99-%E4%B8%AD%E6%96%87-red)](https://collectiveai.tools/zh)
 
 **Sponsor:** [collectiveai.tools/sponsor](https://collectiveai.tools/sponsor) · hello@collectiveai.tools
 **Blog:** [collectiveai.tools/blog](https://collectiveai.tools/blog)
