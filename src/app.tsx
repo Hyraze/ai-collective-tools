@@ -10,6 +10,7 @@ import Navigation from './components/Navigation';
 import Footer from './components/Footer';
 import ErrorBoundary from './components/ErrorBoundary';
 import BackToTop from './components/BackToTop';
+import ScrollToTop from './components/ScrollToTop';
 import DiscoverPage from './components/discover/DiscoverPage';
 import FavoritesNotice from './components/FavoritesNotice';
 import PwaManager from './components/pwa/PwaManager';
@@ -149,6 +150,7 @@ function App() {
 
   return (
     <ErrorBoundary>
+      <ScrollToTop />
       <div className="min-h-screen bg-[#fbf8ef] text-zinc-950 dark:bg-[#100e0a] dark:text-zinc-50 flex flex-col">
         <Navigation currentPath={location.pathname} />
         <FavoritesNotice />
