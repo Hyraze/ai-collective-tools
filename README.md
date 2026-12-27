@@ -1335,6 +1335,7 @@ Use these hashtags in search to filter out the tools
 - [Can](https://can.zeeland.studio/) - Free local-first infinite canvas for notes, documents, flowcharts, and mind maps on Web and macOS, with an official MCP server for AI agents and an embeddable React SDK. `#free` `#mcp`
 - [Cloud One](https://yun.baidu.com/) - Baidu Netdisk document assistant and summary. `#free`
 - [DigestDiff](https://www.digestdiff.com/) - Codebase Insights Without Code Access with DigestDiff `#free`
+- [doffice](https://doffice.ai/) - Runs your AI team from WhatsApp: Claude Code, ChatGPT, Grok and Muse share one task board through a single MCP address, review each other's work and ask you before important steps. `#freemium` `#mcp`
 - [Ekamula](https://ekamula.com/) - Long-term memory for your AI that saves what matters as you work and recalls it in later chats; AI assistants connect through its hosted remote MCP server (https://mcp.ekamula.com/mcp, OAuth sign-in). `#mcp` `#free`
 - [Enhanciar](https://enhanciar.in/) - A company brain that answers from your Slack, Gmail, Notion and Drive with the source, then drafts the reply or ticket for you to approve. `#paid`
 - [Fellou](https://fellou.ai) - An agentic browser that plans and carries out multi-step web tasks for you, billed in a usage credit called Sparks. `#freemium`
