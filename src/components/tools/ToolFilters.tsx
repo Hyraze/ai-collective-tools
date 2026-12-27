@@ -2,6 +2,10 @@ import React, { useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { Category, Tag } from '../../types/tools';
 import { Select } from '../ui/select';
+import { useLocale } from '@/lib/i18n';
+// @ts-ignore shared plain-JS module
+import { translateCategory } from '../../../ssr/i18n.mjs';
+
 
 interface ToolFiltersProps {
   searchTerm: string;
@@ -30,6 +34,7 @@ const ToolFilters: React.FC<ToolFiltersProps> = ({
   allTags,
   onClearFilters
 }) => {
+  const { locale, t } = useLocale();
   const [showAllTags, setShowAllTags] = useState(false);
 
   // Split tags into "Quick" (top 15) and "All" (rest)
@@ -64,10 +69,10 @@ const ToolFilters: React.FC<ToolFiltersProps> = ({
               value={selectedCategory}
               onChange={onCategoryChange}
               options={[
-                { value: '', label: 'All Categories' },
+                { value: '', label: t('allCategories') },
                 ...allCategories.map(c => ({
                   value: c.id,
-                  label: `${c.name} (${c.tools.length})`
+                  label: `${translateCategory(locale, c.name)} (${c.tools.length})`
                 }))
               ]}
               buttonClassName="py-3"

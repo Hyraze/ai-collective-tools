@@ -6,6 +6,10 @@ import {
   filterCategories,
   type CategoryOption,
 } from './form';
+import { useLocale } from '@/lib/i18n';
+// @ts-ignore shared plain-JS module
+import { translateCategory } from '../../../ssr/i18n.mjs';
+
 
 function CategoryOptions({
   available,
@@ -18,6 +22,7 @@ function CategoryOptions({
   selectedIds: string[];
   onSelect: (id: string) => void;
 }) {
+  const { locale } = useLocale();
   if (available.length === 0) {
     return (
       <div className='p-3 text-center text-sm text-zinc-500 dark:text-zinc-400'>
@@ -45,7 +50,7 @@ function CategoryOptions({
           onClick={() => onSelect(cat._id)}
           className='w-full px-4 py-2 text-left text-sm text-zinc-700 transition-colors hover:bg-amber-50 hover:text-zinc-950 focus:outline-hidden focus-visible:bg-amber-50 dark:text-zinc-200 dark:hover:bg-amber-400/10 dark:hover:text-zinc-50 dark:focus-visible:bg-amber-400/10'
         >
-          {cat.name}
+          {translateCategory(locale, cat.name)}
         </button>
       ))}
     </>
@@ -63,6 +68,7 @@ export function CategoryPicker({
   available: CategoryOption[];
   onChange: (ids: string[]) => void;
 }) {
+  const { locale } = useLocale();
   const inputId = useId();
   const [search, setSearch] = useState('');
   const [isOpen, setIsOpen] = useState(false);
@@ -89,7 +95,7 @@ export function CategoryPicker({
                 key={cat._id}
                 className='inline-flex items-center gap-1 rounded-full border border-zinc-950 bg-zinc-950 px-3 py-1 text-sm font-bold text-amber-300 dark:border-amber-400 dark:bg-amber-400 dark:text-zinc-950'
               >
-                {cat.name}
+                {translateCategory(locale, cat.name)}
                 <button
                   type='button'
                   aria-label={`Remove ${cat.name}`}

@@ -25,7 +25,7 @@ import {
 } from './structured-data.mjs';
 import {
   ABOUT_I18N, FAQ_I18N, LOCALES, alternateLinks, localeByCode, localizePath,
-  pageMeta, parseLocalePath, t, translateCategory, withAiToolsLang,
+  pageMeta, parseLocalePath, t, translateCategory, translatePricing, withAiToolsLang,
 } from './i18n.mjs';
 import { BLOG_DESCRIPTION, blogIndexJsonLd, blogPostingJsonLd } from './blog.mjs';
 import { loadBlogPosts } from './blog-loader.mjs';
@@ -78,11 +78,13 @@ export const trimPromptsSnapshot = (endpoint, data) => {
     total: typeof data.total === 'number' ? data.total : data.prompts.length,
   };
 };
-const names = value =>
+// Display-only category/pricing labels; listing names never translate.
+const names = (value, locale, translate) =>
   Array.isArray(value)
     ? value
         .map(item => (typeof item === 'string' ? item : item.name))
         .filter(Boolean)
+        .map(name => (translate ? translate(locale, name) : name))
         .join(', ')
     : '';
 const safeUrl = value => {
@@ -109,13 +111,13 @@ const list = (title, items) =>
         `<ul>${items.map(item => `<li>${escape(item)}</li>`).join('')}</ul>`
       )
     : '';
-const cards = (items, href) =>
-  `<ul class="public-cards">${items.map(item => `<li><h3>${href(item) ? `<a href="${escape(href(item))}">${escape(item.name || item.title)}</a>` : escape(item.name || item.title)}</h3><p>${escape(clean(item.description || item.subtitle || ''))}</p>${item.categories ? `<p>${escape(names(item.categories))}</p>` : ''}${item.pricing ? `<p>${escape(names(item.pricing))}</p>` : ''}</li>`).join('')}</ul>`;
-const optionalCards = (title, items, href) =>
+const cards = (items, href, locale = 'en') =>
+  `<ul class="public-cards">${items.map(item => `<li><h3>${href(item) ? `<a href="${escape(href(item))}">${escape(item.name || item.title)}</a>` : escape(item.name || item.title)}</h3><p>${escape(clean(item.description || item.subtitle || ''))}</p>${item.categories ? `<p>${escape(names(item.categories, locale, translateCategory))}</p>` : ''}${item.pricing ? `<p>${escape(names(item.pricing, locale, translatePricing))}</p>` : ''}</li>`).join('')}</ul>`;
+const optionalCards = (title, items, href, locale = 'en') =>
   heading(
     title,
     Array.isArray(items)
-      ? cards(items.slice(0, 12), href)
+      ? cards(items.slice(0, 12), href, locale)
       : '<p>This section is temporarily unavailable.</p>'
   );
 
@@ -366,17 +368,17 @@ async function loadBasePublicPage(path, getJson, query = {}, locale = 'en') {
       const description = clean(tool.description);
       const pricingSource = safeUrl(tool.pricingUrl);
       const content =
-        `<h1>${escape(tool.name)}</h1><p>${escape(description)}</p><p>${escape(names(tool.categories))}</p>${externalLink(tool.website || tool.url, 'Visit website')}` +
+        `<h1>${escape(tool.name)}</h1><p>${escape(description)}</p><p>${escape(names(tool.categories, locale, translateCategory))}</p>${externalLink(tool.website || tool.url, 'Visit website')}` +
         list('Ideal use cases', tool.useCases) +
         list('Limitations', tool.limitations) +
         list('Examples', tool.examples) +
         list('Alternatives', tool.alternatives) +
         heading(
           'Pricing',
-          `<p>${escape(names(tool.pricing))}</p><p>${escape(tool.pricingDetails || '')}</p><p>${tool.pricingCheckedAt && pricingSource ? `Pricing checked by contributor on ${escape(tool.pricingCheckedAt)}.` : 'No pricing verification date provided.'} Check the provider for current plans.</p>${externalLink(pricingSource || tool.website || tool.url, 'Check pricing source')}`
+          `<p>${escape(names(tool.pricing, locale, translatePricing))}</p><p>${escape(tool.pricingDetails || '')}</p><p>${tool.pricingCheckedAt && pricingSource ? `Pricing checked by contributor on ${escape(tool.pricingCheckedAt)}.` : 'No pricing verification date provided.'} Check the provider for current plans.</p>${externalLink(pricingSource || tool.website || tool.url, 'Check pricing source')}`
         ) +
         (result.related?.length
-          ? heading('Related tools', cards(result.related, toolLink))
+          ? heading('Related tools', cards(result.related, toolLink, locale))
           : '');
       return page(
         path,
@@ -437,15 +439,13 @@ async function loadBasePublicPage(path, getJson, query = {}, locale = 'en') {
           heading('What pricing checked means', '<p>Contributors declare Free, Freemium, Paid, or Open Source, and reviewers check the tag against the live product before merge. Confirm current plans with the provider.</p>') +
           heading(
             'Tools',
-            cards(array(tools.data), toolLink) +
+            cards(array(tools.data), toolLink, locale) +
               '<a href="/tools">Browse all tools</a>'
           ) +
-          optionalCards('MCP servers', mcp?.data, mcpLink) +
-          optionalCards('Prompts', prompts?.prompts, () => '/prompts') +
-          optionalCards('Skills', skills?.data, item => safeUrl(item.repo)) +
-          optionalCards('Trending repositories', repos?.data, item =>
-            safeUrl(item.link)
-          ),
+          optionalCards('MCP servers', mcp?.data, mcpLink, locale) +
+          optionalCards('Prompts', prompts?.prompts, () => '/prompts', locale) +
+          optionalCards('Skills', skills?.data, item => safeUrl(item.repo), locale) +
+          optionalCards('Trending repositories', repos?.data, item => safeUrl(item.link), locale),
         homeStructuredData()
       );
     }
@@ -495,7 +495,7 @@ async function loadBasePublicPage(path, getJson, query = {}, locale = 'en') {
         pagePath,
         `${title} | Collective AI Tools`,
         description,
-        `<h1>${escape(title)}</h1><p>${escape(description)}</p>${cards(items, isTool ? toolLink : mcpLink)}`,
+        `<h1>${escape(title)}</h1><p>${escape(description)}</p>${cards(items, isTool ? toolLink : mcpLink, locale)}`,
         listStructuredData(
           title,
           pagePath,

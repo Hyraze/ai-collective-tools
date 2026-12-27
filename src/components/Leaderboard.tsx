@@ -13,6 +13,10 @@ import { cleanToolDescription, toolPath } from '@/lib/toolDetails';
 import { fetchLeaderboard, LEADERBOARD_ENDPOINT, type RankedTool } from '@/lib/leaderboard';
 import SEO from './SEO';
 import { Button } from './ui/button';
+import { useLocale } from '@/lib/i18n';
+// @ts-ignore shared plain-JS module
+import { translateCategory } from '../../ssr/i18n.mjs';
+
 import { ListingLogo } from './listing/ListingLogo';
 import { PricingBadge } from './listing/PricingBadge';
 import { listStructuredData } from '../../ssr/structured-data.mjs';
@@ -57,6 +61,7 @@ function VoteButton({
 }
 
 function Rankings({ onRetry }: { onRetry: () => void }) {
+  const { locale } = useLocale();
   const { user } = useAuth();
   const [votes, setVotes] = useState<VoteMap>({});
   const saved = useRef<VoteMap>({});
@@ -225,7 +230,7 @@ function Rankings({ onRetry }: { onRetry: () => void }) {
               <div className='col-span-3 row-start-3 flex min-w-0 flex-nowrap items-center gap-x-2 overflow-hidden font-mono text-xs sm:mt-1 sm:flex-wrap sm:text-[11px] text-zinc-500'>
                 {Boolean(tool.categories?.length) && (
                   <span className='break-words'>
-                    {tool.categories?.map(category => category.name).join(' · ')}
+                    {tool.categories?.map(category => translateCategory(locale, category.name)).join(' · ')}
                   </span>
                 )}
                 {Boolean(tool.categories?.length) && tool.pricing?.[0]?.name && (

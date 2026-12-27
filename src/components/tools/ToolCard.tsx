@@ -6,6 +6,10 @@ import { toolPath } from '@/lib/toolDetails';
 import { ListingLogo } from '@/components/listing/ListingLogo';
 import { PricingBadge } from '@/components/listing/PricingBadge';
 import { cn } from '@/lib/utils';
+import { useLocale } from '@/lib/i18n';
+// @ts-ignore shared plain-JS module
+import { translateCategory } from '../../../ssr/i18n.mjs';
+
 
 interface ToolCardProps {
   tool: Tool;
@@ -27,7 +31,9 @@ const ToolCard: React.FC<ToolCardProps> = ({
   onTrackClick,
   isComparing = false,
   onCompareToggle,
-}) => (
+}) => {
+  const { locale } = useLocale();
+  return (
   <article className="group relative grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1.5 border-b border-black/8 bg-white px-4 py-4 transition-colors last:border-b-0 hover:bg-amber-50/70 dark:border-white/8 dark:bg-[#14120e] dark:hover:bg-amber-400/5 sm:flex sm:min-h-[76px] sm:items-center sm:gap-4 sm:px-4 sm:py-3">
     {rank !== undefined && (
       <span aria-label={`Rank ${rank}`} className={cn('hidden w-8 shrink-0 text-center font-mono text-sm font-black tabular-nums sm:block', rank <= 3 ? 'text-amber-600 dark:text-amber-300' : 'text-zinc-400 dark:text-zinc-500')}>
@@ -51,7 +57,7 @@ const ToolCard: React.FC<ToolCardProps> = ({
       </div>
       <p className="col-span-3 row-start-2 line-clamp-3 text-[15px] leading-snug text-zinc-700 dark:text-zinc-300 sm:mt-0.5 sm:line-clamp-1 sm:text-sm sm:text-zinc-600 sm:dark:text-zinc-400">{tool.description}</p>
       <div className="col-span-3 row-start-3 flex min-w-0 flex-nowrap items-center gap-x-2 overflow-hidden font-mono text-xs sm:mt-1 sm:flex-wrap sm:text-[11px] text-zinc-500">
-        {tool.category && <span className="truncate">{tool.category}</span>}
+        {tool.category && <span className="truncate">{translateCategory(locale, tool.category)}</span>}
         {tool.category && tool.pricing && <span aria-hidden="true">·</span>}
         <PricingBadge pricing={tool.pricing} className="shrink-0 px-1.5 py-px text-[11px] sm:text-[10px]" />
         {tool.tags.filter((tag) => tag.toLowerCase() !== tool.pricing?.toLowerCase()).slice(0, 2).map((tag) => (
@@ -93,6 +99,7 @@ const ToolCard: React.FC<ToolCardProps> = ({
       </span>
     </div>
   </article>
-);
+  );
+};
 
 export default ToolCard;

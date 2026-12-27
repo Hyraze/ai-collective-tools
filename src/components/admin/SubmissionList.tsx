@@ -27,7 +27,9 @@ interface Submission {
     category?: string;
     categories?: string[];
     pricing?: string;
+    language?: string;
   };
+  language?: string;
   user: {
     name: string;
     email: string;
@@ -424,6 +426,14 @@ export default function SubmissionList() {
                                         {submission.type === 'mcp' ? <Code className="h-3 w-3" /> : <Wrench className="h-3 w-3" />}
                                         {submission.type === 'mcp' ? 'MCP Server' : submission.type === 'client' ? 'MCP Client' : 'AI Tool'}
                                     </Badge>
+                                    {(() => {
+                                      const language = (submission.language || submission.data.language || '').trim();
+                                      return language && language.toLowerCase() !== 'en' ? (
+                                        <Badge variant="outline" title={`Submitted in ${language}`}>
+                                          {language}
+                                        </Badge>
+                                      ) : null;
+                                    })()}
                                     {(submission.submitterPendingCount ?? 0) > 1 && (
                                       <span
                                         title={submission.submitterTotalCount ? `${submission.submitterTotalCount} total submissions from this submitter` : undefined}

@@ -29,6 +29,10 @@ import {
 } from 'lucide-react';
 import SEO from './SEO';
 import { Loader2 } from 'lucide-react';
+import { useLocale } from '@/lib/i18n';
+// @ts-ignore shared plain-JS module
+import { translateCategory } from '../../ssr/i18n.mjs';
+
 
 const PricingCell: React.FC<{ tool: AITool }> = ({ tool }) => (
   <TableCell className="text-center">
@@ -104,6 +108,7 @@ const ToolSummaryCard: React.FC<{ tool: AITool; ringClass: string; accentClass: 
 );
 
 const ComparisonPage: React.FC = () => {
+  const { locale } = useLocale();
   const { comparisonId } = useParams<{ comparisonId: string }>();
   const [tools, setTools] = useState<AITool[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -240,14 +245,14 @@ const ComparisonPage: React.FC = () => {
                   <TableCell className="text-center">
                     <div className="flex flex-wrap justify-center gap-1">
                       {toolA.categories && toolA.categories.length > 0
-                        ? toolA.categories.map(c => <span key={c._id} className={chip}>{c.name}</span>)
+                        ? toolA.categories.map(c => <span key={c._id} className={chip}>{translateCategory(locale, c.name)}</span>)
                         : <span className={chip}>General</span>}
                     </div>
                   </TableCell>
                   <TableCell className="text-center">
                     <div className="flex flex-wrap justify-center gap-1">
                       {toolB.categories && toolB.categories.length > 0
-                        ? toolB.categories.map(c => <span key={c._id} className={chip}>{c.name}</span>)
+                        ? toolB.categories.map(c => <span key={c._id} className={chip}>{translateCategory(locale, c.name)}</span>)
                         : <span className={chip}>General</span>}
                     </div>
                   </TableCell>

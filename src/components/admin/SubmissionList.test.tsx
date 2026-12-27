@@ -303,3 +303,14 @@ it('preselects the submitted pricing tier and sends the chosen slug on approve',
     body: JSON.stringify({ categories: ['dev'], pricingTier: 'paid' }),
   })));
 });
+
+it('shows a language badge only for non-English submissions', async () => {
+  submissionsOverride = [
+    makeSubmission({ _id: 'zh', data: { name: 'Chinese Tool' }, language: 'zh' }),
+    makeSubmission({ _id: 'en', data: { name: 'English Tool' }, language: 'en' }),
+    makeSubmission({ _id: 'none', data: { name: 'Default Tool' } }),
+  ];
+  render(<SubmissionList />);
+  expect(await screen.findByText('zh')).toBeInTheDocument();
+  expect(screen.queryByText('en')).not.toBeInTheDocument();
+});

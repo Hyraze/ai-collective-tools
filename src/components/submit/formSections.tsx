@@ -21,6 +21,10 @@ import {
   type ResourceFlags,
   type SubmitFormData,
 } from './form';
+import { useLocale } from '@/lib/i18n';
+// @ts-ignore shared plain-JS module
+import { translateCategory, translatePricing } from '../../../ssr/i18n.mjs';
+
 
 const TABS: {
   id: ActiveTab;
@@ -271,6 +275,7 @@ function SkillCategoryField({
   value: string;
   onChange: FieldChange;
 }) {
+  const { locale } = useLocale();
   if (!isSkill) return null;
 
   return (
@@ -280,7 +285,7 @@ function SkillCategoryField({
         onChange={val => onChange('skillCategory', val)}
         options={SKILL_CATEGORIES.map(c => ({
           value: c.value,
-          label: c.label,
+          label: translateCategory(locale, c.label),
         }))}
         buttonClassName={SELECT_BUTTON_CLASS}
       />
@@ -322,6 +327,7 @@ function PricingField({
   tiers: PricingTier[];
   onChange: FieldChange;
 }) {
+  const { locale } = useLocale();
   if (!isTool) return null;
 
   return (
@@ -329,7 +335,7 @@ function PricingField({
       <Select
         value={value}
         onChange={val => onChange('pricing', val)}
-        options={pricingOptions(tiers)}
+        options={pricingOptions(tiers).map(o => ({ ...o, label: translatePricing(locale, o.label) }))}
         placeholder='Select pricing'
         buttonClassName={SELECT_BUTTON_CLASS}
       />

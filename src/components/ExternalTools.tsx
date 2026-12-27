@@ -14,6 +14,10 @@ import PageHeader from './PageHeader';
 import { useFavorites } from '@/hooks/useFavorites';
 
 import { useNavigate } from 'react-router-dom';
+import { useLocale } from '@/lib/i18n';
+// @ts-ignore shared plain-JS module
+import { translateCategory } from '../../ssr/i18n.mjs';
+
 
 // Helpers
 const CLICKS_KEY = 'toolClicks';
@@ -49,6 +53,7 @@ const ExternalTools: React.FC = () => {
   const { favorites, toggleFavorite: toggleFavStorage, canSave } = useFavorites('tool');
   const [comparingTools, setComparingTools] = useState<Tool[]>([]);
   const navigate = useNavigate();
+  const { locale } = useLocale();
 
   // Actions
   const toggleCompare = (tool: Tool) => {
@@ -295,7 +300,7 @@ const ExternalTools: React.FC = () => {
                     <section key={category.id} id={category.id} className="scroll-mt-24">
                       <div className="flex items-center gap-3 mb-6">
                         <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-                          {category.name}
+                          {translateCategory(locale, category.name)}
                         </h2>
                         <span className="px-2.5 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-sm font-medium text-gray-600 dark:text-gray-400">
                           {category.tools.length}

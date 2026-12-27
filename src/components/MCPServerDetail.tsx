@@ -12,6 +12,10 @@ import { recordResourceClick, recordResourceView } from '@/lib/engagement';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
 import { ListingLogo } from './listing/ListingLogo';
+import { useLocale } from '@/lib/i18n';
+// @ts-ignore shared plain-JS module
+import { translateCategory } from '../../ssr/i18n.mjs';
+
 import { BadgeEmbed } from './badge/BadgeEmbed';
 import {
   ArrowLeft,
@@ -231,6 +235,7 @@ const ContributorCTA: React.FC<{ serverName: string; githubUrl?: string }> = ({ 
 );
 
 const MCPServerDetail: React.FC = () => {
+  const { locale } = useLocale();
   const { serverId } = useParams<{ serverId: string }>();
   const navigate = useNavigate();
   
@@ -500,7 +505,7 @@ const MCPServerDetail: React.FC = () => {
             )}
             {languageName && <span className={chipClass}>{languageName}</span>}
             <span className={chipClass}>{server.type}</span>
-            {categoryName && <span className={chipClass}>{categoryName}</span>}
+            {categoryName && <span className={chipClass}>{translateCategory(locale, categoryName)}</span>}
             {server.location && <span className={chipClass}>{server.location}</span>}
             {server.license && <span className={chipClass}>{server.license}</span>}
           </div>

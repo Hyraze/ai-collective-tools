@@ -3,6 +3,10 @@ import { usePublicData } from '@/context/PublicDataContext';
 import { Link } from 'react-router-dom';
 import { withUtm } from '@/lib/outbound';
 import { sanitizeUrl } from '@/lib/sanitizeUrl';
+import { useLocale } from '@/lib/i18n';
+// @ts-ignore shared plain-JS module
+import { translateCategory } from '../../ssr/i18n.mjs';
+
 import {
   Search,
   Star,
@@ -72,6 +76,7 @@ function formatStars(n: number): string {
 }
 
 const SkillsMarketplace: React.FC = () => {
+  const { locale } = useLocale();
   const initial = usePublicData<SkillsResponse>('/api/skills');
   const [skills, setSkills] = useState<Skill[]>(initial?.data ?? []);
   const [categories, setCategories] = useState<SkillCategory[]>(initial?.categories ?? []);
@@ -200,7 +205,7 @@ const SkillsMarketplace: React.FC = () => {
                   }`}
                 >
                   <Icon className="h-3 w-3" />
-                  {cat.name}
+                  {translateCategory(locale, cat.name)}
                 </button>
               );
             })}
@@ -293,7 +298,7 @@ const SkillsMarketplace: React.FC = () => {
                         {/* Category, language, tags & compatible agents */}
                         <p className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
                           <span className="font-bold text-amber-700 dark:text-amber-300">
-                            {categories.find((c) => c.id === skill.category)?.name || skill.category}
+                            {translateCategory(locale, categories.find((c) => c.id === skill.category)?.name || skill.category)}
                           </span>
                           <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">·</span>
                           <span>{skill.sourceLang}</span>

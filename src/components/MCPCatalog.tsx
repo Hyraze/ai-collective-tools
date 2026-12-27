@@ -30,8 +30,13 @@ import { fetchMCPServers, fetchFilters, MCPServer, FilterOption } from '@/lib/ap
 import { Select } from './ui/select';
 import { ListingLogo } from './listing/ListingLogo';
 import { Link } from 'react-router-dom';
+import { useLocale } from '@/lib/i18n';
+// @ts-ignore shared plain-JS module
+import { translateCategory } from '../../ssr/i18n.mjs';
+
 
 const MCPCatalog: React.FC = () => {
+  const { locale, t } = useLocale();
   const [params] = useSearchParams();
   // Filter States
   const [searchTerm, setSearchTerm] = useState(() => params.get('q') || '');
@@ -136,7 +141,7 @@ const MCPCatalog: React.FC = () => {
           <p className="mt-0.5 line-clamp-1 text-sm text-zinc-600 dark:text-zinc-400">{server.description}</p>
           <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 font-mono text-[11px] text-zinc-500">
             <span className="inline-flex items-center gap-1"><User aria-hidden="true" className="h-3 w-3" />{server.author}</span>
-            {server.categories?.[0]?.name && <span className="truncate">{server.categories[0].name}</span>}
+            {server.categories?.[0]?.name && <span className="truncate">{translateCategory(locale, server.categories[0].name)}</span>}
             {(server.stars || 0) > 0 && <span className="font-bold text-amber-700 dark:text-amber-300">★ {server.stars?.toLocaleString()}</span>}
             {server.tags?.slice(0, 2).map((tag) => <span key={tag} className="hidden truncate sm:inline">#{tag}</span>)}
           </div>
@@ -229,8 +234,8 @@ const MCPCatalog: React.FC = () => {
                       setPage(1);
                   }}
                   options={[
-                    { value: 'all', label: 'All Categories' },
-                    ...categories.map(cat => ({ value: cat.slug, label: cat.name }))
+                    { value: 'all', label: t('allCategories') },
+                    ...categories.map(cat => ({ value: cat.slug, label: translateCategory(locale, cat.name) }))
                   ]}
                   buttonClassName="w-full h-10 border-gray-200 dark:border-gray-700 bg-transparent"
                 />

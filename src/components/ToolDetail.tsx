@@ -25,6 +25,10 @@ import { ListingLogo } from './listing/ListingLogo';
 import { PricingBadge } from './listing/PricingBadge';
 import { BadgeEmbed } from './badge/BadgeEmbed';
 import { Button } from './ui/button';
+import { useLocale } from '@/lib/i18n';
+// @ts-ignore shared plain-JS module
+import { translateCategory } from '../../ssr/i18n.mjs';
+
 
 const surface =
   'rounded-lg border border-black/10 bg-white dark:border-white/10 dark:bg-[#14120e]';
@@ -74,6 +78,7 @@ function LoadedTool({ tool, related }: { tool: AITool; related: AITool[] }) {
       active = false;
     };
   }, [tool._id]);
+  const { locale } = useLocale();
   const website = toolWebsite(tool.website || tool.url);
   const description = cleanToolDescription(tool.description);
   const pricingUrl = toolWebsite(tool.pricingUrl);
@@ -115,7 +120,7 @@ function LoadedTool({ tool, related }: { tool: AITool; related: AITool[] }) {
                     to={`/?q=${encodeURIComponent(tool.categories[0].name)}`}
                     className='rounded-sm font-semibold hover:text-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:hover:text-amber-300'
                   >
-                    {tool.categories[0].name}
+                    {translateCategory(locale, tool.categories[0].name)}
                   </Link>
                 </li>
               </>
@@ -151,7 +156,7 @@ function LoadedTool({ tool, related }: { tool: AITool; related: AITool[] }) {
                   key={c._id}
                   className='inline-flex items-center rounded-[3px] border border-black/10 bg-white px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wide text-zinc-600 dark:border-white/10 dark:bg-[#14120e] dark:text-zinc-300'
                 >
-                  {c.name}
+                  {translateCategory(locale, c.name)}
                 </span>
               ))}
             </div>

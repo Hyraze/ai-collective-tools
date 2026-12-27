@@ -3,11 +3,16 @@ import { fetchAITools, fetchFilters, fetchMCPServers, type FilterOption } from '
 import type { BadgeKind } from '@/lib/badge';
 import SEO from '../SEO';
 import { BadgeEmbed, WidgetEmbed } from './BadgeEmbed';
+import { useLocale } from '@/lib/i18n';
+// @ts-ignore shared plain-JS module
+import { translateCategory, translatePricing } from '../../../ssr/i18n.mjs';
+
 
 type Pick = { kind: BadgeKind; id: string; name: string; meta: string };
 const card = 'rounded-lg border border-black/10 bg-white p-5 dark:border-white/10 dark:bg-[#14120e] sm:p-6';
 
 export default function BadgePage() {
+  const { locale } = useLocale();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Pick[]>([]);
   const [selected, setSelected] = useState<Pick | null>(null);
@@ -38,7 +43,7 @@ export default function BadgePage() {
             kind: 'tool' as const,
             id: t._id,
             name: t.name,
-            meta: `Tool · ${t.pricing?.map(p => p.name).join(', ') || 'Listed'}`,
+            meta: `Tool · ${t.pricing?.map(p => translatePricing(locale, p.name)).join(', ') || 'Listed'}`,
           })),
           ...(mcp?.data || []).map(s => ({
             kind: 'mcp' as const,
@@ -115,7 +120,7 @@ export default function BadgePage() {
               className='w-full rounded-md border border-black/15 bg-[#fbf8ef] px-3 py-2.5 dark:border-white/15 dark:bg-[#100e0a]'
             >
               {(categories.length ? categories : [{ _id: 'dev', name: 'Developer Tools', slug: 'developer-tools' }]).map(c => (
-                <option key={c._id} value={c.slug}>{c.name}</option>
+                <option key={c._id} value={c.slug}>{translateCategory(locale, c.name)}</option>
               ))}
             </select>
             <BadgeEmbed kind='category' id={category} />
