@@ -8,7 +8,14 @@ import type { DiscoverGroup } from './types';
 import { useAllFavorites } from '@/hooks/useFavorites';
 import { useLocale } from '@/lib/i18n';
 
+const NOUN_KEYS: Record<string, string> = {
+  tool: 'nounTool', mcp: 'nounMcp', prompt: 'nounPrompt', skill: 'nounSkill',
+  repo: 'nounRepo', model: 'nounModel', dataset: 'nounDataset',
+};
+
 function GroupBody({ group }: { group: DiscoverGroup }) {
+  const { t } = useLocale();
+  const label = t(NOUN_KEYS[group.type] ?? 'nounTool').toLowerCase();
   if (group.status === 'loading') {
     return (
       <div className="overflow-hidden rounded-xl border border-black/10 dark:border-white/10">
@@ -21,14 +28,14 @@ function GroupBody({ group }: { group: DiscoverGroup }) {
   if (group.status === 'error') {
     return (
       <p className="text-sm text-gray-500 dark:text-gray-400">
-        Couldn&apos;t load {group.label.toLowerCase()}. Try again.
+        {t('couldNotLoadGroup', { label })}
       </p>
     );
   }
   if (group.status === 'empty') {
     return (
       <p className="text-sm text-gray-500 dark:text-gray-400">
-        No {group.label.toLowerCase()} match your search.
+        {t('noSearchMatch', { label })}
       </p>
     );
   }

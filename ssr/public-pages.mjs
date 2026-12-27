@@ -275,12 +275,14 @@ function page(path, title, description, content, structuredData) {
 }
 
 function failure(path, status) {
+  const { locale } = parseLocalePath(path);
+  const heading = t(locale, status === 404 ? 'pageNotFound' : 'temporarilyUnavailable');
   return {
     status,
     path: isPublicPath(path) ? path : '/',
-    title: `${status === 404 ? 'Page not found' : 'Temporarily unavailable'} | Collective AI Tools`,
+    title: `${heading} | Collective AI Tools`,
     description: '',
-    content: `<h1>${status === 404 ? 'Page not found' : 'Temporarily unavailable'}</h1><p>${status === 404 ? 'This listing could not be found.' : 'We could not load the public content. Please try again shortly.'}</p><a href="/">Back to discovery</a>`,
+    content: `<h1>${escape(heading)}</h1><p>${escape(t(locale, status === 404 ? 'listingNotFound' : 'couldNotLoad'))}</p><a href="${localizePath(locale, '/')}">${escape(t(locale, 'backToDiscovery'))}</a>`,
   };
 }
 
@@ -368,17 +370,17 @@ async function loadBasePublicPage(path, getJson, query = {}, locale = 'en') {
       const description = clean(tool.description);
       const pricingSource = safeUrl(tool.pricingUrl);
       const content =
-        `<h1>${escape(tool.name)}</h1><p>${escape(description)}</p><p>${escape(names(tool.categories, locale, translateCategory))}</p>${externalLink(tool.website || tool.url, 'Visit website')}` +
-        list('Ideal use cases', tool.useCases) +
-        list('Limitations', tool.limitations) +
-        list('Examples', tool.examples) +
-        list('Alternatives', tool.alternatives) +
+        `<h1>${escape(tool.name)}</h1><p>${escape(description)}</p><p>${escape(names(tool.categories, locale, translateCategory))}</p>${externalLink(tool.website || tool.url, t(locale, 'visitWebsite'))}` +
+        list(t(locale, 'idealUseCases'), tool.useCases) +
+        list(t(locale, 'limitations'), tool.limitations) +
+        list(t(locale, 'examples'), tool.examples) +
+        list(t(locale, 'alternatives'), tool.alternatives) +
         heading(
-          'Pricing',
-          `<p>${escape(names(tool.pricing, locale, translatePricing))}</p><p>${escape(tool.pricingDetails || '')}</p><p>${tool.pricingCheckedAt && pricingSource ? `Pricing checked by contributor on ${escape(tool.pricingCheckedAt)}.` : 'No pricing verification date provided.'} Check the provider for current plans.</p>${externalLink(pricingSource || tool.website || tool.url, 'Check pricing source')}`
+          t(locale, 'pricing'),
+          `<p>${escape(names(tool.pricing, locale, translatePricing))}</p><p>${escape(tool.pricingDetails || '')}</p><p>${tool.pricingCheckedAt && pricingSource ? escape(t(locale, 'pricingCheckedOn', { date: tool.pricingCheckedAt })) : escape(t(locale, 'noPricingDate'))} ${escape(t(locale, 'checkProviderPlans'))}</p>${externalLink(pricingSource || tool.website || tool.url, t(locale, 'checkPricingSource'))}`
         ) +
         (result.related?.length
-          ? heading('Related tools', cards(result.related, toolLink, locale))
+          ? heading(t(locale, 'relatedTools'), cards(result.related, toolLink, locale))
           : '');
       return page(
         path,

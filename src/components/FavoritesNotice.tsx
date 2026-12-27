@@ -1,7 +1,9 @@
 import { Bookmark, Loader2 } from 'lucide-react';
 import { useFavoritesStatus } from '@/hooks/useFavorites';
+import { useLocale } from '../lib/i18n';
 
 export default function FavoritesNotice() {
+  const { t } = useLocale();
   const { error, isSyncing, retry } = useFavoritesStatus();
   if (!error && !isSyncing) return null;
   return (
@@ -20,7 +22,7 @@ export default function FavoritesNotice() {
             onClick={retry}
             className='shrink-0 rounded-md bg-amber-400 px-3 py-2 font-bold text-zinc-950 transition-colors hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500'
           >
-            Retry
+            {t('retry')}
           </button>
         </div>
       ) : (
@@ -32,7 +34,7 @@ export default function FavoritesNotice() {
             aria-hidden='true'
             className='h-4 w-4 shrink-0 animate-spin text-amber-600 dark:text-amber-400'
           />
-          Syncing favorites…
+          {t('syncingFavorites')}
         </p>
       )}
     </div>

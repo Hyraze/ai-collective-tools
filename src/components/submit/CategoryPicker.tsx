@@ -22,11 +22,11 @@ function CategoryOptions({
   selectedIds: string[];
   onSelect: (id: string) => void;
 }) {
-  const { locale } = useLocale();
+  const { locale, t } = useLocale();
   if (available.length === 0) {
     return (
       <div className='p-3 text-center text-sm text-zinc-500 dark:text-zinc-400'>
-        Loading categories...
+        {t('loadingCategories')}
       </div>
     );
   }
@@ -36,7 +36,7 @@ function CategoryOptions({
   if (filtered.length === 0) {
     return (
       <div className='p-3 text-center text-sm text-zinc-500 dark:text-zinc-400'>
-        No categories found.
+        {t('noCategoriesFound')}
       </div>
     );
   }
@@ -68,7 +68,7 @@ export function CategoryPicker({
   available: CategoryOption[];
   onChange: (ids: string[]) => void;
 }) {
-  const { locale } = useLocale();
+  const { locale, t } = useLocale();
   const inputId = useId();
   const [search, setSearch] = useState('');
   const [isOpen, setIsOpen] = useState(false);
@@ -86,7 +86,7 @@ export function CategoryPicker({
 
   return (
     <div>
-      <label htmlFor={inputId} className={LABEL_CLASS}>Categories {required ? '(required; select at least one)' : '(Select multiple)'}</label>
+      <label htmlFor={inputId} className={LABEL_CLASS}>{required ? t('categoriesRequired') : t('categoriesSelectMultiple')}</label>
       <div className='flex flex-col gap-2'>
         {selected.length > 0 && (
           <div className='flex flex-wrap gap-2'>
@@ -98,7 +98,7 @@ export function CategoryPicker({
                 {translateCategory(locale, cat.name)}
                 <button
                   type='button'
-                  aria-label={`Remove ${cat.name}`}
+                  aria-label={t('removeCategory', { name: translateCategory(locale, cat.name) })}
                   onClick={() => removeCategory(cat._id)}
                   className='rounded-full p-0.5 transition-colors hover:bg-amber-400 hover:text-zinc-950 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500 dark:hover:bg-zinc-950 dark:hover:text-amber-300'
                 >
@@ -114,7 +114,7 @@ export function CategoryPicker({
             id={inputId}
             aria-required={required}
             type='text'
-            placeholder='Search and select categories...'
+            placeholder={t('searchSelectCategories')}
             value={search}
             onChange={e => {
               setSearch(e.target.value);

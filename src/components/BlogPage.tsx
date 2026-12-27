@@ -10,7 +10,8 @@ import remarkGfm from 'remark-gfm';
 import SEO from './SEO';
 import GiscusComments from './GiscusComments';
 import { SponsorCard } from './SponsorCard';
-import { blogPosts, formatBlogDate, getBlogPost, type BlogPost } from '../lib/blog';
+import { blogPosts, getBlogPost, type BlogPost } from '../lib/blog';
+import { useLocale } from '../lib/i18n';
 // @ts-ignore shared plain-JS modules also used by SSR
 import { BLOG_DESCRIPTION, blogIndexJsonLd, blogPostingJsonLd } from '../../ssr/blog.mjs';
 // @ts-ignore shared plain-JS module also used by SSR
@@ -39,36 +40,46 @@ function CatMark({ size = 56 }: { size?: number }) {
   );
 }
 
+const DATE_LOCALES: Record<string, string> = {
+  en: 'en-US', es: 'es-ES', hi: 'hi-IN', zh: 'zh-CN', ja: 'ja-JP',
+};
+
 function PostMeta({ post }: { post: BlogPost }) {
+  const { locale, t } = useLocale();
+  const date = new Date(`${post.date}T00:00:00Z`).toLocaleDateString(
+    DATE_LOCALES[locale] ?? 'en-US',
+    { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' },
+  );
   return (
     <p className='text-[13px] font-medium text-zinc-500 dark:text-zinc-400'>
-      <time dateTime={post.date}>{formatBlogDate(post.date)}</time>
+      <time dateTime={post.date}>{date}</time>
       {' · '}
-      {post.readingMinutes} min read
+      {t('minRead', { minutes: String(post.readingMinutes) })}
       {post.tags.length > 0 && <> · {post.tags.join(' · ')}</>}
     </p>
   );
 }
 
 export function BlogIndexPage() {
+  const { t } = useLocale();
   return (
     <>
       <SEO
-        title='Blog | Collective AI Tools'
+        title={`${t('blog')} | Collective AI Tools`}
         description={BLOG_DESCRIPTION}
         url={`${SITE}/blog`}
         structuredData={[
           blogIndexJsonLd(blogPosts),
-          breadcrumbJsonLd([{ name: 'Blog', path: '/blog' }]),
+          breadcrumbJsonLd([{ name: t('blog'), path: '/blog' }]),
         ]}
       />
       <div className='mx-auto w-full max-w-3xl px-4 py-10 text-zinc-950 sm:px-6 sm:py-14 dark:text-zinc-50'>
         <div className='flex items-center gap-4'>
           <CatMark />
           <div className='min-w-0'>
-            <h1 className='text-4xl font-black tracking-[-0.02em] sm:text-5xl'>Blog</h1>
+            <h1 className='text-4xl font-black tracking-[-0.02em] sm:text-5xl'>{t('blog')}</h1>
             <p className='mt-1.5 text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-300'>
-              Notes from running the open index. No pay-to-rank, here either.
+              {t('blogLead')}
             </p>
           </div>
         </div>
@@ -88,7 +99,7 @@ export function BlogIndexPage() {
                   {post.description}
                 </p>
                 <span className='mt-3 inline-flex min-h-11 items-center text-sm font-bold text-amber-700 dark:text-amber-300'>
-                  Read post →
+                  {t('readPost')}
                 </span>
               </Link>
             </li>
@@ -96,7 +107,7 @@ export function BlogIndexPage() {
         </ul>
 
         <p className='mt-10 text-sm text-zinc-500 dark:text-zinc-400'>
-          Follow via <a href='/blog/rss.xml' className={linkClass}>RSS</a> or{' '}
+          {t('followVia')} <a href='/blog/rss.xml' className={linkClass}>RSS</a> {t('or')}{' '}
           <a href='https://t.me/collectiveaitools' rel='noopener noreferrer' className={linkClass}>
             Telegram
           </a>
@@ -176,6 +187,7 @@ function splitBlogBody(body: string): [string, string] {
 }
 
 export function BlogPostPage() {
+  const { t } = useLocale();
   const { slug } = useParams();
   const post = getBlogPost(slug);
 
@@ -185,15 +197,15 @@ export function BlogPostPage() {
         <div className='flex justify-center'>
           <CatMark size={72} />
         </div>
-        <h1 className='mt-6 text-3xl font-black tracking-tight'>Post not found</h1>
+        <h1 className='mt-6 text-3xl font-black tracking-tight'>{t('postNotFound')}</h1>
         <p className='mt-3 text-zinc-600 dark:text-zinc-300'>
-          This post does not exist — the cat checked twice.
+          {t('postNotFoundText')}
         </p>
         <Link
           to='/blog'
           className='mt-6 inline-flex min-h-11 items-center rounded-md bg-zinc-950 px-4 py-2.5 text-sm font-bold text-amber-300 shadow-[3px_3px_0_#ffb020] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500 dark:bg-amber-400 dark:text-zinc-950'
         >
-          Back to blog
+          {t('backToBlog')}
         </Link>
       </div>
     );
@@ -216,7 +228,7 @@ export function BlogPostPage() {
         structuredData={[
           blogPostingJsonLd(post),
           breadcrumbJsonLd([
-            { name: 'Blog', path: '/blog' },
+            { name: t('blog'), path: '/blog' },
             { name: post.title, path: `/blog/${post.slug}` },
           ]),
         ]}
@@ -226,7 +238,7 @@ export function BlogPostPage() {
           to='/blog'
           className='inline-flex min-h-11 items-center text-sm font-bold text-amber-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-amber-300'
         >
-          ← Blog
+          ← {t('blog')}
         </Link>
         <h1 className='mt-2 text-[34px] font-black leading-[1.12] tracking-[-0.02em] sm:text-[44px]'>
           {post.title}
@@ -264,8 +276,8 @@ export function BlogPostPage() {
         <GiscusComments />
 
         {more.length > 0 && (
-          <nav aria-label='More posts' className='mt-14 border-t border-black/10 pt-8 dark:border-white/10'>
-            <h2 className='text-xl font-black tracking-tight'>More from the blog</h2>
+          <nav aria-label={t('morePosts')} className='mt-14 border-t border-black/10 pt-8 dark:border-white/10'>
+            <h2 className='text-xl font-black tracking-tight'>{t('moreFromBlog')}</h2>
             <ul className='mt-4 space-y-3'>
               {more.map(other => (
                 <li key={other.slug}>

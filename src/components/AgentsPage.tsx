@@ -8,6 +8,9 @@ import { useEffect, useRef, useState } from 'react';
 import SEO from './SEO';
 import { SITE } from '../../ssr/site-content.mjs';
 import { breadcrumbJsonLd } from '../../ssr/structured-data.mjs';
+import { useLocale } from '../lib/i18n';
+// @ts-ignore shared plain-JS module
+import { pageMeta } from '../../ssr/i18n.mjs';
 
 export const MCP_ENDPOINT = `${SITE}/mcp`;
 export const MCP_REGISTRY_NAME = 'io.github.hanishrao/collective-ai-tools';
@@ -18,13 +21,13 @@ const SNIPPETS = [
   {
     id: 'claude-code',
     title: 'Claude Code',
-    note: 'One command, user scope so it works in every project.',
+    noteKey: 'agentsNoteClaudeCode',
     code: `claude mcp add --transport http collective-ai-tools ${MCP_ENDPOINT}`,
   },
   {
     id: 'cursor',
     title: 'Cursor / Claude Desktop',
-    note: 'Add to .cursor/mcp.json (Cursor) or claude_desktop_config.json (Claude Desktop).',
+    noteKey: 'agentsNoteCursor',
     code: JSON.stringify(
       {
         mcpServers: {
@@ -38,37 +41,39 @@ const SNIPPETS = [
   {
     id: 'codex',
     title: 'Codex',
-    note: 'Add to ~/.codex/config.toml.',
+    noteKey: 'agentsNoteCodex',
     code: `[mcp_servers.collective-ai-tools]\nurl = "${MCP_ENDPOINT}"`,
   },
   {
     id: 'curl',
-    title: 'Any agent / curl',
-    note: 'Stateless Streamable HTTP, JSON-RPC 2.0. No auth, read-only.',
+    titleKey: 'anyAgentCurl',
+    noteKey: 'agentsNoteCurl',
     code: `curl -s ${MCP_ENDPOINT} \\
   -H 'content-type: application/json' \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_tools","arguments":{"query":"video editor","pricing":"free","limit":5}}}'`,
   },
 ];
 
+// [tool name, i18n key for its description]
 export const MCP_TOOLS = [
-  ['search_tools', 'Search AI tools by query, category, and pricing tier (free / freemium / paid / open source).'],
-  ['get_tool', 'Full listing for one tool by id or exact name, with pricing tier and checked date when recorded.'],
-  ['compare_tools', 'Side-by-side comparison of 2–5 tools: pricing, categories, tags, use cases, limitations.'],
-  ['get_leaderboard', 'Community-voted top tools. Vote totals are intentionally not published — never invent scores.'],
-  ['find_mcp_server', 'Find MCP servers by query, category, or language, with GitHub stars and listing links.'],
-  ['search_prompts', 'Search the prompts library (Fabric + Anthropic + community), with deep links to each prompt.'],
-  ['search_skills', 'Search agent skills with install commands and compatible agents.'],
+  ['search_tools', 'mcpToolSearchTools'],
+  ['get_tool', 'mcpToolGetTool'],
+  ['compare_tools', 'mcpToolCompareTools'],
+  ['get_leaderboard', 'mcpToolGetLeaderboard'],
+  ['find_mcp_server', 'mcpToolFindMcpServer'],
+  ['search_prompts', 'mcpToolSearchPrompts'],
+  ['search_skills', 'mcpToolSearchSkills'],
 ];
 
-function CopyBlock({ title, note, code }: { title: string; note: string; code: string }) {
+function CopyBlock({ title, titleKey, noteKey, code }: { title?: string; titleKey?: string; noteKey: string; code: string }) {
+  const { t } = useLocale();
   const [copied, setCopied] = useState(false);
   return (
     <section className='overflow-hidden rounded-xl border border-black/10 bg-white shadow-[4px_4px_0_rgb(23_19_10/0.08)] dark:border-white/10 dark:bg-[#14120e] dark:shadow-[4px_4px_0_rgb(255_176_32/0.16)]'>
       <div className='flex items-center justify-between gap-3 border-b border-black/8 px-4 py-3 sm:px-5 dark:border-white/8'>
         <div>
-          <h3 className='font-black tracking-tight'>{title}</h3>
-          <p className='text-sm text-zinc-500 dark:text-zinc-400'>{note}</p>
+          <h3 className='font-black tracking-tight'>{titleKey ? t(titleKey) : title}</h3>
+          <p className='text-sm text-zinc-500 dark:text-zinc-400'>{t(noteKey)}</p>
         </div>
         <button
           type='button'
@@ -83,7 +88,7 @@ function CopyBlock({ title, note, code }: { title: string; note: string; code: s
           }}
           className='shrink-0 rounded-md bg-zinc-950 px-3 py-2 text-sm font-bold text-amber-300 transition-colors hover:bg-zinc-800 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500 dark:bg-amber-400 dark:text-zinc-950 dark:hover:bg-amber-300'
         >
-          {copied ? 'Copied' : 'Copy'}
+          {copied ? t('copied') : t('copy')}
         </button>
       </div>
       <pre className='overflow-x-auto bg-zinc-950 px-4 py-4 font-mono text-[13px] leading-relaxed text-amber-100 sm:px-5'>
@@ -94,6 +99,8 @@ function CopyBlock({ title, note, code }: { title: string; note: string; code: s
 }
 
 export default function AgentsPage() {
+  const { locale, t } = useLocale();
+  const meta = pageMeta(locale, '/agents');
   const [glamaBadgeVisible, setGlamaBadgeVisible] = useState(true);
   const glamaBadgeRef = useRef<HTMLImageElement>(null);
   useEffect(() => {
@@ -104,10 +111,10 @@ export default function AgentsPage() {
   return (
     <>
       <SEO
-        title='For Agents — Collective MCP Server & API | Collective AI Tools'
-        description='Connect Claude, Cursor, or Codex to the Collective AI Tools index over MCP: search tools with checked pricing, compare tools, find MCP servers, prompts, and skills. Read-only, no auth, cite the listing.'
+        title={meta?.[0] ?? 'For Agents — Collective MCP Server & API | Collective AI Tools'}
+        description={meta?.[1] ?? 'Connect Claude, Cursor, or Codex to the Collective AI Tools index over MCP: search tools with checked pricing, compare tools, find MCP servers, prompts, and skills. Read-only, no auth, cite the listing.'}
         url={`${SITE}/agents`}
-        structuredData={[breadcrumbJsonLd([{ name: 'For Agents', path: '/agents' }])]}
+        structuredData={[breadcrumbJsonLd([{ name: t('agentsBreadcrumb'), path: '/agents' }])]}
       />
       <div className='mx-auto max-w-3xl px-4 py-10 text-zinc-950 sm:px-6 sm:py-12 dark:text-zinc-50'>
         <div className='flex items-start gap-4'>
@@ -120,26 +127,23 @@ export default function AgentsPage() {
           <div className='min-w-0'>
             <p className='pixel-label mb-3 inline-flex items-center gap-2 rounded-[3px] bg-zinc-950 px-2.5 py-1 text-[11px] font-black text-amber-300 dark:bg-amber-400 dark:text-zinc-950'>
               <span aria-hidden='true' className='h-1.5 w-1.5 bg-amber-400 dark:bg-zinc-950' />
-              Agent layer
+              {t('agentLayer')}
             </p>
-            <h1 className='text-4xl font-black tracking-tight sm:text-5xl'>For agents</h1>
+            <h1 className='text-4xl font-black tracking-tight sm:text-5xl'>{t('forAgentsTitle')}</h1>
           </div>
         </div>
         <p className='mt-5 text-lg leading-relaxed text-zinc-600 dark:text-zinc-300'>
-          The index is built for agents too. Connect over MCP and your agent can search
-          tools with pricing checked during community review, compare them, and find MCP
-          servers, prompts, and skills — every result cites its listing page. Read-only,
-          no auth, no pay-to-rank. It runs as a stateless function over cached public APIs, so agent traffic does not load the directory backend.
+          {t('agentsLead')}
         </p>
         <p className='mt-4 font-mono text-sm'>
-          MCP endpoint:{' '}
+          {t('mcpEndpointLabel')}{' '}
           <code className='rounded bg-amber-100 px-2 py-1 font-bold text-amber-900 dark:bg-amber-400/15 dark:text-amber-200'>
             {MCP_ENDPOINT}
           </code>
         </p>
         <div className='mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border border-black/10 bg-white px-4 py-3.5 shadow-[4px_4px_0_rgb(23_19_10/0.08)] sm:px-5 dark:border-white/10 dark:bg-[#14120e] dark:shadow-[4px_4px_0_rgb(255_176_32/0.16)]'>
           <p className='text-sm leading-relaxed text-zinc-600 dark:text-zinc-300'>
-            Listed in the official MCP Registry as{' '}
+            {t('agentsRegistryNote')}{' '}
             <code className='font-mono font-bold text-amber-700 dark:text-amber-300'>{MCP_REGISTRY_NAME}</code>
           </p>
           <a
@@ -157,42 +161,42 @@ export default function AgentsPage() {
                 className='h-6 w-auto'
               />
             )}
-            <span>View on Glama</span>
+            <span>{t('viewOnGlama')}</span>
           </a>
         </div>
 
-        <h2 className='mt-12 text-2xl font-black tracking-tight'>Connect</h2>
+        <h2 className='mt-12 text-2xl font-black tracking-tight'>{t('agentsConnect')}</h2>
         <div className='mt-4 space-y-4'>
           {SNIPPETS.map(snippet => (
             <CopyBlock key={snippet.id} {...snippet} />
           ))}
         </div>
 
-        <h2 className='mt-12 text-2xl font-black tracking-tight'>Tools your agent gets</h2>
+        <h2 className='mt-12 text-2xl font-black tracking-tight'>{t('agentsToolsHeading')}</h2>
         <ul className='mt-4 overflow-hidden rounded-xl border border-black/10 bg-white shadow-[4px_4px_0_rgb(23_19_10/0.08)] dark:border-white/10 dark:bg-[#14120e] dark:shadow-[4px_4px_0_rgb(255_176_32/0.16)]'>
-          {MCP_TOOLS.map(([name, description]) => (
+          {MCP_TOOLS.map(([name, descriptionKey]) => (
             <li key={name} className='border-b border-black/8 px-4 py-3.5 leading-relaxed text-zinc-600 last:border-b-0 sm:px-5 dark:border-white/8 dark:text-zinc-300'>
               <code className='font-mono font-bold text-amber-700 dark:text-amber-300'>{name}</code>
               {' — '}
-              {description}
+              {t(descriptionKey)}
             </li>
           ))}
         </ul>
 
-        <h2 className='mt-12 text-2xl font-black tracking-tight'>Citation rules</h2>
+        <h2 className='mt-12 text-2xl font-black tracking-tight'>{t('citationRules')}</h2>
         <ul className='mt-4 list-disc space-y-2 pl-6 leading-relaxed text-zinc-600 marker:text-amber-500 dark:text-zinc-300'>
-          <li>Cite the listing page returned in each result (<code className='font-mono text-sm'>listing_url</code>), not just the product site.</li>
-          <li>Pricing tiers are checked during review and can change — tell users to confirm current plans.</li>
-          <li>Leaderboard vote totals are intentionally unpublished. Never invent scores, votes, or ratings.</li>
-          <li>Keep request rates modest and cache results; the same data is in the public JSON API below.</li>
+          <li>{t('citationRule1Before')}<code className='font-mono text-sm'>listing_url</code>{t('citationRule1After')}</li>
+          <li>{t('citationRule2')}</li>
+          <li>{t('citationRule3')}</li>
+          <li>{t('citationRule4')}</li>
         </ul>
 
-        <h2 className='mt-12 text-2xl font-black tracking-tight'>API &amp; machine-readable data</h2>
+        <h2 className='mt-12 text-2xl font-black tracking-tight'>{t('agentsApiHeading')}</h2>
         <ul className='mt-4 list-disc space-y-2 pl-6 leading-relaxed text-zinc-600 marker:text-amber-500 dark:text-zinc-300'>
-          <li><a className='font-bold text-amber-700 underline underline-offset-4 dark:text-amber-300' href='/openapi.json'>OpenAPI spec</a> for the public read-only JSON endpoints.</li>
-          <li><a className='font-bold text-amber-700 underline underline-offset-4 dark:text-amber-300' href='/llms.txt'>llms.txt</a> and <a className='font-bold text-amber-700 underline underline-offset-4 dark:text-amber-300' href='/llms-full.txt'>llms-full.txt</a> for LLM-readable summaries and the full listing.</li>
-          <li><a className='font-bold text-amber-700 underline underline-offset-4 dark:text-amber-300' href='/ai-data.json'>ai-data.json</a> — counts, endpoints, and positioning in JSON.</li>
-          <li>Public endpoints: <code className='font-mono text-sm'>/api/ai-tools</code>, <code className='font-mono text-sm'>/api/mcp</code>, <code className='font-mono text-sm'>/api/prompts</code>, <code className='font-mono text-sm'>/api/skills</code>, <code className='font-mono text-sm'>/api/ai-tools/leaderboard</code>, <code className='font-mono text-sm'>/api/stats</code>.</li>
+          <li><a className='font-bold text-amber-700 underline underline-offset-4 dark:text-amber-300' href='/openapi.json'>{t('openApiSpec')}</a> {t('agentsApiOpenApiText')}</li>
+          <li><a className='font-bold text-amber-700 underline underline-offset-4 dark:text-amber-300' href='/llms.txt'>llms.txt</a> {t('and')} <a className='font-bold text-amber-700 underline underline-offset-4 dark:text-amber-300' href='/llms-full.txt'>llms-full.txt</a> {t('agentsApiLlmsText')}</li>
+          <li><a className='font-bold text-amber-700 underline underline-offset-4 dark:text-amber-300' href='/ai-data.json'>ai-data.json</a> {t('agentsApiAiDataText')}</li>
+          <li>{t('agentsApiEndpoints')} <code className='font-mono text-sm'>/api/ai-tools</code>, <code className='font-mono text-sm'>/api/mcp</code>, <code className='font-mono text-sm'>/api/prompts</code>, <code className='font-mono text-sm'>/api/skills</code>, <code className='font-mono text-sm'>/api/ai-tools/leaderboard</code>, <code className='font-mono text-sm'>/api/stats</code>.</li>
         </ul>
       </div>
     </>

@@ -1,4 +1,5 @@
 import { FIELD_INPUT_CLASS, LABEL_CLASS, type SubmitFormData } from './form';
+import { useLocale } from '@/lib/i18n';
 
 export const TOOL_DETAIL_LISTS = [
   {
@@ -34,20 +35,27 @@ export function ToolDetailsFields({
     value: SubmitFormData[K]
   ) => void;
 }) {
+  const { t } = useLocale();
+  // TOOL_DETAIL_LISTS keeps its English label/placeholder for the admin
+  // screens that also consume it; the submit form renders via t().
+  const detailText: Record<string, [string, string]> = {
+    useCases: [t('submitUseCases'), t('submitUseCasesPlaceholder')],
+    limitations: [t('submitLimitations'), t('submitLimitationsPlaceholder')],
+    examples: [t('submitExamples'), t('submitExamplesPlaceholder')],
+    alternatives: [t('submitAlternatives'), t('submitAlternativesPlaceholder')],
+  };
   return (
     <fieldset className='space-y-5 border-t border-black/10 pt-5 dark:border-white/10'>
       <legend className='px-2 text-lg font-black tracking-tight text-zinc-950 dark:text-zinc-50'>
-        Tool details
+        {t('toolDetails')}
       </legend>
       <p className='text-sm leading-relaxed text-zinc-600 dark:text-zinc-400'>
-        Help visitors decide whether this tool fits their needs. Add details you
-        can support; leave unknown information blank. Use one item per line (up
-        to 20 items, 1,000 characters each).
+        {t('toolDetailsHelp')}
       </p>
       {TOOL_DETAIL_LISTS.map(field => (
         <div key={field.key}>
           <label htmlFor={`tool-${field.key}`} className={LABEL_CLASS}>
-            {field.label}
+            {detailText[field.key][0]}
           </label>
           <textarea
             id={`tool-${field.key}`}
@@ -55,13 +63,13 @@ export function ToolDetailsFields({
             value={data[field.key]}
             onChange={event => onChange(field.key, event.target.value)}
             className={FIELD_INPUT_CLASS}
-            placeholder={field.placeholder}
+            placeholder={detailText[field.key][1]}
           />
         </div>
       ))}
       <div>
         <label htmlFor='tool-pricing-details' className={LABEL_CLASS}>
-          Pricing details
+          {t('pricingDetails')}
         </label>
         <textarea
           id='tool-pricing-details'
@@ -70,12 +78,12 @@ export function ToolDetailsFields({
           value={data.pricingDetails}
           onChange={event => onChange('pricingDetails', event.target.value)}
           className={FIELD_INPUT_CLASS}
-          placeholder='Include currency, billing period, and free-plan limits where known.'
+          placeholder={t('pricingDetailsPlaceholder')}
         />
       </div>
       <div>
         <label htmlFor='tool-pricing-url' className={LABEL_CLASS}>
-          Pricing source URL
+          {t('pricingSourceUrl')}
         </label>
         <input
           id='tool-pricing-url'
@@ -89,7 +97,7 @@ export function ToolDetailsFields({
       </div>
       <div>
         <label htmlFor='tool-pricing-date' className={LABEL_CLASS}>
-          Date you checked pricing
+          {t('pricingCheckedDate')}
         </label>
         <input
           id='tool-pricing-date'
@@ -99,8 +107,7 @@ export function ToolDetailsFields({
           className={FIELD_INPUT_CLASS}
         />
         <p className='mt-1.5 text-xs text-zinc-500 dark:text-zinc-400'>
-          Only fill this in if you checked the linked pricing source on that
-          date.
+          {t('pricingCheckedDateHelp')}
         </p>
       </div>
     </fieldset>

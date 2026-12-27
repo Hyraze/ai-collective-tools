@@ -27,7 +27,7 @@ const Footer: React.FC = () => {
     <footer className="border-t-4 border-amber-400 bg-[#100e0a] pb-[env(safe-area-inset-bottom)] text-zinc-100 shadow-[0_100vh_0_0_#100e0a]">
       <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr] lg:gap-10 lg:px-8">
         <div className="col-span-2 lg:col-span-1">
-          <Link to="/" className="flex items-center gap-2.5" aria-label="Collective AI Tools home">
+          <Link to="/" className="flex items-center gap-2.5" aria-label={t('homeAriaLabel')}>
             <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-[5px] bg-amber-400 shadow-[2px_2px_0_rgb(255_255_255/0.35)]">
               <img src="/favicon-v2.svg" alt="" width={40} height={40} className="h-full w-full object-cover [image-rendering:pixelated]" />
             </span>
@@ -61,7 +61,7 @@ const Footer: React.FC = () => {
             <li><Link className={link} to="/submit">{t('submitATool')}</Link></li>
             <li><Link className={link} to="/badge">{t('getBadge')}</Link></li>
             <li><Link className={link} to="/agents">{t('forAgents')}</Link></li>
-            <li><Link className={link} to="/sponsor">Sponsor</Link></li>
+            <li><Link className={link} to="/sponsor">{t('sponsor')}</Link></li>
           </ul>
         </nav>
 
@@ -80,12 +80,12 @@ const Footer: React.FC = () => {
         <div className="mx-auto flex max-w-[1440px] flex-col items-start gap-2 px-4 py-4 text-xs text-zinc-500 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-6 lg:px-8">
           <p>© {currentYear} Collective AI Tools. {t('builtOpen')}</p>
           <Link className="inline-flex min-h-10 items-center hover:text-amber-300" to="/privacy">
-            Your data, your rights — export or delete anytime
+            {t('yourDataRights')}
           </Link>
-          <nav aria-label="Legal" className="flex items-center gap-4">
-            <Link className="inline-flex min-h-10 items-center hover:text-amber-300" to="/terms">Terms</Link>
-            <Link className="inline-flex min-h-10 items-center hover:text-amber-300" to="/privacy">Privacy</Link>
-            <Link className="inline-flex min-h-10 items-center hover:text-amber-300" to="/sponsor">Sponsor</Link>
+          <nav aria-label={t('legal')} className="flex items-center gap-4">
+            <Link className="inline-flex min-h-10 items-center hover:text-amber-300" to="/terms">{t('terms')}</Link>
+            <Link className="inline-flex min-h-10 items-center hover:text-amber-300" to="/privacy">{t('privacy')}</Link>
+            <Link className="inline-flex min-h-10 items-center hover:text-amber-300" to="/sponsor">{t('sponsor')}</Link>
           </nav>
           <LanguagePicker />
         </div>

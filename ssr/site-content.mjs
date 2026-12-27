@@ -138,6 +138,11 @@ export const FAQ_ITEMS = [
       'The Trending page lists trending AI repositories on GitHub, each linking to its repository.',
   },
   {
+    question: 'What languages does Collective AI Tools support?',
+    answer:
+      'The interface is available in English, Simplified Chinese (中文) at /zh, Spanish (Español) at /es, Hindi (हिन्दी) at /hi, and Japanese (日本語) at /ja. Chinese is the most complete: categories, pricing labels, and every AI tool description are translated into Simplified Chinese, and MCP server descriptions are translated too. In Spanish, Hindi, and Japanese the interface is translated while listing descriptions stay in English for now. Tool and product names are never translated.',
+  },
+  {
     question: 'Is there an API or a machine-readable version of the site?',
     answer:
       'Agents can use the same public data as the website: read-only JSON at /api/ai-tools, /api/mcp, /api/prompts, /api/skills, /api/trending-repos, /api/ai-tools/leaderboard, /api/filters, and /api/stats. These endpoints are not a versioned API, so keep request rates modest and cite the listing page. A plain-text summary is at /llms.txt, a fuller listing at /llms-full.txt, and machine-readable facts at /ai-data.json.',

@@ -43,6 +43,7 @@ export const organizationJsonLd = () => ({
   logo: LOGO_URL,
   sameAs: SOCIAL_URLS,
   description: HOME_DESCRIPTION,
+  knowsLanguage: ['en', 'zh-CN', 'es', 'hi', 'ja'],
 });
 
 export const websiteJsonLd = () => ({
@@ -51,7 +52,7 @@ export const websiteJsonLd = () => ({
   name: SITE_NAME,
   url: `${SITE}/`,
   description: HOME_DESCRIPTION,
-  inLanguage: 'en-US',
+  inLanguage: ['en-US', 'zh-CN', 'es', 'hi', 'ja'],
   potentialAction: {
     '@type': 'SearchAction',
     target: {

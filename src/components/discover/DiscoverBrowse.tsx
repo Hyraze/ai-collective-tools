@@ -275,7 +275,7 @@ export function DiscoverBrowse({ showFavorites }: { showFavorites?: boolean }) {
               </div>
               {(source.type === 'model' || source.type === 'dataset') && (
                 <p className="mt-2 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
-                  Hugging Face trending via trending-collection
+                  {t('hfTrendingVia')}
                 </p>
               )}
             </section>

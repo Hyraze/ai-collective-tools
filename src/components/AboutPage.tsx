@@ -24,7 +24,7 @@ export default function AboutPage() {
         url={`${SITE}/about`}
         structuredData={[
           aboutPageJsonLd(),
-          breadcrumbJsonLd([{ name: 'About', path: '/about' }]),
+          breadcrumbJsonLd([{ name: t('about'), path: '/about' }]),
         ]}
       />
       <div className='mx-auto max-w-3xl px-4 py-10 text-zinc-950 sm:px-6 sm:py-12 dark:text-zinc-50'>

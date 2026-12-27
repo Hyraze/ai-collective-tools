@@ -21,7 +21,7 @@ export default function FaqPage() {
         url={`${SITE}/faq`}
         structuredData={[
           faqPageJsonLd(),
-          breadcrumbJsonLd([{ name: 'FAQ', path: '/faq' }]),
+          breadcrumbJsonLd([{ name: t('faq'), path: '/faq' }]),
         ]}
       />
       <div className='mx-auto max-w-3xl px-4 py-10 text-zinc-950 sm:px-6 sm:py-12 dark:text-zinc-50'>

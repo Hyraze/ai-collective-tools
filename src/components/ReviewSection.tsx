@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Star } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Button } from './ui/button';
+import { useLocale } from '../lib/i18n';
 
 interface Review {
   _id: string;
@@ -24,6 +25,7 @@ interface ReviewProps {
 }
 
 function Reviews({ targetId, targetType }: ReviewProps) {
+  const { t, locale } = useLocale();
   const { user } = useAuth();
   const [result, setResult] = useState<ReviewResponse | null>(null);
   const [page, setPage] = useState(1);
@@ -47,13 +49,13 @@ function Reviews({ targetId, targetType }: ReviewProps) {
           { signal: controller.signal }
         );
         if (!response.ok)
-          throw new Error('Could not load reviews. Please try again.');
+          throw new Error(t('reviewsLoadError'));
         const data = await response.json();
         if (!controller.signal.aborted) setResult(data);
       } catch (error) {
         if (!controller.signal.aborted)
           setLoadError(
-            error instanceof Error ? error.message : 'Could not load reviews.'
+            error instanceof Error ? error.message : t('reviewsLoadErrorShort')
           );
       } finally {
         if (!controller.signal.aborted) setLoading(false);
@@ -78,7 +80,7 @@ function Reviews({ targetId, targetType }: ReviewProps) {
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
         throw new Error(
-          data.error || 'Could not save your review. Please try again.'
+          data.error || t('reviewSaveError')
         );
       }
       setSaved(true);
@@ -88,7 +90,7 @@ function Reviews({ targetId, targetType }: ReviewProps) {
       setRefresh(value => value + 1);
     } catch (error) {
       setSubmitError(
-        error instanceof Error ? error.message : 'Could not save your review.'
+        error instanceof Error ? error.message : t('reviewSaveErrorShort')
       );
     } finally {
       setSubmitting(false);
@@ -99,14 +101,14 @@ function Reviews({ targetId, targetType }: ReviewProps) {
     <div className='space-y-5'>
       <h2 className='flex items-center gap-2 text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50'>
         <span aria-hidden='true' className='h-5 w-1 rounded-full bg-amber-400' />
-        Reviews & ratings
+        {t('reviewsAndRatings')}
       </h2>
       {result && !loadError && (
         <p className='flex items-center gap-1.5 font-mono text-sm font-semibold text-zinc-600 dark:text-zinc-300'>
           <Star aria-hidden='true' className='h-4 w-4 fill-amber-400 text-amber-500' />
           {result.count
-            ? `${result.average?.toFixed(1)} out of 5 · ${result.count} ${result.count === 1 ? 'review' : 'reviews'}`
-            : 'No ratings yet'}
+            ? t('ratingSummary', { average: result.average?.toFixed(1) ?? '', count: String(result.count), noun: t(result.count === 1 ? 'reviewSingular' : 'reviewPlural') })
+            : t('noRatingsYet')}
         </p>
       )}
       {user ? (
@@ -115,13 +117,13 @@ function Reviews({ targetId, targetType }: ReviewProps) {
           className='space-y-4 rounded-lg border border-black/10 bg-white p-5 dark:border-white/10 dark:bg-[#14120e]'
         >
           <fieldset disabled={submitting}>
-            <legend className='mb-2 font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400'>Your rating</legend>
+            <legend className='mb-2 font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400'>{t('yourRating')}</legend>
             <div className='flex gap-2'>
               {[1, 2, 3, 4, 5].map(value => (
                 <button
                   key={value}
                   type='button'
-                  aria-label={`${value} ${value === 1 ? 'star' : 'stars'}`}
+                  aria-label={t(value === 1 ? 'starSingular' : 'starPlural', { count: String(value) })}
                   aria-pressed={rating === value}
                   onClick={() => setRating(value)}
                   className='rounded-md p-1 transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500'
@@ -134,26 +136,26 @@ function Reviews({ targetId, targetType }: ReviewProps) {
             </div>
           </fieldset>
           <label className='block text-sm font-semibold text-zinc-800 dark:text-zinc-200'>
-            Your experience
+            {t('yourExperience')}
             <textarea
               value={comment}
               onChange={event => setComment(event.target.value)}
               maxLength={3000}
               disabled={submitting}
               rows={3}
-              placeholder='What did you use it for? What worked, and what did not?'
+              placeholder={t('experiencePlaceholder')}
               className='mt-2 w-full rounded-md border border-black/15 bg-white p-3 font-normal text-zinc-900 placeholder:text-zinc-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:border-white/15 dark:bg-[#100e0a] dark:text-zinc-100 dark:placeholder:text-zinc-500'
             />
           </label>
           <p className='text-xs text-zinc-600 dark:text-zinc-400'>
-            One review per account. Saving again updates your previous review.
+            {t('oneReviewNote')}
           </p>
           <Button
             type='submit'
             disabled={submitting || !rating}
             className='font-bold shadow-[3px_3px_0_rgb(23_19_10/0.9)] dark:shadow-[3px_3px_0_rgb(255_176_32/0.35)]'
           >
-            {submitting ? 'Saving…' : 'Save review'}
+            {submitting ? t('saving') : t('saveReview')}
           </Button>
           {submitError && (
             <p role='alert' className='text-sm text-red-600'>
@@ -165,7 +167,7 @@ function Reviews({ targetId, targetType }: ReviewProps) {
               role='status'
               className='text-sm font-semibold text-emerald-700 dark:text-emerald-400'
             >
-              Your review has been saved.
+              {t('reviewSaved')}
             </p>
           )}
         </form>
@@ -175,13 +177,13 @@ function Reviews({ targetId, targetType }: ReviewProps) {
             to='/login'
             className='font-semibold text-amber-700 underline decoration-amber-500/60 underline-offset-2 hover:text-amber-800 dark:text-amber-300 dark:hover:text-amber-200'
           >
-            Sign in
+            {t('signIn')}
           </Link>{' '}
-          to leave a review.
+          {t('toLeaveReview')}
         </p>
       )}
       {loading ? (
-        <p role='status' className='text-zinc-600 dark:text-zinc-400'>Loading reviews…</p>
+        <p role='status' className='text-zinc-600 dark:text-zinc-400'>{t('loadingReviews')}</p>
       ) : loadError ? (
         <div>
           <p role='alert' className='mb-2 text-red-600'>
@@ -192,12 +194,12 @@ function Reviews({ targetId, targetType }: ReviewProps) {
             className='border-black/15 bg-white hover:border-amber-500 hover:bg-amber-50 dark:border-white/15 dark:bg-[#14120e] dark:hover:bg-amber-400/10'
             onClick={() => setRefresh(value => value + 1)}
           >
-            Retry reviews
+            {t('retryReviews')}
           </Button>
         </div>
       ) : !result?.reviews.length ? (
         <p className='text-sm text-zinc-600 dark:text-zinc-400'>
-          No reviews yet. Share your experience.
+          {t('noReviewsYet')}
         </p>
       ) : (
         <>
@@ -208,10 +210,10 @@ function Reviews({ targetId, targetType }: ReviewProps) {
             >
               <div className='flex flex-wrap justify-between gap-2'>
                 <h3 className='font-bold text-zinc-950 dark:text-zinc-50'>
-                  {review.user?.name || 'Former member'}
+                  {review.user?.name || t('formerMember')}
                 </h3>
                 <span
-                  aria-label={`${review.rating} out of 5 stars`}
+                  aria-label={t('ratingOutOfFive', { rating: String(review.rating) })}
                   className='inline-flex items-center gap-1 rounded-[3px] border border-amber-600/40 bg-amber-100 px-2 py-0.5 font-mono text-[11px] font-black text-amber-950 dark:border-amber-400/40 dark:bg-amber-400/15 dark:text-amber-200'
                 >
                   ★ {review.rating}/5
@@ -221,7 +223,7 @@ function Reviews({ targetId, targetType }: ReviewProps) {
                 dateTime={review.createdAt}
                 className='block font-mono text-xs text-zinc-500 dark:text-zinc-400'
               >
-                {new Date(review.createdAt).toLocaleDateString()}
+                {new Date(review.createdAt).toLocaleDateString(locale === 'zh' ? 'zh-CN' : undefined)}
               </time>
               <p className='whitespace-pre-wrap break-words text-sm text-zinc-600 dark:text-zinc-300'>
                 {review.comment}
@@ -236,10 +238,10 @@ function Reviews({ targetId, targetType }: ReviewProps) {
                 disabled={page === 1}
                 onClick={() => setPage(value => value - 1)}
               >
-                Previous reviews
+                {t('previousReviews')}
               </Button>
               <span className='font-mono text-sm text-zinc-600 dark:text-zinc-400'>
-                Page {page} of {result.totalPages}
+                {t('pageOf', { page: String(page), total: String(result.totalPages) })}
               </span>
               <Button
                 variant='outline'
@@ -247,7 +249,7 @@ function Reviews({ targetId, targetType }: ReviewProps) {
                 disabled={page >= result.totalPages}
                 onClick={() => setPage(value => value + 1)}
               >
-                Next reviews
+                {t('nextReviews')}
               </Button>
             </div>
           )}

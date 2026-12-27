@@ -111,6 +111,15 @@ const builders = {
           ? { aiTools: stats.aiTools, mcpServers: stats.mcpServers, total: stats.total }
           : null,
         endpoints: ENDPOINTS,
+        languages: {
+          interface: ['en', 'zh-CN', 'es', 'hi', 'ja'],
+          listingDescriptions: {
+            en: 'All AI tool and MCP server descriptions.',
+            'zh-CN':
+              '100% of AI tool and MCP server descriptions translated into Simplified Chinese; request lang=zh on /api/ai-tools or /api/mcp.',
+          },
+          note: 'Spanish, Hindi, and Japanese have translated interface chrome; listing descriptions stay English for now. Tool and product names are never translated.',
+        },
         llmsTxt: `${SITE}/llms.txt`,
         llmsFullTxt: `${SITE}/llms-full.txt`,
         sitemap: `${SITE}/sitemap.xml`,

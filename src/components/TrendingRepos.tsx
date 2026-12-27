@@ -3,6 +3,7 @@ import { usePublicData } from '@/context/PublicDataContext';
 import { Star, GitBranch, ExternalLink, RefreshCw } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { sanitizeUrl } from '../lib/sanitizeUrl';
+import { useLocale } from '@/lib/i18n';
 
 interface Repo {
   title: string;
@@ -16,6 +17,7 @@ const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500';
 
 const TrendingRepos: React.FC = () => {
+  const { t } = useLocale();
   const initial = usePublicData<{ data: Repo[] }>('/api/trending-repos');
   const [repos, setRepos] = useState<Repo[]>(initial?.data ?? []);
   const [loading, setLoading] = useState(!initial);
@@ -29,7 +31,7 @@ const TrendingRepos: React.FC = () => {
       const data = await res.json();
       setRepos(data.data || []);
     } catch {
-      setError('Could not load trending repos');
+      setError(t('couldNotLoadTrendingRepos'));
     } finally {
       setLoading(false);
     }
@@ -66,7 +68,7 @@ const TrendingRepos: React.FC = () => {
   if (error) return (
        <div role="alert" className="rounded-xl border border-amber-500/50 bg-amber-400/10 p-8 text-center text-zinc-800 dark:text-zinc-200">
            {error}
-           <button type="button" onClick={fetchRepos} className={cn('mx-auto mt-2 block text-sm font-bold text-amber-700 underline underline-offset-4 hover:text-amber-600 dark:text-amber-300', focusRing)}>Retry</button>
+           <button type="button" onClick={fetchRepos} className={cn('mx-auto mt-2 block text-sm font-bold text-amber-700 underline underline-offset-4 hover:text-amber-600 dark:text-amber-300', focusRing)}>{t('retry')}</button>
        </div>
   );
 
@@ -74,7 +76,7 @@ const TrendingRepos: React.FC = () => {
     <div className="text-zinc-950 dark:text-zinc-50">
       <div className="mb-4 flex items-center justify-between gap-3">
            <p className="text-sm text-zinc-500 dark:text-zinc-400">
-             {loading ? 'Loading trending repos…' : `${repos.length} repo${repos.length !== 1 ? 's' : ''}, ranked by today's trend`}
+             {loading ? t('loadingTrendingRepos') : t(repos.length === 1 ? 'trendingReposCountOne' : 'trendingReposCountMany', { count: String(repos.length) })}
            </p>
            <button
                 type="button"
@@ -86,12 +88,12 @@ const TrendingRepos: React.FC = () => {
                 )}
             >
                 <RefreshCw aria-hidden="true" className={cn('h-3.5 w-3.5', loading && 'animate-spin')} />
-                Refresh
+                {t('refresh')}
             </button>
       </div>
 
       {loading ? (
-        <div role="status" aria-label="Loading trending repos" className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+        <div role="status" aria-label={t('loadingTrendingRepos')} className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
            {Array.from({ length: 6 }).map((_, i) => (
              <div key={i} className="flex animate-pulse items-start gap-5 p-5">
                <div className="h-4 w-8 rounded bg-zinc-200 dark:bg-zinc-800" />
@@ -104,11 +106,11 @@ const TrendingRepos: React.FC = () => {
         </div>
       ) : repos.length === 0 ? (
         <div className="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-16 text-center text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
-          No trending repos right now. Check back soon.
+          {t('noTrendingRepos')}
         </div>
       ) : (
         <ol
-          aria-label="Trending AI repositories"
+          aria-label={t('trendingAiRepos')}
           className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-[4px_4px_0_rgb(23_19_10/0.08)] dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900"
         >
             {repos.map((rawRepo, idx) => {
@@ -122,7 +124,7 @@ const TrendingRepos: React.FC = () => {
                         className={cn('group flex items-start gap-3 p-4 transition-colors hover:bg-amber-400/10 sm:gap-5 sm:p-5', 'focus-visible:outline-offset-[-2px]', focusRing)}
                     >
                         <span
-                          aria-label={`Rank ${idx + 1}`}
+                          aria-label={t('rankNumber', { rank: String(idx + 1) })}
                           className={cn(
                             'w-8 shrink-0 pt-0.5 text-center font-mono text-sm font-black tabular-nums',
                             idx < 3 ? 'text-amber-600 dark:text-amber-400' : 'text-zinc-400 dark:text-zinc-500'
@@ -143,21 +145,21 @@ const TrendingRepos: React.FC = () => {
                             <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5">
                                 <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-zinc-600 dark:text-zinc-300">
                                     <span aria-hidden="true" className={cn('h-1.5 w-1.5 rounded-full bg-amber-500', !repo.language && 'opacity-0')} />
-                                    {repo.language || 'Unknown'}
+                                    {repo.language || t('unknown')}
                                 </span>
 
                                 {repo.stars && (
                                     <span className="inline-flex items-center gap-1 text-xs font-bold tabular-nums text-zinc-700 dark:text-zinc-200">
                                         <Star aria-hidden="true" className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
                                         {parseInt(repo.stars).toLocaleString('en-US')}
-                                        <span className="sr-only">stars</span>
+                                        <span className="sr-only">{t('stars')}</span>
                                     </span>
                                 )}
                                 {repo.forks && (
                                     <span className="inline-flex items-center gap-1 text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
                                         <GitBranch aria-hidden="true" className="h-3.5 w-3.5" />
                                         {parseInt(repo.forks).toLocaleString('en-US')}
-                                        <span className="sr-only">forks</span>
+                                        <span className="sr-only">{t('forks')}</span>
                                     </span>
                                 )}
                             </div>

@@ -76,7 +76,7 @@ function formatStars(n: number): string {
 }
 
 const SkillsMarketplace: React.FC = () => {
-  const { locale } = useLocale();
+  const { locale, t } = useLocale();
   const initial = usePublicData<SkillsResponse>('/api/skills');
   const [skills, setSkills] = useState<Skill[]>(initial?.data ?? []);
   const [categories, setCategories] = useState<SkillCategory[]>(initial?.categories ?? []);
@@ -138,11 +138,11 @@ const SkillsMarketplace: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#fbf8ef] px-4 pb-20 pt-12 text-zinc-950 dark:bg-[#100e0a] dark:text-zinc-50 sm:px-6 lg:px-8">
-      <SEO title="Agent Skills Marketplace | Collective AI Tools" description="Discover agent skills for AI coding tools and development workflows." url="https://collectiveai.tools/skills" />
+      <SEO title={t('skillsSeoTitle')} description={t('skillsSeoDesc')} url="https://collectiveai.tools/skills" />
       <div className="mx-auto max-w-5xl">
         <PageHeader
-          title="Skills Marketplace"
-          description="Discover and install agent skills to supercharge your AI coding workflow."
+          title={t('skillsMarketplaceTitle')}
+          description={t('skillsMarketplaceDesc')}
           icon={Puzzle}
           accent="amber"
         />
@@ -154,8 +154,8 @@ const SkillsMarketplace: React.FC = () => {
               <Search aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
               <input
                 type="text"
-                aria-label="Search skills"
-                placeholder="Search skills, authors, tags..."
+                aria-label={t('searchSkills')}
+                placeholder={t('searchSkillsPlaceholder')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full rounded-xl border border-zinc-200 bg-white py-2.5 pl-10 pr-4 text-sm text-zinc-950 placeholder-zinc-400 focus:border-amber-500 focus:outline-hidden focus:ring-2 focus:ring-amber-500/50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-50"
@@ -168,13 +168,13 @@ const SkillsMarketplace: React.FC = () => {
                 className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-zinc-500 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50 ${focusRing}`}
               >
                 <X aria-hidden="true" className="h-4 w-4" />
-                Clear
+                {t('clear')}
               </button>
             )}
           </div>
 
           {/* Category Chips */}
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter skills by category">
+          <div className="flex flex-wrap gap-2" role="group" aria-label={t('filterSkillsByCategory')}>
             <button
               type="button"
               aria-pressed={!activeCategory}
@@ -185,7 +185,7 @@ const SkillsMarketplace: React.FC = () => {
                   : 'border border-zinc-200 bg-white text-zinc-600 hover:border-amber-500 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50'
               }`}
             >
-              All Skills
+              {t('allSkills')}
             </button>
             {categories.map((cat) => {
               const Icon = categoryIcons[cat.id] || Filter;
@@ -215,7 +215,7 @@ const SkillsMarketplace: React.FC = () => {
         {/* Results */}
         <div>
           {loading ? (
-            <div role="status" aria-label="Loading skills" className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+            <div role="status" aria-label={t('loadingSkills')} className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
               {[...Array(6)].map((_, i) => (
                 <div key={i} className="flex animate-pulse items-start gap-5 p-5">
                   <div className="h-4 w-8 rounded bg-zinc-200 dark:bg-zinc-800" />
@@ -231,21 +231,21 @@ const SkillsMarketplace: React.FC = () => {
             <div className="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-16 text-center dark:border-zinc-800 dark:bg-zinc-900">
               <Puzzle aria-hidden="true" className="mx-auto mb-4 h-12 w-12 text-zinc-300 dark:text-zinc-700" />
               <h3 className="mb-2 text-lg font-bold text-zinc-950 dark:text-zinc-50">
-                No skills found
+                {t('noSkillsFound')}
               </h3>
               <p className="text-zinc-500 dark:text-zinc-400">
                 {hasFilters
-                  ? 'Try adjusting your search or filters.'
-                  : 'Check back soon for new skills.'}
+                  ? t('adjustSearchFilters')
+                  : t('checkBackSkills')}
               </p>
             </div>
           ) : (
             <>
               <p className="mb-4 text-sm text-zinc-500 dark:text-zinc-400">
-                {skills.length} skill{skills.length !== 1 ? 's' : ''} found
+                {t('skillsFound', { count: String(skills.length) })}
               </p>
               <ol
-                aria-label="Agent skills"
+                aria-label={t('agentSkills')}
                 className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-[4px_4px_0_rgb(23_19_10/0.08)] dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900"
               >
                 {skills.map((skill, index) => {
@@ -256,7 +256,7 @@ const SkillsMarketplace: React.FC = () => {
                       className="group flex items-start gap-3 p-4 transition-colors hover:bg-amber-400/10 sm:gap-5 sm:p-5"
                     >
                       <span
-                        aria-label={`Rank ${index + 1}`}
+                        aria-label={t('rankLabel', { rank: String(index + 1) })}
                         className={`w-8 shrink-0 pt-1 text-center font-mono text-sm font-black tabular-nums ${
                           index < 3 ? 'text-amber-600 dark:text-amber-400' : 'text-zinc-400 dark:text-zinc-500'
                         }`}
@@ -275,10 +275,10 @@ const SkillsMarketplace: React.FC = () => {
                                 {skill.name}
                               </h3>
                               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                                by {skill.author}
+                                {t('byAuthor', { name: skill.author })}
                                 {skill.isOfficial && (
                                   <span className="ml-1.5 inline-flex items-center rounded-[3px] bg-amber-400 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-950">
-                                    Official
+                                    {t('official')}
                                   </span>
                                 )}
                               </p>
@@ -287,7 +287,7 @@ const SkillsMarketplace: React.FC = () => {
                           <span className="flex shrink-0 items-center gap-1.5 text-xs font-bold tabular-nums text-zinc-700 dark:text-zinc-200">
                             <Star aria-hidden="true" className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
                             {formatStars(skill.stars)}
-                            <span className="sr-only">stars</span>
+                            <span className="sr-only">{t('stars')}</span>
                           </span>
                         </div>
 
@@ -322,7 +322,7 @@ const SkillsMarketplace: React.FC = () => {
                         <div className="mt-3 flex flex-wrap gap-2">
                           <button
                             type="button"
-                            aria-label={`Copy install command for ${skill.name}`}
+                            aria-label={t('copyInstallCommand', { name: skill.name })}
                             title={skill.installCommand}
                             onClick={() =>
                               handleCopy(skill.id, skill.installCommand)
@@ -332,7 +332,7 @@ const SkillsMarketplace: React.FC = () => {
                             {copiedId === skill.id ? (
                               <>
                                 <Check aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-                                Copied
+                                {t('copied')}
                               </>
                             ) : (
                               <>
@@ -349,11 +349,11 @@ const SkillsMarketplace: React.FC = () => {
                             href={withUtm(sanitizeUrl(skill.repo))}
                             target="_blank"
                             rel="noopener noreferrer"
-                            aria-label={`${skill.name} repository`}
+                            aria-label={t('repoLabel', { name: skill.name })}
                             className={`inline-flex h-9 items-center justify-center gap-1 rounded-md border border-zinc-200 px-3 text-xs font-bold text-zinc-600 transition-colors hover:border-amber-500 hover:text-zinc-950 dark:border-zinc-800 dark:text-zinc-300 dark:hover:text-zinc-50 ${focusRing}`}
                           >
                             <GitFork aria-hidden="true" className="h-3.5 w-3.5" />
-                            Repo
+                            {t('repo')}
                           </a>
                         </div>
                       </div>
@@ -372,17 +372,16 @@ const SkillsMarketplace: React.FC = () => {
               <Terminal aria-hidden="true" className="h-6 w-6" />
             </span>
             <h2 className="mb-3 text-2xl font-black tracking-tight text-zinc-950 dark:text-zinc-50">
-              Have a skill to share?
+              {t('haveSkillToShare')}
             </h2>
             <p className="mx-auto mb-6 max-w-lg text-zinc-500 dark:text-zinc-400">
-              Submit your agent skills to the marketplace. The community can
-              discover, install, and build on your work.
+              {t('submitSkillDesc')}
             </p>
             <Link
               to="/submit"
               className={`inline-flex items-center gap-2 rounded-md bg-amber-400 px-6 py-3 text-base font-black text-zinc-950 transition-colors hover:bg-amber-500 ${focusRing}`}
             >
-              Submit a Skill
+              {t('submitSkill')}
               <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
             </Link>
           </div>

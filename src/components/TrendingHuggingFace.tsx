@@ -10,25 +10,27 @@ import {
   type HuggingFaceKind,
   type HuggingFacePayload,
 } from '../lib/huggingFaceTrending';
+import { useLocale } from '@/lib/i18n';
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500';
 
-function formatUpdated(value: string): string {
+function formatUpdated(value: string, locale: string): string {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? value
-    : date.toLocaleString(undefined, {
+    : date.toLocaleString(locale === 'zh' ? 'zh-CN' : locale, {
         dateStyle: 'medium',
         timeStyle: 'short',
       });
 }
 
 export default function TrendingHuggingFace({ kind }: { kind: HuggingFaceKind }) {
+  const { locale, t } = useLocale();
   const [payload, setPayload] = useState<HuggingFacePayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const label = kind === 'models' ? 'models' : 'datasets';
+  const label = t(kind === 'models' ? 'labelModels' : 'labelDatasets');
 
   const load = React.useCallback(async () => {
     setLoading(true);
@@ -36,11 +38,11 @@ export default function TrendingHuggingFace({ kind }: { kind: HuggingFaceKind })
     try {
       setPayload(await fetchHuggingFaceTrending(kind));
     } catch {
-      setError(`Could not load trending Hugging Face ${label}`);
+      setError(t('couldNotLoadHf', { label }));
     } finally {
       setLoading(false);
     }
-  }, [kind, label]);
+  }, [kind, label]); // eslint-disable-line react-hooks/exhaustive-deps -- t is recreated per render
 
   useEffect(() => {
     void load();
@@ -61,7 +63,7 @@ export default function TrendingHuggingFace({ kind }: { kind: HuggingFaceKind })
             focusRing,
           )}
         >
-          Retry
+          {t('retry')}
         </button>
       </div>
     );
@@ -72,13 +74,13 @@ export default function TrendingHuggingFace({ kind }: { kind: HuggingFaceKind })
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-zinc-500 dark:text-zinc-400">
           {loading && !payload
-            ? `Loading trending ${label}…`
-            : `${items.length} ${label}, ranked by Hugging Face trending score`}
+            ? t('loadingTrendingLabel', { label })
+            : t('hfRankedCount', { count: String(items.length), label })}
           {payload?.updated_at && (
             <>
-              {' · Updated '}
+              {' · '}{t('updated')}{' '}
               <time dateTime={payload.updated_at}>
-                {formatUpdated(payload.updated_at)}
+                {formatUpdated(payload.updated_at, locale)}
               </time>
             </>
           )}
@@ -96,14 +98,14 @@ export default function TrendingHuggingFace({ kind }: { kind: HuggingFaceKind })
             aria-hidden="true"
             className={cn('h-3.5 w-3.5', loading && 'animate-spin')}
           />
-          Refresh
+          {t('refresh')}
         </button>
       </div>
 
       {loading && !payload ? (
         <div
           role="status"
-          aria-label={`Loading trending ${label}`}
+          aria-label={t('loadingTrendingLabel', { label })}
           className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900"
         >
           {Array.from({ length: 6 }).map((_, i) => (
@@ -118,11 +120,11 @@ export default function TrendingHuggingFace({ kind }: { kind: HuggingFaceKind })
         </div>
       ) : items.length === 0 ? (
         <div className="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-16 text-center text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
-          No trending {label} right now. Check back soon.
+          {t('noTrendingLabel', { label })}
         </div>
       ) : (
         <ol
-          aria-label={`Trending Hugging Face ${label}`}
+          aria-label={t('trendingHfLabel', { label })}
           className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-[4px_4px_0_rgb(23_19_10/0.08)] dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900"
         >
           {items.map((item, index) => {
@@ -132,7 +134,7 @@ export default function TrendingHuggingFace({ kind }: { kind: HuggingFaceKind })
               task,
               item.library,
               formatParameters(item.parameters),
-              item.licenses?.[0] ? `license ${item.licenses[0]}` : undefined,
+              item.licenses?.[0] ? t('licenseLabel', { license: item.licenses[0] }) : undefined,
             ].filter(Boolean);
             return (
               <li key={item.id}>
@@ -147,7 +149,7 @@ export default function TrendingHuggingFace({ kind }: { kind: HuggingFaceKind })
                   )}
                 >
                   <span
-                    aria-label={`Rank ${rank}`}
+                    aria-label={t('rankNumber', { rank: String(rank) })}
                     className={cn(
                       'w-8 shrink-0 pt-0.5 text-center font-mono text-sm font-black tabular-nums',
                       rank <= 3
@@ -170,22 +172,22 @@ export default function TrendingHuggingFace({ kind }: { kind: HuggingFaceKind })
                       {typeof item.downloads_30d === 'number' && (
                         <span className="inline-flex items-center gap-1">
                           <Download aria-hidden="true" className="h-3.5 w-3.5" />
-                          {item.downloads_30d.toLocaleString()} downloads (30d)
+                          {t('downloads30d', { count: item.downloads_30d.toLocaleString() })}
                         </span>
                       )}
                       {typeof item.likes === 'number' && (
                         <span className="inline-flex items-center gap-1">
                           <Heart aria-hidden="true" className="h-3.5 w-3.5" />
-                          {item.likes.toLocaleString()} likes
+                          {t('likesCount', { count: item.likes.toLocaleString() })}
                         </span>
                       )}
                       {typeof item.trending_score === 'number' && (
                         <span className="inline-flex items-center gap-1 font-bold text-amber-700 dark:text-amber-300">
                           <TrendingUp aria-hidden="true" className="h-3.5 w-3.5" />
-                          trending {item.trending_score.toLocaleString()}
+                          {t('trendingScore', { score: item.trending_score.toLocaleString() })}
                         </span>
                       )}
-                      <span className="font-semibold">Visit</span>
+                      <span className="font-semibold">{t('visit')}</span>
                     </div>
                   </div>
                   <ExternalLink
@@ -200,7 +202,7 @@ export default function TrendingHuggingFace({ kind }: { kind: HuggingFaceKind })
       )}
 
       <p className="mt-4 text-xs text-zinc-500 dark:text-zinc-400">
-        Source:{' '}
+        {t('source')}{' '}
         <a
           className="font-semibold underline underline-offset-2 hover:text-amber-700 dark:hover:text-amber-300"
           href={sanitizeUrl(payload?.source || 'https://huggingface.co')}
@@ -209,7 +211,7 @@ export default function TrendingHuggingFace({ kind }: { kind: HuggingFaceKind })
         >
           Hugging Face
         </a>{' '}
-        via{' '}
+        {t('via')}{' '}
         <a
           className="font-semibold underline underline-offset-2 hover:text-amber-700 dark:hover:text-amber-300"
           href={TRENDING_COLLECTION_URL}

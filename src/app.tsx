@@ -76,14 +76,14 @@ function NotFound() {
       <span className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-xl bg-zinc-950 shadow-[4px_4px_0_#ffb020] dark:bg-amber-400 dark:shadow-[4px_4px_0_rgb(255_255_255/0.35)]">
         <img src="/mascot/cat.svg" alt="" width={96} height={96} className="h-full w-full object-contain p-1 [image-rendering:pixelated]" />
       </span>
-      <p className="pixel-label mt-8 text-[11px] font-black text-amber-700 dark:text-amber-300">Error 404</p>
+      <p className="pixel-label mt-8 text-[11px] font-black text-amber-700 dark:text-amber-300">{t('error404')}</p>
       <h1 className="mt-3 text-4xl font-black tracking-tight text-zinc-950 dark:text-zinc-50 sm:text-5xl">
         {t('notFoundTitle')}
       </h1>
       <p className="mt-4 max-w-xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
         {t('notFoundText')}
       </p>
-      <nav aria-label="Popular pages" className="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <nav aria-label={t('popularPages')} className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <Link
           to="/"
           className={`${notFoundLinkClass} bg-zinc-950 text-amber-300 shadow-[3px_3px_0_#ffb020] hover:bg-zinc-900 dark:bg-amber-400 dark:text-zinc-950 dark:shadow-[3px_3px_0_rgb(255_255_255/0.35)] dark:hover:bg-amber-300`}

@@ -8,12 +8,15 @@ import { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 import { Button } from './ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import { useLocale } from '../lib/i18n';
 
 interface Props {
   children: ReactNode;
   fallback?: ReactNode;
   onError?: (error: Error, errorInfo: ErrorInfo) => void;
 }
+
+type Translate = (key: string, vars?: Record<string, string>) => string;
 
 interface State {
   hasError: boolean;
@@ -25,8 +28,8 @@ interface State {
  * Error Boundary component that catches JavaScript errors anywhere in the child component tree
  * and displays a fallback UI instead of the component tree that crashed
  */
-class ErrorBoundary extends Component<Props, State> {
-  constructor(props: Props) {
+class ErrorBoundaryInner extends Component<Props & { t: Translate }, State> {
+  constructor(props: Props & { t: Translate }) {
     super(props);
     this.state = { hasError: false };
   }
@@ -92,17 +95,17 @@ class ErrorBoundary extends Component<Props, State> {
                 <AlertTriangle className="h-6 w-6 text-amber-300 dark:text-zinc-950" aria-hidden="true" />
               </div>
               <CardTitle className="text-xl font-black tracking-tight text-zinc-950 dark:text-zinc-50">
-                Something went wrong
+                {this.props.t('somethingWentWrong')}
               </CardTitle>
               <CardDescription className="leading-relaxed text-zinc-600 dark:text-zinc-400">
-                An unexpected error occurred. Please try refreshing the page or contact support if the problem persists.
+                {this.props.t('unexpectedError')}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {process.env.NODE_ENV === 'development' && this.state.error && (
                 <div className="rounded-lg border border-black/10 bg-amber-50/60 p-3 dark:border-white/10 dark:bg-zinc-950/50">
                   <h4 className="mb-2 text-sm font-bold text-zinc-950 dark:text-zinc-50">
-                    Error Details (Development Only):
+                    {this.props.t('errorDetailsDev')}
                   </h4>
                   <pre className="max-h-32 overflow-auto whitespace-pre-wrap break-words font-mono text-xs text-red-700 dark:text-red-300">
                     {this.state.error.toString()}
@@ -117,7 +120,7 @@ class ErrorBoundary extends Component<Props, State> {
                   className="flex-1 border-black/15 font-bold text-zinc-800 hover:border-amber-500 hover:bg-amber-50 hover:text-zinc-950 focus-visible:ring-amber-500 dark:border-white/15 dark:text-zinc-100 dark:hover:bg-amber-400/10 dark:hover:text-zinc-50"
                 >
                   <RefreshCw className="h-4 w-4 mr-2" />
-                  Try Again
+                  {this.props.t('errorTryAgain')}
                 </Button>
                 <Button
                   onClick={this.handleReload}
@@ -125,7 +128,7 @@ class ErrorBoundary extends Component<Props, State> {
                   className="flex-1 font-bold transition-transform hover:-translate-y-px focus-visible:ring-amber-500 bg-zinc-950 text-amber-300 shadow-[3px_3px_0_#ffb020] dark:bg-amber-400 dark:text-zinc-950 dark:shadow-[3px_3px_0_rgb(255_255_255/0.35)]"
                 >
                   <RefreshCw className="h-4 w-4 mr-2" />
-                  Reload Page
+                  {this.props.t('reloadPage')}
                 </Button>
                 <Button
                   onClick={this.handleGoHome}
@@ -133,7 +136,7 @@ class ErrorBoundary extends Component<Props, State> {
                   className="flex-1 font-bold text-zinc-700 hover:bg-amber-50 hover:text-zinc-950 focus-visible:ring-amber-500 dark:text-zinc-200 dark:hover:bg-amber-400/10 dark:hover:text-zinc-50"
                 >
                   <Home className="h-4 w-4 mr-2" />
-                  Go Home
+                  {this.props.t('goHome')}
                 </Button>
               </div>
             </CardContent>
@@ -146,4 +149,7 @@ class ErrorBoundary extends Component<Props, State> {
   }
 }
 
-export default ErrorBoundary;
+export default function ErrorBoundary(props: Props) {
+  const { t } = useLocale();
+  return <ErrorBoundaryInner {...props} t={t} />;
+}

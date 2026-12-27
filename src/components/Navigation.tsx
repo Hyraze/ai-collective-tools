@@ -140,7 +140,7 @@ const Navigation: React.FC<NavigationProps> = ({ currentPath }) => {
           <Menu className="h-6 w-6" />
         </button>
 
-        <Link to="/" aria-label="Collective AI Tools home" className="shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-amber-500">
+        <Link to="/" aria-label={t('homeAriaLabel')} className="shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-amber-500">
           <Logo />
         </Link>
 
@@ -241,8 +241,8 @@ const Navigation: React.FC<NavigationProps> = ({ currentPath }) => {
                   {user.name.charAt(0).toUpperCase()}
                 </span>
               )}
-              {user.role === 'admin' && <Link to="/admin" className="whitespace-nowrap text-xs font-bold text-amber-700 dark:text-amber-300">Admin</Link>}
-              {user.role === 'maintainer' && <Link to="/admin/submissions" className="whitespace-nowrap text-xs font-bold text-amber-700 dark:text-amber-300">Submissions</Link>}
+              {user.role === 'admin' && <Link to="/admin" className="whitespace-nowrap text-xs font-bold text-amber-700 dark:text-amber-300">{t('admin')}</Link>}
+              {user.role === 'maintainer' && <Link to="/admin/submissions" className="whitespace-nowrap text-xs font-bold text-amber-700 dark:text-amber-300">{t('submissionsLabel')}</Link>}
               <button type="button" onClick={() => void logout().catch(() => undefined)} className="p-1.5 text-zinc-500 hover:text-red-600" title={t('logOut')} aria-label={t('logOut')}>
                 <LogOut className="h-4 w-4" />
               </button>
@@ -258,7 +258,7 @@ const Navigation: React.FC<NavigationProps> = ({ currentPath }) => {
             <div className="fixed left-0 top-0 z-[70] h-full w-[300px] overflow-y-auto border-r border-black/10 bg-[#fbf8ef] shadow-2xl dark:border-white/10 dark:bg-[#100e0a]">
               <div className="flex min-h-full flex-col p-4">
                 <div className="mb-6 flex items-center justify-between">
-                  <Link to="/" onClick={() => setIsMobileMenuOpen(false)} aria-label="Collective AI Tools home">
+                  <Link to="/" onClick={() => setIsMobileMenuOpen(false)} aria-label={t('homeAriaLabel')}>
                     <Logo />
                   </Link>
                   <button type="button" onClick={() => setIsMobileMenuOpen(false)} className="rounded-md p-2 text-zinc-600 hover:bg-black/5 dark:text-zinc-300 dark:hover:bg-white/8" aria-label={t('closeMenu')}>
@@ -312,8 +312,8 @@ const Navigation: React.FC<NavigationProps> = ({ currentPath }) => {
                       <div>
                         <p className="text-sm font-bold text-zinc-900 dark:text-zinc-50">{user.name}</p>
                         <Link to="/dashboard" onClick={() => setIsMobileMenuOpen(false)} className="block text-sm font-semibold text-amber-700 dark:text-amber-300">{t('myDashboard')}</Link>
-                        {user.role === 'admin' && <Link to="/admin" onClick={() => setIsMobileMenuOpen(false)} className="block text-sm font-semibold text-amber-700 dark:text-amber-300">Admin</Link>}
-                        {user.role === 'maintainer' && <Link to="/admin/submissions" onClick={() => setIsMobileMenuOpen(false)} className="block text-sm font-semibold text-amber-700 dark:text-amber-300">Submissions</Link>}
+                        {user.role === 'admin' && <Link to="/admin" onClick={() => setIsMobileMenuOpen(false)} className="block text-sm font-semibold text-amber-700 dark:text-amber-300">{t('admin')}</Link>}
+                        {user.role === 'maintainer' && <Link to="/admin/submissions" onClick={() => setIsMobileMenuOpen(false)} className="block text-sm font-semibold text-amber-700 dark:text-amber-300">{t('submissionsLabel')}</Link>}
                       </div>
                       <button type="button" onClick={() => void logout().catch(() => undefined)} className="p-2 text-zinc-500 hover:text-red-600" aria-label={t('logOut')}>
                         <LogOut className="h-5 w-5" />

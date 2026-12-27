@@ -40,11 +40,12 @@ function VoteButton({
   active: boolean;
   onVote: (toolId: string, direction: 1 | -1) => void;
 }) {
+  const { t } = useLocale();
   const Icon = direction === 1 ? ArrowBigUp : ArrowBigDown;
   return (
     <button
       type='button'
-      aria-label={`${direction === 1 ? 'Upvote' : 'Downvote'} ${tool.name}`}
+      aria-label={t(direction === 1 ? 'upvoteTool' : 'downvoteTool', { name: tool.name })}
       aria-pressed={active}
       onClick={() => onVote(tool._id, direction)}
       className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
@@ -61,7 +62,7 @@ function VoteButton({
 }
 
 function Rankings({ onRetry }: { onRetry: () => void }) {
-  const { locale } = useLocale();
+  const { locale, t } = useLocale();
   const { user } = useAuth();
   const [votes, setVotes] = useState<VoteMap>({});
   const saved = useRef<VoteMap>({});
@@ -148,15 +149,15 @@ function Rankings({ onRetry }: { onRetry: () => void }) {
         role='status'
         className='py-16 text-center text-gray-600 dark:text-gray-300'
       >
-        Loading leaderboard…
+        {t('loadingLeaderboard')}
       </p>
     );
   if (result.state === 'error')
     return (
       <div role='alert' className='py-10 text-center'>
-        <p>Could not load the leaderboard. Please try again.</p>
+        <p>{t('couldNotLoadLeaderboard')}</p>
         <Button variant='outline' className='mt-4' onClick={onRetry}>
-          Try again
+          {t('tryAgain')}
         </Button>
       </div>
     );
@@ -167,13 +168,12 @@ function Rankings({ onRetry }: { onRetry: () => void }) {
           aria-hidden='true'
           className='mx-auto mb-4 h-9 w-9 text-amber-600 dark:text-amber-300'
         />
-        <h2 className='text-xl font-semibold'>The leaderboard is warming up</h2>
+        <h2 className='text-xl font-semibold'>{t('leaderboardWarmingUp')}</h2>
         <p className='mx-auto mt-3 max-w-md text-gray-600 dark:text-gray-300'>
-          Tools will appear once people start voting. We don’t fill the
-          rankings with estimated or seeded placeholders.
+          {t('leaderboardEmptyText')}
         </p>
         <Button asChild className='mt-6'>
-          <Link to='/tools'>Explore tools</Link>
+          <Link to='/tools'>{t('exploreTools')}</Link>
         </Button>
       </div>
     );
@@ -190,15 +190,15 @@ function Rankings({ onRetry }: { onRetry: () => void }) {
             state={{ from: '/leaderboard' }}
             className='font-semibold underline'
           >
-            Sign in to vote
+            {t('signInToVote')}
           </Link>
         ) : (
-          'Could not save your vote. Please try again.'
+          t('couldNotSaveVote')
         )}
       </div>
     )}
     <ol
-      aria-label='Top voted tools'
+      aria-label={t('topVoted')}
       className='divide-y divide-black/8 overflow-hidden rounded-xl border border-black/10 bg-white shadow-[4px_4px_0_rgb(23_19_10/0.08)] dark:divide-white/8 dark:border-white/10 dark:bg-[#14120e]'
     >
       {result.tools.map(tool => (
@@ -209,7 +209,7 @@ function Rankings({ onRetry }: { onRetry: () => void }) {
           >
             <span
               className={`w-6 shrink-0 text-center font-mono text-xs font-black tabular-nums sm:w-8 sm:text-sm ${tool.rank <= 3 ? 'text-amber-600 dark:text-amber-300' : 'text-zinc-400 dark:text-zinc-500'}`}
-              aria-label={`Rank ${tool.rank}`}
+              aria-label={t('rankNumber', { rank: String(tool.rank) })}
             >
               {String(tool.rank).padStart(2, '0')}
             </span>
@@ -255,6 +255,7 @@ function Rankings({ onRetry }: { onRetry: () => void }) {
 }
 
 export default function Leaderboard() {
+  const { t } = useLocale();
   const [attempt, setAttempt] = useState(0);
   return (
     <div className='mx-auto max-w-[1440px] px-4 py-10 text-gray-900 sm:px-6 sm:py-14 dark:text-white'>
@@ -269,22 +270,21 @@ export default function Leaderboard() {
         className='inline-flex items-center gap-2 text-sm font-semibold text-zinc-600 hover:text-amber-700 dark:text-zinc-300 dark:hover:text-amber-300'
       >
         <ArrowLeft aria-hidden='true' className='h-4 w-4' />
-        Back to discovery
+        {t('backToDiscovery')}
       </Link>
       <header className='mb-8 mt-8'>
         <p className='mb-3 text-sm font-semibold text-amber-600 dark:text-amber-300'>
-          Tool leaderboard
+          {t('toolLeaderboard')}
         </p>
         <h1 className='text-3xl font-bold tracking-tight sm:text-5xl'>
-          Top voted tools
+          {t('topVoted')}
         </h1>
         <p className='mt-4 max-w-2xl text-gray-600 dark:text-gray-300'>
-          See what the Collective AI community is voting up. The top 50 tools,
-          ranked by votes. Sign in to cast yours.
+          {t('leaderboardIntro')}
         </p>
       </header>
       <div className='mb-4'><SponsorCard /></div>
-      <section aria-label='Leaderboard rankings'>
+      <section aria-label={t('leaderboardRankings')}>
         <Rankings
           key={attempt}
           onRetry={() => setAttempt(value => value + 1)}
@@ -292,12 +292,10 @@ export default function Leaderboard() {
       </section>
       <aside className='mt-8 rounded-xl border border-black/10 bg-white p-5 text-sm leading-relaxed text-zinc-600 dark:border-white/10 dark:bg-[#14120e] dark:text-zinc-300'>
         <h2 className='mb-2 font-semibold text-gray-900 dark:text-white'>
-          How rankings work
+          {t('howRankingsWork')}
         </h2>
         <p>
-          Signed-in users can upvote or downvote each tool once. Selecting the
-          arrow you already chose removes your vote. Rankings reflect community
-          votes only, and we don’t show vote totals.
+          {t('howRankingsWorkText')}
         </p>
       </aside>
     </div>

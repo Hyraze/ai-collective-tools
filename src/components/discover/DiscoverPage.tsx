@@ -101,7 +101,7 @@ export default function DiscoverPage() {
           {query.trim() ? <SearchResults query={query} showFavorites={showFavorites} /> : showFavorites ? <SavedFavorites /> : <DiscoverBrowse showFavorites={false} />}
         </div>
 
-        <aside aria-label="Collective AI Tools house promotion" className="mt-10 flex flex-col gap-3 rounded-xl border border-zinc-950 bg-zinc-950 px-5 py-4 text-zinc-100 shadow-[4px_4px_0_#ffb020] dark:border-amber-400/40 sm:flex-row sm:items-center sm:justify-between">
+        <aside aria-label={t('housePromotionLabel')} className="mt-10 flex flex-col gap-3 rounded-xl border border-zinc-950 bg-zinc-950 px-5 py-4 text-zinc-100 shadow-[4px_4px_0_#ffb020] dark:border-amber-400/40 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm leading-relaxed">
             <span className="pixel-label mr-2 text-[10px] font-black text-amber-300">{t('house')}</span>
             {t('houseText')}
