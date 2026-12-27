@@ -509,7 +509,7 @@ Use these hashtags in search to filter out the tools
 
 ## Developer Tools
 
-- [12happy MCP](https://github.com/12happyhq/12happy-mcp) - MCP server for 12happy uptime monitoring: create monitors, read uptime reports and incidents, and start maintenance windows from Claude, Cursor or VS Code. Needs a 12happy API key; the Free plan includes one. `#freemium` `#mcp`
+- [12happy MCP](https://github.com/12happyhq/12happy-mcp) - MCP server for 12happy uptime monitoring: create monitors, read uptime reports and incidents, and start maintenance windows from Claude, Cursor or VS Code. Needs a 12happy API key; the Free plan includes one. A separate hosted server at `https://mcp.12hpy.com/v1` checks any website from three locations, with no account or key. `#freemium` `#mcp`
 - [9RouterX](https://9routerx.yanstd.dev/) - MIT-licensed, self-hosted single-binary Go LLM gateway and token saver with an embedded dashboard, routing coding agents across 416 provider entries and 248 free models with OpenAI, Anthropic, and Gemini format translation ([GitHub](https://github.com/yanstd888/9routerx)). `#free` `#opensource` `#api`
 - [AI API Gateway Rankings](https://github.com/lmdk321321/AI-API-Gateway-Rankings) - Free reference comparing published input and output token rates across LLM API gateways. `#free`
 - [AI Code Reviewer](https://ai-code-reviewer.com/) - Efficient automated code review solution. ``
