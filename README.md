@@ -576,6 +576,7 @@ Use these hashtags in search to filter out the tools
 - [Copilot](https://github.com/features/copilot) - AI assistant that speeds up delivery and keeps your code safe `#paid`
 - [Cortex](https://github.com/cortex-docs/cortex) - Generates API documentation, typed SDKs, and MCP servers from API specifications and Markdown. `#free` `#opensource`
 - [CrewAI](https://crewai.com/) - Multi-agent orchestration framework for building teams of AI agents that collaborate on complex tasks. `#freemium` `#opensource`
+- [Cublet](https://cublet.cc/) - Open-source macOS disk space analyzer and local Rust MCP server that lets coding agents inspect APFS growth and reclaim 13 rebuildable developer caches with active-build protection. `#free` `#opensource` `#mcp`
 - [CurlShot](https://curlshot.com/) - Screenshot API that captures any URL, HTML, or Markdown as PNG, JPEG, WebP, PDF, or scrolling video, with a hosted MCP server so AI agents can take screenshots. Free plan with 100 screenshots/month. `#freemium` `#api` `#mcp`
 - [Cursor.sh](https://cursor.sh) - This tool uses GPT-4 to help you code that increases productivity `#freemium`
 - [DBConvert Studio](https://dbconvert.com/assistant/) - Database migration and synchronization with an AI assistant for connection setup, SQL generation, and job and error explanations; supports local models. `#paid`
