@@ -1203,4 +1203,6 @@ button:not(:disabled), a[href] { -webkit-tap-highlight-color: transparent; }
 button:not(:disabled):active { transform: scale(0.97); }
 button { transition-property: transform, background-color, border-color, color, opacity, box-shadow; transition-duration: 100ms; }
 :focus-visible { outline: 2px solid rgb(245 166 35); outline-offset: 2px; }
+/* Composer textarea: outer form ring is the focus indicator, no inner double border */
+#ask-input:focus, #ask-input:focus-visible { outline: none; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { button:not(:disabled):active { transform: none; } }

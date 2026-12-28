@@ -319,7 +319,7 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
             }}
             placeholder={placeholders[placeholderIndex]}
             autoComplete="off"
-            className="max-h-[120px] w-full resize-none bg-transparent px-2 pb-0.5 pt-1 text-base leading-relaxed text-zinc-950 outline-none placeholder:text-zinc-400 dark:text-zinc-50 dark:placeholder:text-zinc-500 sm:text-[17px]"
+            className="max-h-[120px] w-full resize-none border-0 bg-transparent px-2 pb-0.5 pt-1 text-base leading-relaxed text-zinc-950 shadow-none outline-none placeholder:text-zinc-400 focus:outline-none focus:ring-0 focus-visible:outline-none dark:text-zinc-50 dark:placeholder:text-zinc-500 sm:text-[17px]"
           />
           <div className="mt-2 flex items-center gap-2">
             <span className="flex-1" />

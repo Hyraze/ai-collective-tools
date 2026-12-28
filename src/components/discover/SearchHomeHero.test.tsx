@@ -45,6 +45,9 @@ describe('SearchHomeHero', () => {
     const { container } = renderHero();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Tell me the job.');
     expect(screen.getByLabelText('What do you want to do?')).toBeInTheDocument();
+    // Outer composer carries the amber focus ring; textarea must not draw a second inner outline.
+    expect(screen.getByLabelText('What do you want to do?').className).toContain('focus-visible:outline-none');
+    expect(screen.getByLabelText('What do you want to do?').closest('form')?.className).toContain('focus-within:shadow-');
     for (const chip of ['Make video', 'Code faster', 'Write', 'Automate', 'Design', 'Voice']) {
       expect(screen.getByRole('button', { name: chip })).toBeInTheDocument();
     }
