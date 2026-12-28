@@ -139,6 +139,7 @@ Use these hashtags in search to filter out the tools
 
 ## App Builder
 
+- [AgencyX](https://agencyx.dev/) - Website builder with hosting for small businesses, edited by clicking, by chatting with a built-in AI assistant, or from an AI agent over MCP. `#freemium` `#nocode` `#design` `#mcp`
 - [EveryApp](https://everyapp.pro/app-builder) - AI app builder that turns a plain-language description into your own private web app at its own address, shared with the people you invite. `#freemium` `#nocode`
 - [InstantSite](https://tryinstantsite.com/) - AI-assisted website builder that creates an editable small-business website draft with clear ownership, search guidance and privacy-aware measurement. `#freemium` `#nocode` `#design`
 - [Kleap](https://kleap.co/mcp) - Kleap builds a live website or app from a plain-language description, then hosts it, and its MCP server lets Claude, ChatGPT or Cursor create, edit and publish sites. `#freemium` `#opensource` `#mcp` `#nocode`
