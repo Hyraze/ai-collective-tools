@@ -53,7 +53,7 @@ export default function AdminCampaign() {
       <div>
         <h1 className="text-2xl font-bold">Creator feedback campaign</h1>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">
-          Genuine creators = registered users who submitted a tool, ranked by approved submissions. Cap 100.
+          Genuine creators only: approved listing, no disposable/spam/bulk-submitter emails, one per inbox, max 3 per domain. Cap 100.
           <strong> Preview only — no send button.</strong> Bulk email goes out only after Hanish approves this exact list.
         </p>
         {error && <p className="mt-2 font-medium text-red-600" role="alert">{error}</p>}
