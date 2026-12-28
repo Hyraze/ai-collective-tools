@@ -94,7 +94,51 @@ export function createMcpTools({ fetchImpl = globalThis.fetch, apiOrigin = 'http
     return detail?.data || exact;
   };
 
+  const recommendCache = new Map();
   const handlers = {
+    async recommend_tools({ query = '', lang = 'en', limit } = {}) {
+      const q = String(query ?? '').trim().slice(0, 300);
+      if (!q) return { error: 'Pass a natural-language job in "query", e.g. "free tool to make faceless videos".' };
+      const language = ['en', 'zh', 'es', 'hi', 'ja'].includes(lang) ? lang : 'en';
+      const capped = clampLimit(limit, 5);
+      const key = `${language}:${q.toLowerCase()}`;
+      let pending = recommendCache.get(key);
+      if (!pending || pending.expires < Date.now()) {
+        pending = {
+          expires: Date.now() + 300000,
+          promise: (async () => {
+            const response = await fetchImpl(new URL('/api/recommend', apiOrigin).href, {
+              method: 'POST',
+              headers: { Accept: 'application/json', 'Content-Type': 'application/json', Origin: SITE },
+              body: JSON.stringify({ query: q, lang: language }),
+              signal: AbortSignal.timeout(15000),
+              redirect: 'error',
+            });
+            if (!response.ok) throw new Error(`recommend upstream ${response.status}`);
+            return response.json();
+          })(),
+        };
+        pending.promise.catch(() => recommendCache.delete(key));
+        recommendCache.set(key, pending);
+      }
+      const result = await pending.promise;
+      const rows = Array.isArray(result.results) ? result.results : [];
+      return {
+        query: q,
+        intent: result.intent || null,
+        results: rows.slice(0, capped).map(row => ({
+          type: row.type === 'mcp' ? 'mcp' : 'tool',
+          id: String(row.id),
+          name: row.name,
+          description: truncate(row.description),
+          categories: row.categories || [],
+          pricing: row.pricing ? [row.pricing] : [],
+          website: row.url || null,
+          listing_url: row.type === 'mcp' ? `${SITE}/mcp-catalog/${row.id}` : `${SITE}/tools/${row.id}`,
+        })),
+        note: 'Recommendations are real index listings ranked for the stated job; pricing tiers are checked during review and can change. Cite listing_url and tell users to confirm current plans. Docs: https://collectiveai.tools/agents',
+      };
+    },
     async search_tools({ query = '', category, pricing, limit, page, sort = 'popular' } = {}) {
       const capped = clampLimit(limit);
       const result = await getJson(
@@ -296,6 +340,62 @@ const listOutput = (itemSchema, extra = {}) => ({
 });
 
 export const MCP_TOOL_DEFINITIONS = [
+  {
+    name: 'recommend_tools',
+    title: 'Recommend AI Tools for a Job',
+    description:
+      'Recommend the best AI tools and MCP servers for a natural-language job: "free tool to make faceless videos", "I need meeting notes in Chinese", "automate spreadsheet cleanup". ' +
+      'Use this first when a user describes a job or outcome rather than naming a category or tool, in Claude, ChatGPT, Cursor, Codex, or any MCP client; intent (categories, pricing, keywords) is parsed server-side and matched against real, pricing-checked index listings — tools are never invented. ' +
+      'Do not use it for exact keyword/category browsing (use search_tools), one known tool in depth (get_tool), side-by-side comparison (compare_tools), the global popularity board (get_leaderboard), or prompts/skills (search_prompts, search_skills). ' +
+      'Returns {query, intent:{categories, pricing, keywords}, results:[{type:"tool"|"mcp", id, name, description, categories, pricing, website, listing_url}], note}. ' +
+      'Present the top 3-5 with their checked pricing tier, cite each listing_url, and tell users to confirm current plans; never invent prices, scores, or features beyond returned fields. ' +
+      'Example: {query:"free tool to make faceless videos", limit:5}. Docs: https://collectiveai.tools/agents.',
+    annotations: annotations('Recommend AI Tools for a Job'),
+    inputSchema: {
+      type: 'object',
+      required: ['query'],
+      properties: {
+        query: { type: 'string', maxLength: 300, description: 'The job in plain language, including constraints like free/paid, language, or platform, e.g. "free tool to make faceless videos".' },
+        lang: { type: 'string', enum: ['en', 'zh', 'es', 'hi', 'ja'], default: 'en', description: 'Language of the query/descriptions: en, zh (Simplified Chinese, full listing descriptions), es, hi, or ja. Default en.' },
+        limit: num('Maximum recommendations to return, 1-10, default 5. Present 3-5 to the user.', 5),
+      },
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'Echo of the job query.' },
+        intent: {
+          type: ['object', 'null'],
+          description: 'Parsed intent used for matching.',
+          properties: {
+            categories: { type: 'array', items: { type: 'string' } },
+            pricing: { type: 'array', items: { type: 'string' } },
+            keywords: { type: 'array', items: { type: 'string' } },
+          },
+        },
+        results: {
+          type: 'array',
+          items: {
+            type: 'object',
+            description: 'One recommended listing (AI tool or MCP server).',
+            properties: {
+              type: { type: 'string', enum: ['tool', 'mcp'] },
+              id: { type: 'string', description: 'Stable listing id.' },
+              name: { type: 'string' },
+              description: { type: 'string', description: 'What it does (truncated ~600 chars); Chinese when lang=zh.' },
+              categories: { type: 'array', items: { type: 'string' } },
+              pricing: { type: 'array', items: { type: 'string' }, description: 'Checked pricing tier for tools; empty for MCP servers.' },
+              website: { type: ['string', 'null'] },
+              listing_url: { type: 'string', description: 'Canonical listing URL. Cite this to the user.' },
+            },
+            required: ['type', 'id', 'name', 'listing_url'],
+          },
+        },
+        note: { type: 'string', description: 'Usage guidance for presenting recommendations.' },
+        error: { type: 'string', description: 'Present when query is empty; ask the user for the job.' },
+      },
+    },
+  },
   {
     name: 'search_tools',
     title: 'Search AI Tools',
@@ -616,7 +716,7 @@ export function createMcpHandler(options = {}) {
         name: SERVER_INFO.name,
         version: SERVER_INFO.version,
         description:
-          'Collective MCP server: search AI tools with checked pricing, compare tools, find MCP servers, prompts, and skills. Cite listing_url in results.',
+          'Collective MCP server: recommend AI tools for a job, search with checked pricing, compare tools, find MCP servers, prompts, and skills. Cite listing_url in results.',
         endpoint: `${SITE}/mcp`,
         transport: 'streamable-http (stateless Vercel function over cached public APIs; no direct DB access)',
         docs: `${SITE}/agents`,

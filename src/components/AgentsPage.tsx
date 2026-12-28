@@ -50,12 +50,13 @@ const SNIPPETS = [
     noteKey: 'agentsNoteCurl',
     code: `curl -s ${MCP_ENDPOINT} \\
   -H 'content-type: application/json' \\
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_tools","arguments":{"query":"video editor","pricing":"free","limit":5}}}'`,
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"recommend_tools","arguments":{"query":"free tool to make faceless videos","limit":5}}}'`,
   },
 ];
 
 // [tool name, i18n key for its description]
 export const MCP_TOOLS = [
+  ['recommend_tools', 'mcpToolRecommendTools'],
   ['search_tools', 'mcpToolSearchTools'],
   ['get_tool', 'mcpToolGetTool'],
   ['compare_tools', 'mcpToolCompareTools'],

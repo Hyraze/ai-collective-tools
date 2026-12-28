@@ -16,11 +16,18 @@ const tool = {
 
 function mockFetch() {
   const calls = [];
-  const fetchImpl = vi.fn(async url => {
+  const fetchImpl = vi.fn(async (url, opts) => {
     calls.push(String(url));
     const u = new URL(url);
     let body;
-    if (u.pathname === '/api/ai-tools/leaderboard')
+    if (u.pathname === '/api/recommend') {
+      expect(opts.method).toBe('POST');
+      expect(JSON.parse(opts.body)).toEqual({ query: 'make videos', lang: 'en' });
+      body = { intent: { categories: ['video'], pricing: ['free'], keywords: ['video'] },
+        results: [{ type: 'tool', id: 'a'.repeat(24), name: 'Alpha Writer', url: 'https://alpha.example', description: 'Makes videos', pricing: 'free', categories: ['video'] },
+                  { type: 'mcp', id: 'pg-mcp', name: 'Video MCP', url: 'https://example.com', description: 'Video server', pricing: '', categories: ['video'] }] };
+    }
+    else if (u.pathname === '/api/ai-tools/leaderboard')
       body = { data: [{ ...tool, rank: 1 }] };
     else if (u.pathname.startsWith('/api/ai-tools/')) body = { data: tool };
     else if (u.pathname === '/api/ai-tools')
@@ -122,6 +129,12 @@ describe('Collective MCP function', () => {
       .toBe('https://collectiveai.tools/mcp-catalog/pg-mcp');
     expect((await call('search_prompts', { query: 'summarize', source: 'fabric' })).results[0].title).toBe('Summarize');
     expect((await call('search_skills', { query: 'review' })).results[0].install_command).toBe('npx skill');
+    const rec = await call('recommend_tools', { query: 'make videos', limit: 5 });
+    expect(rec.intent.categories).toEqual(['video']);
+    expect(rec.results[0]).toMatchObject({ type: 'tool', pricing: ['free'] });
+    expect(rec.results[0].listing_url).toBe(`https://collectiveai.tools/tools/${'a'.repeat(24)}`);
+    expect(rec.results[1].listing_url).toBe('https://collectiveai.tools/mcp-catalog/pg-mcp');
+    expect((await call('recommend_tools', {})).error).toMatch(/query/);
     expect((await call('nope', {})).error).toMatch(/Unknown tool/);
   });
 });

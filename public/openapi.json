@@ -285,6 +285,96 @@
           }
         }
       }
+    },
+    "/api/recommend": {
+      "post": {
+        "description": "Intent is parsed server-side and matched to real pricing-checked listings. Also available as recommend_tools over MCP at https://collectiveai.tools/mcp; docs https://collectiveai.tools/agents.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "lang": {
+                    "default": "en",
+                    "enum": [
+                      "en",
+                      "zh",
+                      "es",
+                      "hi",
+                      "ja"
+                    ],
+                    "type": "string"
+                  },
+                  "query": {
+                    "example": "free tool to make faceless videos",
+                    "maxLength": 300,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "query"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "intent": {
+                      "type": "object"
+                    },
+                    "results": {
+                      "items": {
+                        "properties": {
+                          "categories": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "pricing": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "enum": [
+                              "tool",
+                              "mcp"
+                            ],
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Parsed intent plus ranked listings"
+          }
+        },
+        "summary": "Recommend AI tools/MCP servers for a natural-language job"
+      }
     }
   }
 }
