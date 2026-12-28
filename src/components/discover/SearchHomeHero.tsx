@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUp, ChevronDown } from 'lucide-react';
+import { ArrowUp, ChevronDown, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useLocale } from '@/lib/i18n';
 import { ListingLogo } from '@/components/listing/ListingLogo';
@@ -184,6 +184,13 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
     });
   };
 
+  const thinking = ask.status === 'thinking';
+  useEffect(() => {
+    const anime = animeRef.current;
+    if (!thinking || !anime || reducedMotion() || !composerRef.current) return;
+    const anim = anime.animate(composerRef.current, { scale: [1, 1.012, 1], duration: 900, loop: true, ease: 'inOutSine' });
+    return () => { anim.pause(); if (composerRef.current) composerRef.current.style.transform=''; };
+  }, [thinking]);
   const ready = value.trim().length > 0;
 
   return (
@@ -256,9 +263,17 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
         <form
           ref={composerRef}
           role="search"
+          aria-busy={thinking}
           onSubmit={onSubmit}
-          className="rounded-[28px] border border-black/10 bg-white p-3.5 pb-2.5 text-left shadow-[0_24px_60px_rgba(0,0,0,0.12)] transition-[border-color,box-shadow] focus-within:border-amber-500/70 focus-within:shadow-[0_0_0_4px_rgba(245,166,35,0.15),0_24px_60px_rgba(0,0,0,0.12)] dark:border-white/10 dark:bg-[#171716] dark:shadow-[0_24px_70px_rgba(0,0,0,0.55)]"
+          className={cn('rounded-[28px] border border-black/10 bg-white p-3.5 pb-2.5 text-left shadow-[0_24px_60px_rgba(0,0,0,0.12)] transition-[border-color,box-shadow] focus-within:border-amber-500/70 focus-within:shadow-[0_0_0_4px_rgba(245,166,35,0.15),0_24px_60px_rgba(0,0,0,0.12)] dark:border-white/10 dark:bg-[#171716] dark:shadow-[0_24px_70px_rgba(0,0,0,0.55)]', thinking && 'border-amber-500/70 shadow-[0_0_0_4px_rgba(245,166,35,0.18),0_24px_60px_rgba(0,0,0,0.12)]')}
         >
+          {thinking && (
+            <p role="status" className="mb-1 flex items-center gap-2 px-2 pt-1 text-sm font-medium text-amber-700 dark:text-amber-400">
+              <img src="/mascot/head.webp" alt="" width={30} height={18} className="h-auto w-[30px] rounded-lg" />
+              {t('askThinking')}
+              <span aria-hidden="true" className="flex gap-1">{[0,1,2].map(d=><span key={d} className="h-[6px] w-[6px] animate-bounce rounded-full bg-amber-500 motion-reduce:animate-none" style={{animationDelay:`${d*110}ms`}} />)}</span>
+            </p>
+          )}
           <label htmlFor="ask-input" className="sr-only">
             {t('askLabel')}
           </label>
@@ -286,15 +301,18 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
             <button
               type="submit"
               aria-label={t('askSend')}
-              disabled={!ready || ask.status === 'thinking'}
+              disabled={!ready || thinking}
+              aria-busy={thinking}
               className={cn(
-                'grid h-11 w-11 flex-none place-items-center rounded-full transition-colors',
-                ready
-                  ? 'bg-amber-500 text-[#1a1200] hover:bg-amber-400'
-                  : 'bg-black/[0.04] text-zinc-400 dark:bg-white/[0.05] dark:text-zinc-500',
+                'grid h-11 w-11 flex-none place-items-center rounded-full transition-[transform,background-color,opacity] duration-100 active:scale-90 disabled:cursor-not-allowed',
+                thinking
+                  ? 'bg-amber-500 text-[#1a1200] opacity-90'
+                  : ready
+                    ? 'bg-amber-500 text-[#1a1200] hover:bg-amber-400'
+                    : 'bg-black/[0.04] text-zinc-400 opacity-60 dark:bg-white/[0.05] dark:text-zinc-500',
               )}
             >
-              <ArrowUp className="h-[18px] w-[18px]" strokeWidth={2.6} />
+              {thinking ? <Loader2 aria-hidden="true" className="h-[18px] w-[18px] animate-spin motion-reduce:animate-none" strokeWidth={2.6} /> : <ArrowUp className="h-[18px] w-[18px]" strokeWidth={2.6} />}
             </button>
           </div>
         </form>
@@ -308,9 +326,10 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
               type="button"
               data-ask-chip
               aria-pressed={activeIntent === intent.labelKey}
+              disabled={thinking}
               onClick={() => void runAsk(t(intent.queryKey), intent.labelKey)}
               className={cn(
-                'min-h-11 rounded-full border px-4 py-2.5 text-sm font-medium transition-colors',
+                'min-h-11 rounded-full border px-4 py-2.5 text-sm font-medium transition-[transform,background-color,border-color,opacity] duration-100 active:scale-95 disabled:cursor-wait disabled:opacity-60',
                 activeIntent === intent.labelKey
                   ? 'border-amber-500/60 bg-amber-500/15 text-zinc-950 dark:text-zinc-50'
                   : 'border-black/10 bg-black/[0.04] text-zinc-600 hover:border-amber-500/50 hover:bg-amber-500/10 hover:text-zinc-950 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-300 dark:hover:text-zinc-50',
@@ -322,20 +341,14 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
         </div>
       )}
 
-      {ask.status === 'thinking' && (
-        <p role="status" className="mt-7 flex items-center gap-2.5 text-[14.5px] text-zinc-600 dark:text-zinc-400">
-          <img src="/mascot/head.webp" alt="" width={34} height={20} className="h-auto w-[34px] rounded-[9px]" />
-          {t('askThinking')}
-          <span aria-hidden="true" className="flex gap-1">
-            {[0, 1, 2].map((dot) => (
-              <span
-                key={dot}
-                className="h-[7px] w-[7px] animate-bounce rounded-full bg-amber-500 motion-reduce:animate-none"
-                style={{ animationDelay: `${dot * 110}ms` }}
-              />
-            ))}
-          </span>
-        </p>
+      {thinking && (
+        <div aria-hidden="true" data-ask-skeleton className="mt-7 w-[min(700px,100%)] overflow-hidden rounded-[26px] border border-black/10 bg-white text-left dark:border-white/10 dark:bg-[#171716]">
+          {[0,1,2].map(i=>(
+            <div key={i} className="flex items-center gap-3.5 border-t border-black/[0.06] px-5 py-4 first:border-t-0 dark:border-white/[0.06]">
+              <span className="h-11 w-11 flex-none animate-pulse rounded-xl bg-black/[0.07] motion-reduce:animate-none dark:bg-white/[0.08]" />
+              <span className="flex-1 space-y-2"><span className="block h-4 w-2/5 animate-pulse rounded bg-black/[0.07] motion-reduce:animate-none dark:bg-white/[0.08]" /><span className="block h-3.5 w-4/5 animate-pulse rounded bg-black/[0.05] motion-reduce:animate-none dark:bg-white/[0.06]" /></span>
+            </div>))}
+        </div>
       )}
 
       {ask.status === 'done' && (

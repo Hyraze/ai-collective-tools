@@ -1197,3 +1197,10 @@ body { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
   .cat-loading-dots i:nth-child(3) { animation-delay: .3s; }
 }
 @keyframes cat-dot { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+
+/* Instant press feedback (Apple: respond on pointer-down) */
+button:not(:disabled), a[href] { -webkit-tap-highlight-color: transparent; }
+button:not(:disabled):active { transform: scale(0.97); }
+button { transition-property: transform, background-color, border-color, color, opacity, box-shadow; transition-duration: 100ms; }
+:focus-visible { outline: 2px solid rgb(245 166 35); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { button:not(:disabled):active { transform: none; } }
