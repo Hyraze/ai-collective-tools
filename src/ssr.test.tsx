@@ -30,6 +30,14 @@ describe('shared public React rendering', () => {
     expect(html).toContain('Find the right AI tool');
     expect(html).toContain('I want to make faceless videos');
     expect(html).toContain('Make video');
+    expect(html).toContain('Code faster');
+    expect(html).toContain('Ask like you’d ask a friend.');
+    // One standard trust line only; no repeated claims or duplicate
+    // Latest/Just-added messaging, no dead composer buttons.
+    expect(html.split('Pricing checked').length - 1).toBe(1);
+    expect(html.split('Rank earned').length - 1).toBe(1);
+    expect(html).not.toContain('Real votes');
+    expect(html).not.toContain('Just added');
     expect(html).toContain('Hydration test tool');
     expect(html).toContain('30 seconds');
     expect(html).not.toContain('public-ssr');

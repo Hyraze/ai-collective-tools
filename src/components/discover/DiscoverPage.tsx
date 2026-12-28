@@ -48,12 +48,6 @@ export default function DiscoverPage() {
       <div className="relative mx-auto max-w-[1440px] px-4 pb-20 sm:px-6 lg:px-8">
         {browsing ? (
           <section id="latest" aria-label={t('latestAdditions')} className="scroll-mt-20 pt-14 sm:pt-20">
-            <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-amber-700 dark:text-amber-400">
-              {t('latestEyebrow')}
-            </p>
-            <p className="mb-8 mt-2 max-w-xl text-[17px] leading-relaxed text-zinc-600 dark:text-zinc-400">
-              {t('latestLede')}
-            </p>
             <DiscoverBrowse showFavorites={false} />
           </section>
         ) : (

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUp, ChevronDown, Plus } from 'lucide-react';
+import { ArrowUp, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useLocale } from '@/lib/i18n';
 import { ListingLogo } from '@/components/listing/ListingLogo';
@@ -242,8 +242,7 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
           data-ask-rise
           className="mt-4 max-w-xl text-[17px] leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-xl"
         >
-          {t('askSub')}{' '}
-          <strong className="font-semibold text-zinc-950 dark:text-zinc-50">{t('askSubStrong')}</strong>
+          {t('askSub')}
         </p>
       )}
 
@@ -283,16 +282,6 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
             className="max-h-[120px] w-full resize-none bg-transparent px-2 pb-0.5 pt-1 text-base leading-relaxed text-zinc-950 outline-none placeholder:text-zinc-400 dark:text-zinc-50 dark:placeholder:text-zinc-500 sm:text-[17px]"
           />
           <div className="mt-2 flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="grid h-10 w-10 flex-none place-items-center rounded-full border border-black/10 bg-black/[0.04] text-zinc-500 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-400"
-            >
-              <Plus className="h-[18px] w-[18px]" />
-            </span>
-            <span className="flex min-h-10 flex-none items-center gap-2 rounded-full border border-black/10 bg-black/[0.04] px-3 py-2 text-xs font-semibold text-zinc-600 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-300 sm:text-[12.5px]">
-              <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-emerald-400" />
-              {t('askPricingChecked')}
-            </span>
             <span className="flex-1" />
             <button
               type="submit"
@@ -309,7 +298,6 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
             </button>
           </div>
         </form>
-        {!docked && <p className="mt-3 text-center text-[12.5px] text-zinc-500 dark:text-zinc-500">{t('askHint')}</p>}
       </div>
 
       {!docked && (
@@ -406,16 +394,13 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
             data-ask-rise
             className="mt-6 flex max-w-[340px] sm:mt-8 flex-wrap justify-center gap-x-4 gap-y-1.5 text-[12.5px] text-zinc-500 dark:text-zinc-500 sm:max-w-none sm:gap-x-5 sm:text-[13.5px]"
           >
-            <strong className="font-semibold text-zinc-600 dark:text-zinc-400">{t('askPricingChecked')}</strong>
-            <strong className="font-semibold text-zinc-600 dark:text-zinc-400">{t('askRankEarned')}</strong>
-            <span>English + 中文</span>
-            <span>{t('askAgentsMcp')}</span>
+            <span>{t('askPricingChecked')} · {t('askRankEarned')}</span>
           </p>
           <a
             href="#latest"
-            className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-xs font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-500 [@media(min-height:760px)]:flex"
+            aria-label={t('latestAdditions')}
+            className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-zinc-500 dark:text-zinc-500 [@media(min-height:760px)]:flex"
           >
-            {t('latestAdditions')}
             <ChevronDown data-ask-cue aria-hidden="true" className="h-4 w-4 text-amber-500" />
           </a>
         </>
