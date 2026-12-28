@@ -1265,6 +1265,7 @@ Use these hashtags in search to filter out the tools
 - [Udio](https://udio.com/) - Advanced AI music generator with high-quality audio output and style control `#freemium`
 
 **[⬆️ Back to Top](#table-of-contents)**
+- [HookReel](https://hookreel.io/) - 100% browser-local 60fps audio visualizer, synced lyric video maker, MP3-to-MP4 converter, and Spotify Canvas studio with Auto-Hook Finder and unlimited free 720p exports (zero uploads). `#freemium`
 
 ## Paraphraser
 
