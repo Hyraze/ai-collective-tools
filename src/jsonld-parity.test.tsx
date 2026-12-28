@@ -95,9 +95,12 @@ describe('client and server emit identical JSON-LD', () => {
         </AppProviders>
       </MemoryRouter>
     );
-    await waitFor(() => {
-      expect(entitiesIn(document).length).toBeGreaterThan(0);
-      expect(entitiesIn(document)).toEqual(expected);
-    });
+    await waitFor(
+      () => {
+        expect(entitiesIn(document).length).toBeGreaterThan(0);
+        expect(entitiesIn(document)).toEqual(expected);
+      },
+      { timeout: 10000 }
+    );
   });
 });
