@@ -1882,6 +1882,10 @@ Use these hashtags in search to filter out the tools
 
 **[⬆️ Back to Top](#table-of-contents)**
 
+## Star History
+
+[![Star History Chart](https://api.star-history.com/chart?repos=hanishrao/collective-ai-tools&type=date&legend=bottom-right)](https://www.star-history.com/?repos=hanishrao%2Fcollective-ai-tools&type=date&legend=bottom-right)
+
 # Contributors
 
 <a href="https://github.com/hanishrao/collective-ai-tools/graphs/contributors">
