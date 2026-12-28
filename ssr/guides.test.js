@@ -1,0 +1,5 @@
+import {describe,expect,it} from 'vitest';import {loadPublicPage,isPublicPath} from './public-pages.mjs';import {buildSitemapXml} from './sitemap.mjs';import {buildLlmsTxt} from './llms.mjs';
+const getJson=async()=>({data:[{_id:'a'.repeat(24),name:'Runway',description:'Video tool',pricing:[{name:'Freemium'}]}]});
+describe('guides',()=>{it('SSR guide ranked pricing schema',async()=>{expect(isPublicPath('/guides/best-ai-video-tools')).toBe(true);const p=await loadPublicPage('/guides/best-ai-video-tools',getJson);expect(p.title).toContain('Best AI Tools for Video');expect(p.content).toContain('Runway');expect(p.content).toContain('Freemium');expect(JSON.stringify(p.structuredData)).toContain('ItemList')});
+it('zh title',async()=>{const p=await loadPublicPage('/zh/guides/best-ai-video-tools',getJson);expect(p.title).toContain('最佳 AI 视频工具')});
+it('sitemap llms',()=>{expect(buildSitemapXml()).toContain('/guides/best-ai-video-tools');expect(buildLlmsTxt()).toContain('/guides/best-ai-video-tools')})});

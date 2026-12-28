@@ -1,4 +1,5 @@
 import { SITE } from './site-content.mjs';
+import { GUIDES } from './guides.mjs';
 import { LOCALES, alternateLinks, localizePath } from './i18n.mjs';
 
 export const SITEMAP_STATIC_PATHS = [
@@ -6,6 +7,8 @@ export const SITEMAP_STATIC_PATHS = [
   '/tools',
   '/mcp-catalog',
   '/leaderboard',
+  '/guides',
+  ...GUIDES.map(g => `/guides/${g.slug}`),
   '/prompts',
   '/skills',
   '/trending',

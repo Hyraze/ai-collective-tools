@@ -58,6 +58,7 @@ export const PAGES = [
     description:
       'AI tools ranked by signed-in community votes. No pay-to-rank and vote totals are intentionally hidden.',
   },
+  { path: '/guides', name: 'AI Tool Guides', description: 'Best AI tools for video, coding, writing, automation, design and voice, ranked with pricing checked.' },
   {
     path: '/blog',
     name: 'Blog',

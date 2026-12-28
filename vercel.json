@@ -119,6 +119,22 @@
       "destination": "/api/render-public?pagePath=/agents"
     },
     {
+      "source": "/:lang(es|hi|zh|ja)/guides",
+      "destination": "/api/render-public?pagePath=/:lang/guides"
+    },
+    {
+      "source": "/:lang(es|hi|zh|ja)/guides/:slug",
+      "destination": "/api/render-public?pagePath=/:lang/guides/:slug"
+    },
+    {
+      "source": "/guides",
+      "destination": "/api/render-public?pagePath=/guides"
+    },
+    {
+      "source": "/guides/:slug",
+      "destination": "/api/render-public?pagePath=/guides/:slug"
+    },
+    {
       "source": "/blog/rss.xml",
       "destination": "/api/render-text?kind=blog-rss"
     },

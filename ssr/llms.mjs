@@ -10,6 +10,7 @@ import {
   SITE_SUMMARY,
   TELEGRAM_URL,
 } from './site-content.mjs';
+import { GUIDES } from './guides.mjs';
 import { loadBlogPosts } from './blog-loader.mjs';
 
 const MAX_DESCRIPTION = 240;
@@ -83,6 +84,7 @@ const browseSection = () =>
     PAGES.map(page => link(page.name, SITE + page.path, page.description))
   );
 
+const guidesSection = () => section('Guides', [link('AI tool guides', `${SITE}/guides`, 'Best AI tools by job.'), ...GUIDES.map(g=>link(g.title, `${SITE}/guides/${g.slug}`, g.description))]);
 const blogSection = () =>
   section('Blog', [
     ...loadBlogPosts().map(post =>
@@ -164,6 +166,7 @@ export function buildLlmsTxt(stats) {
     ...header(stats),
     ...agentSection(),
     ...browseSection(),
+    ...guidesSection(),
     ...blogSection(),
     ...aboutSection(),
     ...contributeSection(),
@@ -222,6 +225,7 @@ export function buildLlmsFullTxt(tools, total = tools.length, stats) {
     ...agentSection(),
     ...featuresSection(),
     ...browseSection(),
+    ...guidesSection(),
     ...blogSection(),
     ...aboutSection(),
     ...contributeSection(),

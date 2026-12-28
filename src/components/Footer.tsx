@@ -57,6 +57,7 @@ const Footer: React.FC = () => {
           <ul className="mt-2 space-y-0.5">
             <li><Link className={link} to="/about">{t('about')}</Link></li>
             <li><Link className={link} to="/faq">{t('faq')}</Link></li>
+            <li><Link className={link} to="/guides">{locale==='zh'?'指南':'Guides'}</Link></li>
             <li><Link className={link} to="/blog">{t('blog')}</Link></li>
             <li><Link className={link} to="/submit">{t('submitATool')}</Link></li>
             <li><Link className={link} to="/badge">{t('getBadge')}</Link></li>

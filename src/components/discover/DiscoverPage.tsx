@@ -76,6 +76,7 @@ export default function DiscoverPage() {
           </Link>
         </aside>
 
+        {browsing && <nav aria-label="AI tool guides" className="mt-10 flex flex-wrap gap-2">{[['Video','best-ai-video-tools'],['Coding','best-ai-coding-tools'],['Writing','best-ai-writing-tools'],['Automation','best-ai-automation-tools'],['Design','best-ai-design-tools'],['Voice','best-ai-voice-tools']].map(([label,slug])=><Link key={slug} to={`/guides/${slug}`} className="rounded-full border border-black/10 px-4 py-2 text-sm font-bold hover:border-amber-500 dark:border-white/10">{locale==='zh'?'指南：':''}Best AI tools for {label}</Link>)}</nav>}
         {browsing && <DiscoverSections />}
 
         <section aria-labelledby="what-is-collective" className="mt-16 grid gap-6 border-t border-black/10 pt-10 dark:border-white/10 md:grid-cols-3">
