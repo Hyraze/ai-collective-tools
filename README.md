@@ -1061,7 +1061,7 @@ Use these hashtags in search to filter out the tools
 - [RemixThatPhoto](https://remixthatphoto.com/) - Edits a photo from a reference image or a written instruction for targeted changes. `#freemium`
 - [Remove Bg](https://www.remove-bg.dev/) - AI background remover for product photos, portraits, and logos with transparent PNG download. `#free`
 - [remove.bg](https://remove.bg/) - Online background remover (5 seconds)1. `#free`
-- [ResizeImage.dev](https://resizeimage.dev/) - Browser-based image resizer: resize, crop and convert between JPG, PNG, WebP, HEIC and AVIF entirely on your own device, with no upload, no account and no watermark. `#free` `#photo`
+- [ResizeImage.dev](https://resizeimage.dev/) - Browser-based image resizer: resize, crop and convert between JPG, PNG, WebP, HEIC and AVIF entirely on your own device, with no upload, no account, and no watermark. `#free` `#photo`
 - [Seedream Layer Decomposition MCP](https://github.com/AceDataCloud/SeedreamMCP) - Separates a flattened image into ordered transparent PNG layers through the metered Seedream API. `#mcp` `#opensource` `#paid`
 - [Skybox AI](https://skybox.blockadelabs.com/) - 360° virtual world panorama generation. `#freemium`
 - [TinyTools BG Remover](https://tinytools-smoky.vercel.app/) - In-browser AI background removal — runs entirely on your device via ONNX Runtime, no upload, no signup, open source. `#free` `#opensource`
