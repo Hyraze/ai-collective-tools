@@ -61,6 +61,11 @@ export default function AdminDashboard() {
       ]
     },
     {
+      path: '/admin/campaign',
+      label: 'Campaign',
+      icon: MessageSquare
+    },
+    {
       path: '/admin/users',
       label: 'Users',
       icon: Users

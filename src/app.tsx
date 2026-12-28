@@ -36,6 +36,8 @@ const AdminOverview = lazy(() => import('./components/admin/AdminOverview'));
 const SubmissionList = lazy(() => import('./components/admin/SubmissionList'));
 const AdminListings = lazy(() => import('./components/admin/AdminListings'));
 const AdminUsers = lazy(() => import('./components/admin/AdminUsers'));
+const AdminCampaign = lazy(() => import('./components/admin/AdminCampaign'));
+const StackFeedbackPage = lazy(() => import('./components/StackFeedbackPage'));
 const AdminPrompts = lazy(() => import('./components/admin/AdminPrompts'));
 const AdminMCPServers = lazy(() => import('./components/admin/resources/AdminMCPServers'));
 const AdminMCPClients = lazy(() => import('./components/admin/resources/AdminMCPClients'));
@@ -187,6 +189,7 @@ function App() {
             <Route path="terms" element={<TermsPage />} />
             <Route path="privacy" element={<PrivacyPage />} />
             <Route path="sponsor" element={<SponsorPage />} />
+            <Route path="feedback/stack" element={<StackFeedbackPage />} />
             
             {/* Admin Routes */}
             <Route path="admin" element={<AdminGuard />}>
@@ -195,6 +198,7 @@ function App() {
                 <Route path="submissions" element={<SubmissionList />} />
                 <Route path="listings" element={<AdminListings />} />
                 <Route path="users" element={<AdminUsers />} />
+                <Route path="campaign" element={<AdminCampaign />} />
                 <Route path="prompts" element={<AdminPrompts />} />
                 <Route path="resources/mcp-servers" element={<AdminMCPServers />} />
                 <Route path="resources/mcp-clients" element={<AdminMCPClients />} />
