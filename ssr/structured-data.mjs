@@ -6,6 +6,7 @@ import {
   LOGO_URL,
   SITE,
   SITE_NAME,
+  SOCIAL_URLS,
 } from './site-content.mjs';
 import { clean } from './text.mjs';
 
@@ -40,8 +41,9 @@ export const organizationJsonLd = () => ({
   name: SITE_NAME,
   url: SITE,
   logo: LOGO_URL,
-  sameAs: [GITHUB_URL, 'https://t.me/collectiveaitools'],
+  sameAs: SOCIAL_URLS,
   description: HOME_DESCRIPTION,
+  knowsLanguage: ['en', 'zh-CN', 'es', 'hi', 'ja'],
 });
 
 export const websiteJsonLd = () => ({
@@ -50,7 +52,7 @@ export const websiteJsonLd = () => ({
   name: SITE_NAME,
   url: `${SITE}/`,
   description: HOME_DESCRIPTION,
-  inLanguage: 'en-US',
+  inLanguage: ['en-US', 'zh-CN', 'es', 'hi', 'ja'],
   potentialAction: {
     '@type': 'SearchAction',
     target: {

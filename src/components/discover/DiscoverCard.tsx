@@ -33,13 +33,26 @@ export function DiscoverCard({
     (tag) => tag.toLowerCase() !== item.meta?.toLowerCase() && tag.toLowerCase() !== item.pricing?.toLowerCase(),
   );
   const linkClass =
-    'truncate focus:outline-hidden after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-amber-500';
+    'min-w-0 break-words sm:truncate focus:outline-hidden after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-amber-500';
+  // Prompt rows: prefetch the lazy /prompts chunk on intent, pass the
+  // already-loaded prompt via state so the modal opens instantly.
+  const prefetchPrompts = item.type === 'prompt'
+    ? () => { void import('../CommunityPromptsPage'); }
+    : undefined;
   const link = item.external ? (
     <a href={withUtm(item.href)} target="_blank" rel="noopener noreferrer" onClick={onClick} className={linkClass}>
       {item.title}
     </a>
   ) : (
-    <Link to={item.href} onClick={onClick} className={linkClass}>
+    <Link
+      to={item.href}
+      state={item.prompt ? { prompt: item.prompt } : undefined}
+      onClick={onClick}
+      onMouseEnter={prefetchPrompts}
+      onFocus={prefetchPrompts}
+      onTouchStart={prefetchPrompts}
+      className={linkClass}
+    >
       {item.title}
     </Link>
   );
@@ -47,17 +60,17 @@ export function DiscoverCard({
   return (
     <article
       style={style}
-      className="discover-in group relative flex min-h-[76px] items-center gap-3 border-b border-black/8 bg-white px-3 py-3 transition-colors last:border-b-0 hover:bg-amber-50/70 dark:border-white/8 dark:bg-[#14120e] dark:hover:bg-amber-400/5 sm:gap-4 sm:px-4"
+      className="discover-in group relative grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1.5 border-b border-black/8 bg-white px-4 py-4 transition-colors last:border-b-0 hover:bg-amber-50/70 dark:border-white/8 dark:bg-[#14120e] dark:hover:bg-amber-400/5 sm:flex sm:min-h-[76px] sm:items-center sm:gap-4 sm:px-4 sm:py-3"
     >
       {rank !== undefined && (
-        <span aria-label={`${t('rank')} ${rank}`} className={cn('w-8 shrink-0 text-center font-mono text-sm font-black tabular-nums', rank <= 3 ? 'text-amber-600 dark:text-amber-300' : 'text-zinc-400 dark:text-zinc-500')}>
+        <span aria-label={`${t('rank')} ${rank}`} className={cn('hidden w-8 shrink-0 text-center font-mono text-sm font-black tabular-nums sm:block', rank <= 3 ? 'text-amber-600 dark:text-amber-300' : 'text-zinc-400 dark:text-zinc-500')}>
           {String(rank).padStart(2, '0')}
         </span>
       )}
-      <ListingLogo title={item.title} logoUrl={item.logoUrl} url={item.externalUrl ?? (item.external ? item.href : undefined)} />
-      <div className="min-w-0 flex-1">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          <h3 className="flex min-w-0 items-center gap-1.5 text-[15px] font-bold leading-tight text-zinc-950 dark:text-zinc-50">
+      <ListingLogo title={item.title} logoUrl={item.logoUrl} url={item.externalUrl ?? (item.external ? item.href : undefined)} className="h-11 w-11 text-sm sm:text-[13px]" />
+      <div className="contents sm:block sm:min-w-0 sm:flex-1">
+        <div className="col-start-2 row-start-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 self-center sm:self-auto">
+          <h3 className="flex min-w-0 items-center gap-1.5 text-base font-bold leading-tight sm:text-[15px] text-zinc-950 dark:text-zinc-50">
             {link}
             {item.verified && (
               <span className="inline-flex shrink-0 items-center text-amber-600 dark:text-amber-300" title={t('verified')}>
@@ -66,16 +79,17 @@ export function DiscoverCard({
               </span>
             )}
           </h3>
-          <PricingBadge pricing={item.pricing} />
+        </div>
+        <p className="col-span-3 row-start-2 line-clamp-3 text-[15px] leading-snug text-zinc-700 dark:text-zinc-300 sm:mt-0.5 sm:line-clamp-1 sm:text-sm sm:text-zinc-600 sm:dark:text-zinc-400">{item.subtitle}</p>
+        <div className="col-span-3 row-start-3 flex min-w-0 flex-nowrap items-center gap-x-2 overflow-hidden font-mono text-xs sm:mt-1 sm:flex-wrap sm:text-[11px] text-zinc-500 dark:text-zinc-500">
+          {item.meta && <span className="truncate">{translateCategory(locale, item.meta)}</span>}
+          {item.meta && item.pricing && <span aria-hidden="true">·</span>}
+          <PricingBadge pricing={item.pricing} className="shrink-0 px-1.5 py-px text-[11px] sm:text-[10px]" />
           {showType && (
-            <span className="rounded-[3px] bg-zinc-950 px-1.5 py-0.5 font-mono text-[10px] font-black uppercase tracking-wider text-amber-300 dark:bg-amber-400 dark:text-zinc-950">
+            <span className="hidden rounded-[3px] bg-zinc-950 px-1.5 sm:inline-block py-0.5 font-mono text-[10px] font-black uppercase tracking-wider text-amber-300 dark:bg-amber-400 dark:text-zinc-950">
               {t(`type${item.type[0].toUpperCase()}${item.type.slice(1)}`)}
             </span>
           )}
-        </div>
-        <p className="mt-0.5 line-clamp-1 text-sm text-zinc-600 dark:text-zinc-400">{item.subtitle}</p>
-        <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] text-zinc-500 dark:text-zinc-500">
-          {item.meta && <span className="truncate">{translateCategory(locale, item.meta)}</span>}
           {item.stars ? (
             <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-300">
               <Star aria-hidden="true" className="h-3 w-3 fill-current" />
@@ -87,7 +101,7 @@ export function DiscoverCard({
           ))}
         </div>
       </div>
-      <div className="relative z-10 flex shrink-0 items-center gap-1">
+      <div className="relative z-10 col-start-3 row-start-1 flex shrink-0 items-center gap-1 self-start sm:self-auto">
         {saveable && (
         <button
           type="button"
@@ -98,7 +112,7 @@ export function DiscoverCard({
             toggleFavorite(item.title);
           }}
           className={cn(
-            'rounded-md p-2 transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500 disabled:opacity-40',
+            'rounded-md p-2 -mr-2 transition-colors sm:mr-0 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500 disabled:opacity-40',
             favorited ? 'bg-amber-100 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300' : 'text-zinc-400 hover:bg-black/5 hover:text-zinc-800 dark:hover:bg-white/8 dark:hover:text-zinc-100',
           )}
           aria-label={favorited ? t('removeFav') : t('addFav')}

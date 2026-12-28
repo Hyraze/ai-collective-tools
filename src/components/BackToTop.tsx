@@ -7,6 +7,7 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronUpIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useLocale } from '../lib/i18n';
 
 interface BackToTopProps {
   showAfter?: number;
@@ -17,6 +18,7 @@ const BackToTop: React.FC<BackToTopProps> = ({
   showAfter = 300, 
   className 
 }) => {
+  const { t } = useLocale();
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -50,8 +52,8 @@ const BackToTop: React.FC<BackToTopProps> = ({
     <button
       onClick={scrollToTop}
       className={cn(
-        "fixed bottom-5 right-5 z-50 sm:bottom-8 sm:right-8",
-        "relative h-12 w-12 rounded-md p-1",
+        "fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-5 z-50 sm:bottom-8 sm:right-8",
+        "h-12 w-12 rounded-md p-1",
         "bg-zinc-950 text-amber-300 dark:bg-amber-400 dark:text-zinc-950",
         "shadow-[3px_3px_0_#ffb020] dark:shadow-[3px_3px_0_rgb(255_255_255/0.35)]",
         "transition-transform duration-200 ease-in-out motion-reduce:transition-none",
@@ -59,8 +61,8 @@ const BackToTop: React.FC<BackToTopProps> = ({
         "hover:-translate-y-0.5",
         className
       )}
-      aria-label="Back to top"
-      title="Back to top"
+      aria-label={t('backToTop')}
+      title={t('backToTop')}
     >
       <img src="/mascot/head.webp" alt="" width={40} height={40} loading="lazy" className="mx-auto h-10 w-10 object-contain" />
       <ChevronUpIcon className="absolute -right-1 -top-1 h-4 w-4 rounded-full bg-amber-400 text-zinc-950" aria-hidden="true" />

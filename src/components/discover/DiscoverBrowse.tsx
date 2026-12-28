@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -8,6 +8,7 @@ import { usePublicData } from '@/context/PublicDataContext';
 import type { DiscoverItem, DiscoverType } from './types';
 import { useAllFavorites } from '@/hooks/useFavorites';
 import CatLoading from '@/components/pwa/CatLoading';
+import { SponsorCard } from '@/components/SponsorCard';
 import { useLocale } from '@/lib/i18n';
 
 const CHIP_KEYS: Record<DiscoverType, string> = {
@@ -170,12 +171,11 @@ export function DiscoverBrowse({ showFavorites }: { showFavorites?: boolean }) {
     <section aria-labelledby="discover-feed-title">
       <div className="mb-3 flex flex-col gap-3 max-sm:mb-2 max-sm:flex-row max-sm:items-center max-sm:justify-between max-sm:gap-2 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="pixel-label text-[11px] font-black text-amber-700 dark:text-amber-300 max-sm:hidden">{t('browseByType')}</p>
-          <h2 id="discover-feed-title" className="mt-1 text-2xl font-black tracking-tight text-zinc-950 dark:text-zinc-50 max-sm:mt-0 max-sm:text-lg">
+          <h2 id="discover-feed-title" className="text-2xl font-black tracking-tight text-zinc-950 dark:text-zinc-50 max-sm:text-lg">
             {sort === 'newest' ? t('latestAdditions') : t('popularNow')}
           </h2>
         </div>
-        <div role="tablist" aria-label={t('browseByType')} className="inline-flex w-fit shrink-0 rounded-lg border border-black/10 bg-white p-1 max-sm:p-0.5 dark:border-white/10 dark:bg-[#14120e]">
+        <div role="tablist" aria-label={t('latestAdditions')} className="inline-flex w-fit shrink-0 rounded-lg border border-black/10 bg-white p-1 max-sm:p-0.5 dark:border-white/10 dark:bg-[#14120e]">
           {TABS.map((tab) => (
             <button
               key={tab.key}
@@ -194,7 +194,7 @@ export function DiscoverBrowse({ showFavorites }: { showFavorites?: boolean }) {
         </div>
       </div>
 
-      <div className="sticky top-14 z-30 -mx-4 mb-6 flex gap-2 overflow-x-auto max-sm:mb-4 max-sm:gap-1.5 bg-[#fffaf0]/92 px-4 py-2 backdrop-blur max-sm:py-1.5 [scrollbar-width:none] dark:bg-[#100e0a]/92 sm:mx-0 sm:flex-wrap sm:px-0">
+      <div className="sticky top-[72px] z-30 -mx-4 mb-6 flex gap-2 overflow-x-auto border-y border-black/10 max-sm:mb-4 max-sm:gap-1.5 bg-[#fffaf0]/95 px-4 py-2.5 shadow-[0_8px_24px_rgb(0_0_0/0.06)] backdrop-blur max-sm:py-2 [scrollbar-width:none] dark:border-white/10 dark:bg-[#100e0a]/95 sm:mx-0 sm:flex-wrap sm:rounded-2xl sm:border sm:px-3">
         {SOURCES.map((source) => {
           const active = activeChip === source.type;
           const section = state[source.type];
@@ -227,15 +227,11 @@ export function DiscoverBrowse({ showFavorites }: { showFavorites?: boolean }) {
           const items = showFavorites ? allItems.filter((item) => isFavoriteAny(item.type, item.title)) : allItems;
           const title = sectionTitle(source.type, sort);
           return (
-            <section key={source.type} id={`browse-${source.type}`} aria-labelledby={`browse-${source.type}-title`} className="scroll-mt-32">
+            <Fragment key={source.type}>
+            <section id={`browse-${source.type}`} aria-labelledby={`browse-${source.type}-title`} className="scroll-mt-32">
               <div className="mb-3 flex items-end justify-between gap-3">
                 <h3 id={`browse-${source.type}-title`} className="text-xl font-black tracking-tight text-zinc-950 dark:text-zinc-50">
                   {title}
-                  {section?.loaded && section.total > 0 && (
-                    <span className="ml-2 align-middle font-mono text-xs font-semibold tabular-nums text-zinc-500 dark:text-zinc-400">
-                      {section.total.toLocaleString(locale === 'zh' ? 'zh-CN' : locale)}
-                    </span>
-                  )}
                 </h3>
                 <Link
                   to={source.seeAllHref}
@@ -247,7 +243,7 @@ export function DiscoverBrowse({ showFavorites }: { showFavorites?: boolean }) {
 
               <div className="overflow-hidden rounded-xl border border-black/10 bg-white shadow-[4px_4px_0_rgb(23_19_10/0.08)] dark:border-white/10 dark:bg-[#14120e] dark:shadow-[4px_4px_0_rgb(255_176_32/0.16)]">
                 {items.map((item, index) => (
-                  <div key={`${item.type}-${item.id}`} className="[content-visibility:auto] [contain-intrinsic-size:auto_76px]">
+                  <div key={`${item.type}-${item.id}`} className="[content-visibility:auto] [contain-intrinsic-size:auto_92px] sm:[contain-intrinsic-size:auto_76px]">
                     <DiscoverCard
                       item={item}
                       rank={index + 1}
@@ -279,10 +275,12 @@ export function DiscoverBrowse({ showFavorites }: { showFavorites?: boolean }) {
               </div>
               {(source.type === 'model' || source.type === 'dataset') && (
                 <p className="mt-2 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
-                  Hugging Face trending via trending-collection
+                  {t('hfTrendingVia')}
                 </p>
               )}
             </section>
+            {source.type === 'tool' && <SponsorCard />}
+            </Fragment>
           );
         })}
       </div>

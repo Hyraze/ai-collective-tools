@@ -6,13 +6,17 @@ import DiscoverPage from './DiscoverPage';
 vi.mock('./SearchResults', () => ({ SearchResults: ({ query }: { query: string }) => <div>results:{query}</div> }));
 vi.mock('./DiscoverBrowse', () => ({ DiscoverBrowse: () => <div>browse</div> }));
 vi.mock('./MascotLeaderboard', () => ({ MascotLeaderboard: () => null }));
+vi.mock('./SearchHomeHero', () => ({ SearchHomeHero: () => <div>ask-hero</div> }));
+vi.mock('./DiscoverSections', () => ({ DiscoverSections: () => <div>sections</div> }));
 vi.mock('@/components/SEO', () => ({ default: () => null }));
 vi.mock('@/lib/analytics', () => ({ captureEvent: vi.fn() }));
 
 describe('DiscoverPage', () => {
   it('shows the browse grid when there is no query', () => {
     render(<MemoryRouter initialEntries={['/']}><DiscoverPage /></MemoryRouter>);
+    expect(screen.getByText('ask-hero')).toBeInTheDocument();
     expect(screen.getByText('browse')).toBeInTheDocument();
+    expect(screen.getByText('sections')).toBeInTheDocument();
     expect(screen.queryByText(/^results:/)).toBeNull();
   });
 

@@ -25,8 +25,11 @@ import {
 } from './structured-data.mjs';
 import {
   ABOUT_I18N, FAQ_I18N, LOCALES, alternateLinks, localeByCode, localizePath,
-  pageMeta, parseLocalePath, t, translateCategory,
+  pageMeta, parseLocalePath, t, translateCategory, translatePricing, withAiToolsLang,
 } from './i18n.mjs';
+import { BLOG_DESCRIPTION, blogIndexJsonLd, blogPostingJsonLd } from './blog.mjs';
+import { loadBlogPosts } from './blog-loader.mjs';
+import { INFO_PAGES, INFO_UPDATED, SPONSOR_PAGE } from './info-pages.mjs';
 
 export { SITE, clean };
 export const PUBLIC_PATHS = [
@@ -41,6 +44,10 @@ export const PUBLIC_PATHS = [
   '/faq',
   '/agents',
   '/badge',
+  '/blog',
+  '/terms',
+  '/privacy',
+  '/sponsor',
 ];
 const escape = value =>
   String(value ?? '').replace(
@@ -54,28 +61,24 @@ const array = value => {
   if (!Array.isArray(value)) throw new Error('Invalid public data');
   return value;
 };
-// Matches the React default view: Fabric prompts first, stable within groups.
-const fabricFirst = prompts => [
-  ...prompts.filter(p => p?.source === 'fabric'),
-  ...prompts.filter(p => p?.source !== 'fabric'),
-];
-// Hydration snapshot for /prompts: first page only (Fabric-first) + total.
-// Embedding all 332 full prompt bodies would bloat HTML by >1MB; the client
-// refetches limit=500 after hydration for filter/search/show-more.
+// Hydration snapshot for /prompts: first page of 10 (Fabric-first, sorted
+// server-side) + total. Load more/search/filter fetch further pages.
 export const trimPromptsSnapshot = (endpoint, data) => {
-  if (!endpoint.startsWith('/api/prompts?limit=500') || !Array.isArray(data?.prompts))
+  if (!endpoint.startsWith('/api/prompts?limit=10') || !Array.isArray(data?.prompts))
     return data;
   return {
     ...data,
-    prompts: fabricFirst(data.prompts).slice(0, 50),
+    prompts: data.prompts.slice(0, 10),
     total: typeof data.total === 'number' ? data.total : data.prompts.length,
   };
 };
-const names = value =>
+// Display-only category/pricing labels; listing names never translate.
+const names = (value, locale, translate) =>
   Array.isArray(value)
     ? value
         .map(item => (typeof item === 'string' ? item : item.name))
         .filter(Boolean)
+        .map(name => (translate ? translate(locale, name) : name))
         .join(', ')
     : '';
 const safeUrl = value => {
@@ -102,13 +105,13 @@ const list = (title, items) =>
         `<ul>${items.map(item => `<li>${escape(item)}</li>`).join('')}</ul>`
       )
     : '';
-const cards = (items, href) =>
-  `<ul class="public-cards">${items.map(item => `<li><h3>${href(item) ? `<a href="${escape(href(item))}">${escape(item.name || item.title)}</a>` : escape(item.name || item.title)}</h3><p>${escape(clean(item.description || item.subtitle || ''))}</p>${item.categories ? `<p>${escape(names(item.categories))}</p>` : ''}${item.pricing ? `<p>${escape(names(item.pricing))}</p>` : ''}</li>`).join('')}</ul>`;
-const optionalCards = (title, items, href) =>
+const cards = (items, href, locale = 'en') =>
+  `<ul class="public-cards">${items.map(item => `<li><h3>${href(item) ? `<a href="${escape(href(item))}">${escape(item.name || item.title)}</a>` : escape(item.name || item.title)}</h3><p>${escape(clean(item.description || item.subtitle || ''))}</p>${item.categories ? `<p>${escape(names(item.categories, locale, translateCategory))}</p>` : ''}${item.pricing ? `<p>${escape(names(item.pricing, locale, translatePricing))}</p>` : ''}</li>`).join('')}</ul>`;
+const optionalCards = (title, items, href, locale = 'en') =>
   heading(
     title,
     Array.isArray(items)
-      ? cards(items.slice(0, 12), href)
+      ? cards(items.slice(0, 12), href, locale)
       : '<p>This section is temporarily unavailable.</p>'
   );
 
@@ -142,6 +145,88 @@ function faqPage() {
 }
 
 
+// Fallback HTML if React SSR fails: plain escaped text, markdown markers
+// stripped. The React tree is the primary render.
+const blogBodyHtml = body =>
+  body
+    .split(/\n{2,}/)
+    .map(block => {
+      const text = block.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`]/g, '').trim();
+      if (!text) return '';
+      if (text.startsWith('## ')) return `<h2>${escape(text.slice(3))}</h2>`;
+      if (text.startsWith('# ')) return `<h2>${escape(text.slice(2))}</h2>`;
+      return `<p>${escape(text.replace(/\n/g, ' '))}</p>`;
+    })
+    .join('');
+
+function blogIndexPage() {
+  const posts = loadBlogPosts();
+  return page(
+    '/blog',
+    'Blog | Collective AI Tools',
+    BLOG_DESCRIPTION,
+    '<h1>Blog</h1><p>Notes from running the open index. No pay-to-rank, here either.</p>' +
+      posts
+        .map(
+          post =>
+            `<article><p>${escape(post.date)} · ${post.readingMinutes} min read</p><h2><a href="/blog/${post.slug}">${escape(post.title)}</a></h2><p>${escape(post.description)}</p></article>`
+        )
+        .join('') +
+      '<p><a href="/blog/rss.xml">RSS feed</a></p>',
+    [blogIndexJsonLd(posts), breadcrumbJsonLd([{ name: 'Blog', path: '/blog' }])]
+  );
+}
+
+function blogPostPage(slug) {
+  const post = loadBlogPosts().find(item => item.slug === slug);
+  if (!post) return failure(`/blog/${slug}`, 404);
+  return {
+    ...page(
+      `/blog/${post.slug}`,
+      `${post.title} | Collective AI Tools`,
+      post.description,
+      `<p><a href="/blog">← Blog</a></p><h1>${escape(post.title)}</h1><p>${escape(post.description)}</p><p>${escape(post.author)} · ${escape(post.date)} · ${post.readingMinutes} min read</p>` +
+        blogBodyHtml(post.body),
+      [
+        blogPostingJsonLd(post),
+        breadcrumbJsonLd([
+          { name: 'Blog', path: '/blog' },
+          { name: post.title, path: `/blog/${post.slug}` },
+        ]),
+      ]
+    ),
+    type: 'article',
+    image: post.image,
+    article: { published: post.date, author: post.author, tags: post.tags },
+  };
+}
+
+
+const infoBody = lines =>
+  lines.map(line => line.startsWith('- ') ? `<li>${escape(line.slice(2))}</li>` : `<p>${escape(line)}</p>`).join('');
+function infoPage(info) {
+  let extra = '';
+  if (info.path === '/sponsor') {
+    extra =
+      heading('Placements', SPONSOR_PAGE.placements.map(p =>
+        `<article><h3>${escape(p.name)} — Sponsored</h3><p>${escape(p.where)}</p><p>${escape(p.benefit)}</p></article>`).join('')) +
+      `<p><a href="mailto:hello@collectiveai.tools?subject=Sponsor%20pricing">Email hello@collectiveai.tools for pricing</a></p>` +
+      SPONSOR_PAGE.faqs.map(([q, a]) => heading(q, `<p>${escape(a)}</p>`)).join('');
+  }
+  return page(
+    info.path,
+    info.title,
+    info.description,
+    `<h1>${escape(info.heading)}</h1><p>${escape(info.lead)}</p><p>Last updated ${escape(INFO_UPDATED)}</p>` +
+      extra +
+      info.sections.map(([title, lines]) => heading(title, infoBody(lines))).join(''),
+    [
+      { '@context': 'https://schema.org', '@type': 'WebPage', name: info.heading, url: SITE + info.path, description: info.description },
+      breadcrumbJsonLd([{ name: info.heading, path: info.path }]),
+    ]
+  );
+}
+
 function agentsPage() {
   return page(
     '/agents',
@@ -174,7 +259,8 @@ export function isPublicPath(path) {
   return (
     PUBLIC_PATHS.includes(base) ||
     /^\/tools\/[a-fA-F0-9]{24}$/.test(base) ||
-    /^\/mcp-catalog\/[a-zA-Z0-9][a-zA-Z0-9._~-]*$/.test(base)
+    /^\/mcp-catalog\/[a-zA-Z0-9][a-zA-Z0-9._~-]*$/.test(base) ||
+    /^\/blog\/[a-z0-9][a-z0-9-]*$/.test(base)
   );
 }
 
@@ -183,12 +269,14 @@ function page(path, title, description, content, structuredData) {
 }
 
 function failure(path, status) {
+  const { locale } = parseLocalePath(path);
+  const heading = t(locale, status === 404 ? 'pageNotFound' : 'temporarilyUnavailable');
   return {
     status,
     path: isPublicPath(path) ? path : '/',
-    title: `${status === 404 ? 'Page not found' : 'Temporarily unavailable'} | Collective AI Tools`,
+    title: `${heading} | Collective AI Tools`,
     description: '',
-    content: `<h1>${status === 404 ? 'Page not found' : 'Temporarily unavailable'}</h1><p>${status === 404 ? 'This listing could not be found.' : 'We could not load the public content. Please try again shortly.'}</p><a href="/">Back to discovery</a>`,
+    content: `<h1>${escape(heading)}</h1><p>${escape(t(locale, status === 404 ? 'listingNotFound' : 'couldNotLoad'))}</p><a href="${localizePath(locale, '/')}">${escape(t(locale, 'backToDiscovery'))}</a>`,
   };
 }
 
@@ -255,16 +343,16 @@ export async function loadPublicPage(rawPath, getJson, query = {}) {
   if (typeof rawPath !== 'string' || !rawPath.startsWith('/'))
     return localizePage(failure('/', 404), 'en', '/');
   const { locale, path } = parseLocalePath(rawPath);
-  const result = await loadBasePublicPage(path, getJson, query);
+  const result = await loadBasePublicPage(path, getJson, query, locale);
   return localizePage(result, locale, path);
 }
 
-async function loadBasePublicPage(path, getJson, query = {}) {
+async function loadBasePublicPage(path, getJson, query = {}, locale = 'en') {
   if (!isPublicPath(path)) return failure('/', 404);
   try {
     if (path.startsWith('/tools/')) {
       const result = await getJson(
-        `/api/ai-tools/${encodeURIComponent(path.split('/')[2])}`
+        withAiToolsLang(`/api/ai-tools/${encodeURIComponent(path.split('/')[2])}`, locale)
       );
       const tool = result.data;
       if (
@@ -276,17 +364,17 @@ async function loadBasePublicPage(path, getJson, query = {}) {
       const description = clean(tool.description);
       const pricingSource = safeUrl(tool.pricingUrl);
       const content =
-        `<h1>${escape(tool.name)}</h1><p>${escape(description)}</p><p>${escape(names(tool.categories))}</p>${externalLink(tool.website || tool.url, 'Visit website')}` +
-        list('Ideal use cases', tool.useCases) +
-        list('Limitations', tool.limitations) +
-        list('Examples', tool.examples) +
-        list('Alternatives', tool.alternatives) +
+        `<h1>${escape(tool.name)}</h1><p>${escape(description)}</p><p>${escape(names(tool.categories, locale, translateCategory))}</p>${externalLink(tool.website || tool.url, t(locale, 'visitWebsite'))}` +
+        list(t(locale, 'idealUseCases'), tool.useCases) +
+        list(t(locale, 'limitations'), tool.limitations) +
+        list(t(locale, 'examples'), tool.examples) +
+        list(t(locale, 'alternatives'), tool.alternatives) +
         heading(
-          'Pricing',
-          `<p>${escape(names(tool.pricing))}</p><p>${escape(tool.pricingDetails || '')}</p><p>${tool.pricingCheckedAt && pricingSource ? `Pricing checked by contributor on ${escape(tool.pricingCheckedAt)}.` : 'No pricing verification date provided.'} Check the provider for current plans.</p>${externalLink(pricingSource || tool.website || tool.url, 'Check pricing source')}`
+          t(locale, 'pricing'),
+          `<p>${escape(names(tool.pricing, locale, translatePricing))}</p><p>${escape(tool.pricingDetails || '')}</p><p>${tool.pricingCheckedAt && pricingSource ? escape(t(locale, 'pricingCheckedOn', { date: tool.pricingCheckedAt })) : escape(t(locale, 'noPricingDate'))} ${escape(t(locale, 'checkProviderPlans'))}</p>${externalLink(pricingSource || tool.website || tool.url, t(locale, 'checkPricingSource'))}`
         ) +
         (result.related?.length
-          ? heading('Related tools', cards(result.related, toolLink))
+          ? heading(t(locale, 'relatedTools'), cards(result.related, toolLink, locale))
           : '');
       return page(
         path,
@@ -298,7 +386,7 @@ async function loadBasePublicPage(path, getJson, query = {}) {
     }
     if (path.startsWith('/mcp-catalog/')) {
       const result = await getJson(
-        `/api/mcp?id=${encodeURIComponent(path.split('/')[2])}&limit=1`
+        withAiToolsLang(`/api/mcp?id=${encodeURIComponent(path.split('/')[2])}&limit=1`, locale)
       );
       const server = array(result.data)[0];
       if (!server) return failure(path, 404);
@@ -310,9 +398,13 @@ async function loadBasePublicPage(path, getJson, query = {}) {
         mcpStructuredData(server, path)
       );
     }
+    if (path === '/blog') return blogIndexPage();
+    if (path.startsWith('/blog/')) return blogPostPage(path.split('/')[2]);
     if (path === '/about') return aboutPage();
     if (path === '/faq') return faqPage();
     if (path === '/agents') return agentsPage();
+    const info = INFO_PAGES.find(item => item.path === path);
+    if (info) return infoPage(info);
     if (path === '/badge')
       return page(
         '/badge',
@@ -323,8 +415,8 @@ async function loadBasePublicPage(path, getJson, query = {}) {
       );
     if (path === '/') {
       const [tools, mcp, prompts, skills, repos, stats] = await Promise.all([
-        getJson('/api/ai-tools?limit=12&sort=popular'),
-        getJson('/api/mcp?limit=12&sort=popular').catch(() => null),
+        getJson(withAiToolsLang('/api/ai-tools?limit=12&sort=popular', locale)),
+        getJson(withAiToolsLang('/api/mcp?limit=12&sort=popular', locale)).catch(() => null),
         getJson('/api/prompts?limit=12&sort=rating').catch(() => null),
         getJson('/api/skills').catch(() => null),
         getJson('/api/trending-repos').catch(() => null),
@@ -343,15 +435,13 @@ async function loadBasePublicPage(path, getJson, query = {}) {
           heading('What pricing checked means', '<p>Contributors declare Free, Freemium, Paid, or Open Source, and reviewers check the tag against the live product before merge. Confirm current plans with the provider.</p>') +
           heading(
             'Tools',
-            cards(array(tools.data), toolLink) +
+            cards(array(tools.data), toolLink, locale) +
               '<a href="/tools">Browse all tools</a>'
           ) +
-          optionalCards('MCP servers', mcp?.data, mcpLink) +
-          optionalCards('Prompts', prompts?.prompts, () => '/prompts') +
-          optionalCards('Skills', skills?.data, item => safeUrl(item.repo)) +
-          optionalCards('Trending repositories', repos?.data, item =>
-            safeUrl(item.link)
-          ),
+          optionalCards('MCP servers', mcp?.data, mcpLink, locale) +
+          optionalCards('Prompts', prompts?.prompts, () => '/prompts', locale) +
+          optionalCards('Skills', skills?.data, item => safeUrl(item.repo), locale) +
+          optionalCards('Trending repositories', repos?.data, item => safeUrl(item.link), locale),
         homeStructuredData()
       );
     }
@@ -368,8 +458,8 @@ async function loadBasePublicPage(path, getJson, query = {}) {
         .replace(/^-|-$/g, '');
       const result = await getJson(
         isTool
-          ? `/api/ai-tools?limit=48${category ? `&category=${encodeURIComponent(categorySlug)}` : ''}`
-          : '/api/mcp?limit=20'
+          ? withAiToolsLang(`/api/ai-tools?limit=48${category ? `&category=${encodeURIComponent(categorySlug)}` : ''}`, locale)
+          : withAiToolsLang('/api/mcp?limit=20', locale)
       );
       const allItems = array(result.data);
       const items = category
@@ -401,7 +491,7 @@ async function loadBasePublicPage(path, getJson, query = {}) {
         pagePath,
         `${title} | Collective AI Tools`,
         description,
-        `<h1>${escape(title)}</h1><p>${escape(description)}</p>${cards(items, isTool ? toolLink : mcpLink)}`,
+        `<h1>${escape(title)}</h1><p>${escape(description)}</p>${cards(items, isTool ? toolLink : mcpLink, locale)}`,
         listStructuredData(
           title,
           pagePath,
@@ -413,18 +503,21 @@ async function loadBasePublicPage(path, getJson, query = {}) {
       );
     }
     if (path === '/prompts') {
-      // No source filter exists upstream, so fetch the full library (332 today,
-      // limit=500) and pin Fabric first; render only the first page in HTML.
-      const result = await getJson('/api/prompts?limit=500&sort=rating');
-      const all = fabricFirst(array(result.prompts));
+      // First page of 10 only, Fabric-first sorted server-side; the Fabric
+      // count comes from a limit=1 source-filtered total.
+      const [result, fabricResult] = await Promise.all([
+        getJson('/api/prompts?limit=10&page=1&sort=fabric'),
+        getJson('/api/prompts?limit=1&source=fabric').catch(() => null),
+      ]);
+      const all = array(result.prompts);
       const total = typeof result.total === 'number' ? result.total : all.length;
-      const fabricCount = all.filter(prompt => prompt?.source === 'fabric').length;
+      const fabricCount = typeof fabricResult?.total === 'number' ? fabricResult.total : all.filter(prompt => prompt?.source === 'fabric').length;
       return page(
         path,
         'Community AI Prompts | Collective AI Tools',
         'Discover, rate, and share AI prompts for coding, writing, and productivity.',
         `<h1>Prompts Library</h1><p>${total.toLocaleString('en-US')} prompts — Fabric first (${fabricCount.toLocaleString('en-US')} Fabric patterns), then ranked by community votes.</p>${all
-          .slice(0, 50)
+          .slice(0, 10)
           .map(prompt =>
             heading(
               prompt.title,
@@ -463,7 +556,7 @@ async function loadBasePublicPage(path, getJson, query = {}) {
       );
     }
     if (path === '/leaderboard') {
-      const result = await getJson('/api/ai-tools/leaderboard');
+      const result = await getJson(withAiToolsLang('/api/ai-tools/leaderboard', locale));
       if (result.metric !== 'votes')
         throw new Error('Invalid leaderboard');
       const tools = array(result.data);
@@ -524,7 +617,10 @@ export function renderDocument(template, data) {
     .map(([hreflang, href]) => `<link rel="alternate" hreflang="${hreflang}" href="${escape(href)}">`).join('');
   const ogLocales = `<meta property="og:locale" content="${localeByCode(locale).ogLocale}">` +
     LOCALES.filter(l => l.code !== locale).map(l => `<meta property="og:locale:alternate" content="${l.ogLocale}">`).join('');
-  const metadata = `<title>${escape(data.title)}</title><meta name="description" content="${escape(data.description)}"><link rel="canonical" href="${escape(url)}"><meta property="og:type" content="website"><meta property="og:site_name" content="${escape(SITE_NAME)}"><meta property="og:title" content="${escape(data.title)}"><meta property="og:description" content="${escape(data.description)}"><meta property="og:url" content="${escape(url)}"><meta property="og:image" content="${escape(data.image || OG_IMAGE_URL)}"><meta property="og:image:alt" content="Collective AI Tools — open index of AI tools and MCP servers"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(data.title)}"><meta name="twitter:description" content="${escape(data.description)}"><meta name="twitter:url" content="${escape(url)}"><meta name="twitter:image" content="${escape(data.image || OG_IMAGE_URL)}"><meta name="robots" content="${data.status === 200 ? 'index, follow, max-snippet:-1, max-image-preview:large' : 'noindex, follow'}">${alternates}${ogLocales}`;
+  const articleMeta = data.article
+    ? `<meta property="article:published_time" content="${escape(data.article.published)}"><meta property="article:author" content="${escape(data.article.author)}">${(data.article.tags ?? []).map(tag => `<meta property="article:tag" content="${escape(tag)}">`).join('')}`
+    : '';
+  const metadata = `<title>${escape(data.title)}</title><meta name="description" content="${escape(data.description)}"><link rel="canonical" href="${escape(url)}"><meta property="og:type" content="${escape(data.type || 'website')}"><meta property="og:site_name" content="${escape(SITE_NAME)}"><meta property="og:title" content="${escape(data.title)}"><meta property="og:description" content="${escape(data.description)}"><meta property="og:url" content="${escape(url)}"><meta property="og:image" content="${escape(data.image || OG_IMAGE_URL)}"><meta property="og:image:alt" content="Collective AI Tools — open index of AI tools and MCP servers"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(data.title)}"><meta name="twitter:description" content="${escape(data.description)}"><meta name="twitter:url" content="${escape(url)}"><meta name="twitter:image" content="${escape(data.image || OG_IMAGE_URL)}"><meta name="robots" content="${data.status === 200 ? 'index, follow, max-snippet:-1, max-image-preview:large' : 'noindex, follow'}">${alternates}${ogLocales}${articleMeta}<link rel="alternate" type="application/rss+xml" title="Collective AI Tools Blog" href="${SITE}/blog/rss.xml">`;
   const entities =
     data.status === 200
       ? [...[data.structuredData ?? []].flat(), organizationJsonLd()]
@@ -537,7 +633,7 @@ export function renderDocument(template, data) {
     .join('');
   const lp = p => localizePath(locale, p);
   const nav =
-    `<header><a href="${lp('/')}">Collective AI Tools</a><nav aria-label="${escape(t(locale, 'menu'))}"><a href="${lp('/tools')}">${escape(t(locale, 'tools'))}</a><a href="${lp('/mcp-catalog')}">${escape(t(locale, 'mcpServers'))}</a><a href="${lp('/prompts')}">${escape(t(locale, 'typePrompt'))}</a><a href="${lp('/skills')}">${escape(t(locale, 'skills'))}</a><a href="${lp('/leaderboard')}">${escape(t(locale, 'leaderboard'))}</a><a href="${lp('/about')}">${escape(t(locale, 'about'))}</a><a href="${lp('/faq')}">${escape(t(locale, 'faq'))}</a><a href="${lp('/submit')}">${escape(t(locale, 'submitTool'))}</a></nav></header>`;
+    `<header><a href="${lp('/')}">Collective AI Tools</a><nav aria-label="${escape(t(locale, 'menu'))}"><a href="${lp('/tools')}">${escape(t(locale, 'tools'))}</a><a href="${lp('/mcp-catalog')}">${escape(t(locale, 'mcpServers'))}</a><a href="${lp('/prompts')}">${escape(t(locale, 'typePrompt'))}</a><a href="${lp('/skills')}">${escape(t(locale, 'skills'))}</a><a href="${lp('/leaderboard')}">${escape(t(locale, 'leaderboard'))}</a><a href="${lp('/blog')}">${escape(t(locale, 'blog'))}</a><a href="${lp('/about')}">${escape(t(locale, 'about'))}</a><a href="${lp('/faq')}">${escape(t(locale, 'faq'))}</a><a href="${lp('/submit')}">${escape(t(locale, 'submitTool'))}</a></nav></header>`;
   return template
     .replace(/<html lang="[^"]*">/i, `<html lang="${localeByCode(locale).htmlLang}">`)
     .replace(/<link rel="manifest" href="\/manifest\.webmanifest">/i,

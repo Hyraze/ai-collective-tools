@@ -14,6 +14,10 @@ import PageHeader from './PageHeader';
 import { useFavorites } from '@/hooks/useFavorites';
 
 import { useNavigate } from 'react-router-dom';
+import { useLocale } from '@/lib/i18n';
+// @ts-ignore shared plain-JS module
+import { translateCategory } from '../../ssr/i18n.mjs';
+
 
 // Helpers
 const CLICKS_KEY = 'toolClicks';
@@ -34,7 +38,7 @@ const ExternalTools: React.FC = () => {
     addedDate: t.addedDate, clickCount: 0, views: t.recordedViews ?? 0, pricing: t.pricing?.[0]?.name, logoUrl: t.logoUrl,
   })));
   const [isLoading, setIsLoading] = useState(!initial);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
 
   // Filter State
   const [searchTerm, setSearchTerm] = useState('');
@@ -49,6 +53,7 @@ const ExternalTools: React.FC = () => {
   const { favorites, toggleFavorite: toggleFavStorage, canSave } = useFavorites('tool');
   const [comparingTools, setComparingTools] = useState<Tool[]>([]);
   const navigate = useNavigate();
+  const { locale, t } = useLocale();
 
   // Actions
   const toggleCompare = (tool: Tool) => {
@@ -100,7 +105,7 @@ const ExternalTools: React.FC = () => {
         setTools(mappedTools);
       } catch (err) {
         console.error('Failed to load tools:', err);
-        setError('Failed to load tools. Please try again later.');
+        setError(true);
       } finally {
         setIsLoading(false);
       }
@@ -234,13 +239,13 @@ const ExternalTools: React.FC = () => {
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-4">
         <div className="text-center max-w-md mx-auto">
           <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Failed to load tools</h2>
-          <p className="text-gray-600 dark:text-gray-400 mb-6">{error}</p>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{t('failedLoadTools')}</h2>
+          <p className="text-gray-600 dark:text-gray-400 mb-6">{t('failedLoadToolsLater')}</p>
           <button 
              onClick={() => window.location.reload()}
              className="px-6 py-2 bg-zinc-950 text-amber-300 rounded-lg hover:bg-zinc-800 dark:bg-amber-400 dark:text-zinc-950 transition-colors"
           >
-            Retry
+            {t('retry')}
           </button>
         </div>
       </div>
@@ -258,12 +263,12 @@ const ExternalTools: React.FC = () => {
       />
 
       <div className="min-h-screen pt-12 pb-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
+        <div className="max-w-[1440px] mx-auto">
           
           {/* Header */}
           <PageHeader 
-             title="Tools Directory"
-             description="Browse AI tools by category and pricing tier. Pricing is checked during community review; rank is never for sale."
+             title={t('toolsDirectory')}
+             description={t('toolsDirectoryDesc')}
              icon={Wrench}
           />
 
@@ -295,7 +300,7 @@ const ExternalTools: React.FC = () => {
                     <section key={category.id} id={category.id} className="scroll-mt-24">
                       <div className="flex items-center gap-3 mb-6">
                         <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-                          {category.name}
+                          {translateCategory(locale, category.name)}
                         </h2>
                         <span className="px-2.5 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-sm font-medium text-gray-600 dark:text-gray-400">
                           {category.tools.length}
@@ -326,9 +331,9 @@ const ExternalTools: React.FC = () => {
                             className="group inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                           >
                             {expandedCategories.has(category.id) ? (
-                              <>Show Less <span className="rotate-180 transform transition-transform">▼</span></>
+                              <>{t('showLess')} <span className="rotate-180 transform transition-transform">▼</span></>
                             ) : (
-                              <>View {category.tools.length - 8} more <span className="transition-transform group-hover:translate-y-0.5">▼</span></>
+                              <>{t('viewMoreCount', { count: String(category.tools.length - 8) })} <span className="transition-transform group-hover:translate-y-0.5">▼</span></>
                             )}
                           </button>
                         </div>
@@ -339,8 +344,8 @@ const ExternalTools: React.FC = () => {
               ) : (
                 <div className="text-center py-20">
                   <div className="text-6xl mb-4">🔍</div>
-                  <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">No tools found</h3>
-                  <p className="text-gray-500 dark:text-gray-400">Try adjusting your search or filters to find what you&apos;re looking for.</p>
+                  <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{t('noToolsFound')}</h3>
+                  <p className="text-gray-500 dark:text-gray-400">{t('adjustSearchFilters')}</p>
                 </div>
               )}
 
@@ -365,7 +370,9 @@ const ExternalTools: React.FC = () => {
                       className="flex items-center gap-2 bg-gray-50 dark:bg-gray-700/50 border border-gray-100 dark:border-gray-700 rounded-full pl-3 pr-1 py-1 whitespace-nowrap"
                     >
                       <span className="text-sm font-medium">{tool.name}</span>
-                      <button 
+                      <button
+                         type="button"
+                         aria-label={t('removeFromCompare', { name: tool.name })}
                          onClick={() => toggleCompare(tool)}
                          className="p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-full transition-colors"
                       >
@@ -375,7 +382,7 @@ const ExternalTools: React.FC = () => {
                   ))}
                   {comparingTools.length < COMPARE_LIMIT && (
                     <div className="text-sm text-gray-500 dark:text-gray-400 italic px-2">
-                      Select {COMPARE_LIMIT - comparingTools.length} more to compare
+                      {t('selectMoreToCompare', { count: String(COMPARE_LIMIT - comparingTools.length) })}
                     </div>
                   )}
                </div>
@@ -387,7 +394,7 @@ const ExternalTools: React.FC = () => {
                     onClick={startComparison}
                     className="bg-zinc-950 hover:bg-zinc-800 text-amber-300 rounded-full px-6 dark:bg-amber-400 dark:text-zinc-950"
                  >
-                    Compare Now <ArrowRight className="w-4 h-4 ml-2" />
+                    {t('compareNow')} <ArrowRight className="w-4 h-4 ml-2" />
                  </Button>
                ) : (
                  <Button 
@@ -395,7 +402,7 @@ const ExternalTools: React.FC = () => {
                     onClick={() => setComparingTools([])}
                     className="text-gray-500 hover:text-red-500"
                  >
-                    Clear All
+                    {t('clearAll')}
                  </Button>
                )}
             </div>

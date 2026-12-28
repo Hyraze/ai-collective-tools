@@ -9,6 +9,7 @@ import {
   type BadgeKind,
   type BadgeTheme,
 } from '@/lib/badge';
+import { useLocale } from '@/lib/i18n';
 
 const toggle =
   'rounded-md border px-3 py-1.5 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-amber-500';
@@ -16,6 +17,7 @@ const active = 'border-zinc-950 bg-zinc-950 text-amber-300 dark:border-amber-400
 const idle = 'border-black/15 bg-white text-zinc-700 hover:border-amber-500 dark:border-white/15 dark:bg-[#14120e] dark:text-zinc-200';
 
 export function BadgeEmbed({ kind, id, name }: { kind: BadgeKind; id: string; name?: string }) {
+  const { t } = useLocale();
   const [theme, setTheme] = useState<BadgeTheme>('dark');
   const [format, setFormat] = useState<'html' | 'markdown'>('html');
   const [message, setMessage] = useState('');
@@ -25,10 +27,10 @@ export function BadgeEmbed({ kind, id, name }: { kind: BadgeKind; id: string; na
       <div className={`flex justify-center rounded-lg p-4 ${theme === 'dark' ? 'bg-zinc-950' : 'bg-amber-50'}`}>
         <img src={badgeV2Path(kind, id, theme)} alt={badgeAlt(kind)} width={280} height={64} />
       </div>
-      <div className='flex flex-wrap gap-2' role='group' aria-label='Badge theme'>
-        {(['dark', 'light'] as const).map(t => (
-          <button key={t} type='button' aria-pressed={theme === t} onClick={() => setTheme(t)} className={`${toggle} ${theme === t ? active : idle}`}>
-            {t === 'dark' ? 'Dark badge' : 'Light badge'}
+      <div className='flex flex-wrap gap-2' role='group' aria-label={t('badgeTheme')}>
+        {(['dark', 'light'] as const).map(th => (
+          <button key={th} type='button' aria-pressed={theme === th} onClick={() => setTheme(th)} className={`${toggle} ${theme === th ? active : idle}`}>
+            {th === 'dark' ? t('darkBadge') : t('lightBadge')}
           </button>
         ))}
         {(['html', 'markdown'] as const).map(f => (
@@ -38,7 +40,7 @@ export function BadgeEmbed({ kind, id, name }: { kind: BadgeKind; id: string; na
         ))}
       </div>
       <textarea
-        aria-label={`Badge ${format === 'html' ? 'HTML' : 'Markdown'}${name ? ` for ${name}` : ''}`}
+        aria-label={name ? t('badgeCodeLabelFor', { format: format === 'html' ? 'HTML' : 'Markdown', name }) : t('badgeCodeLabel', { format: format === 'html' ? 'HTML' : 'Markdown' })}
         readOnly
         rows={4}
         value={snippet}
@@ -51,13 +53,13 @@ export function BadgeEmbed({ kind, id, name }: { kind: BadgeKind; id: string; na
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(snippet);
-            setMessage('Copied badge code.');
+            setMessage(t('copiedBadgeCode'));
           } catch {
-            setMessage('Select and copy the code above.');
+            setMessage(t('selectCopyCode'));
           }
         }}
       >
-        Copy badge code
+        {t('copyBadgeCode')}
       </button>
       <p role='status' className='text-sm text-zinc-600 dark:text-zinc-400'>{message}</p>
     </div>
@@ -65,33 +67,34 @@ export function BadgeEmbed({ kind, id, name }: { kind: BadgeKind; id: string; na
 }
 
 export function WidgetEmbed() {
+  const { t } = useLocale();
   const [theme, setTheme] = useState<BadgeTheme>('dark');
   const [message, setMessage] = useState('');
   const snippet = widgetHtml(theme);
   return (
     <div className='space-y-3'>
-      <iframe src={widgetPath(theme)} title='Top tools widget preview' width={360} height={330} loading='lazy' className='max-w-full rounded-lg border-0' />
-      <div className='flex gap-2' role='group' aria-label='Widget theme'>
-        {(['dark', 'light'] as const).map(t => (
-          <button key={t} type='button' aria-pressed={theme === t} onClick={() => setTheme(t)} className={`${toggle} ${theme === t ? active : idle}`}>
-            {t === 'dark' ? 'Dark widget' : 'Light widget'}
+      <iframe src={widgetPath(theme)} title={t('widgetPreviewTitle')} width={360} height={330} loading='lazy' className='max-w-full rounded-lg border-0' />
+      <div className='flex gap-2' role='group' aria-label={t('widgetTheme')}>
+        {(['dark', 'light'] as const).map(th => (
+          <button key={th} type='button' aria-pressed={theme === th} onClick={() => setTheme(th)} className={`${toggle} ${theme === th ? active : idle}`}>
+            {th === 'dark' ? t('darkWidget') : t('lightWidget')}
           </button>
         ))}
       </div>
-      <textarea aria-label='Widget HTML' readOnly rows={3} value={snippet} onFocus={e => e.target.select()} className='w-full rounded-md border border-black/15 bg-[#fbf8ef] p-2 font-mono text-xs dark:border-white/15 dark:bg-[#100e0a]' />
+      <textarea aria-label={t('widgetHtmlLabel')} readOnly rows={3} value={snippet} onFocus={e => e.target.select()} className='w-full rounded-md border border-black/15 bg-[#fbf8ef] p-2 font-mono text-xs dark:border-white/15 dark:bg-[#100e0a]' />
       <button
         type='button'
         className={`${toggle} ${idle}`}
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(snippet);
-            setMessage('Copied widget code.');
+            setMessage(t('copiedWidgetCode'));
           } catch {
-            setMessage('Select and copy the code above.');
+            setMessage(t('selectCopyCode'));
           }
         }}
       >
-        Copy widget code
+        {t('copyWidgetCode')}
       </button>
       <p role='status' className='text-sm text-zinc-600 dark:text-zinc-400'>{message}</p>
     </div>

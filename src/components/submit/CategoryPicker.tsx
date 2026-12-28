@@ -6,6 +6,10 @@ import {
   filterCategories,
   type CategoryOption,
 } from './form';
+import { useLocale } from '@/lib/i18n';
+// @ts-ignore shared plain-JS module
+import { translateCategory } from '../../../ssr/i18n.mjs';
+
 
 function CategoryOptions({
   available,
@@ -18,10 +22,11 @@ function CategoryOptions({
   selectedIds: string[];
   onSelect: (id: string) => void;
 }) {
+  const { locale, t } = useLocale();
   if (available.length === 0) {
     return (
       <div className='p-3 text-center text-sm text-zinc-500 dark:text-zinc-400'>
-        Loading categories...
+        {t('loadingCategories')}
       </div>
     );
   }
@@ -31,7 +36,7 @@ function CategoryOptions({
   if (filtered.length === 0) {
     return (
       <div className='p-3 text-center text-sm text-zinc-500 dark:text-zinc-400'>
-        No categories found.
+        {t('noCategoriesFound')}
       </div>
     );
   }
@@ -45,7 +50,7 @@ function CategoryOptions({
           onClick={() => onSelect(cat._id)}
           className='w-full px-4 py-2 text-left text-sm text-zinc-700 transition-colors hover:bg-amber-50 hover:text-zinc-950 focus:outline-hidden focus-visible:bg-amber-50 dark:text-zinc-200 dark:hover:bg-amber-400/10 dark:hover:text-zinc-50 dark:focus-visible:bg-amber-400/10'
         >
-          {cat.name}
+          {translateCategory(locale, cat.name)}
         </button>
       ))}
     </>
@@ -63,6 +68,7 @@ export function CategoryPicker({
   available: CategoryOption[];
   onChange: (ids: string[]) => void;
 }) {
+  const { locale, t } = useLocale();
   const inputId = useId();
   const [search, setSearch] = useState('');
   const [isOpen, setIsOpen] = useState(false);
@@ -80,7 +86,7 @@ export function CategoryPicker({
 
   return (
     <div>
-      <label htmlFor={inputId} className={LABEL_CLASS}>Categories {required ? '(required; select at least one)' : '(Select multiple)'}</label>
+      <label htmlFor={inputId} className={LABEL_CLASS}>{required ? t('categoriesRequired') : t('categoriesSelectMultiple')}</label>
       <div className='flex flex-col gap-2'>
         {selected.length > 0 && (
           <div className='flex flex-wrap gap-2'>
@@ -89,10 +95,10 @@ export function CategoryPicker({
                 key={cat._id}
                 className='inline-flex items-center gap-1 rounded-full border border-zinc-950 bg-zinc-950 px-3 py-1 text-sm font-bold text-amber-300 dark:border-amber-400 dark:bg-amber-400 dark:text-zinc-950'
               >
-                {cat.name}
+                {translateCategory(locale, cat.name)}
                 <button
                   type='button'
-                  aria-label={`Remove ${cat.name}`}
+                  aria-label={t('removeCategory', { name: translateCategory(locale, cat.name) })}
                   onClick={() => removeCategory(cat._id)}
                   className='rounded-full p-0.5 transition-colors hover:bg-amber-400 hover:text-zinc-950 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500 dark:hover:bg-zinc-950 dark:hover:text-amber-300'
                 >
@@ -108,7 +114,7 @@ export function CategoryPicker({
             id={inputId}
             aria-required={required}
             type='text'
-            placeholder='Search and select categories...'
+            placeholder={t('searchSelectCategories')}
             value={search}
             onChange={e => {
               setSearch(e.target.value);

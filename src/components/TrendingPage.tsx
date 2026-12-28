@@ -6,15 +6,17 @@ import SEO from './SEO';
 import { GitBranch } from 'lucide-react';
 import PageHeader from './PageHeader';
 import { cn } from '../lib/utils';
+import { useLocale } from '@/lib/i18n';
 
 const TABS = [
-  { key: 'repos', label: 'Repos' },
-  { key: 'models', label: 'Models' },
-  { key: 'datasets', label: 'Datasets' },
+  { key: 'repos', labelKey: 'typeRepo' },
+  { key: 'models', labelKey: 'typeModel' },
+  { key: 'datasets', labelKey: 'typeDataset' },
 ] as const;
 type Tab = (typeof TABS)[number]['key'];
 
 const TrendingPage: React.FC = () => {
+  const { t } = useLocale();
   const [searchParams, setSearchParams] = useSearchParams();
   const requested = searchParams.get('tab');
   const tab: Tab =
@@ -30,15 +32,15 @@ const TrendingPage: React.FC = () => {
       <div className="min-h-screen bg-[#fbf8ef] px-4 pb-20 pt-12 text-zinc-950 dark:bg-[#100e0a] dark:text-zinc-50 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-5xl">
           <PageHeader
-            title="Trending AI Repos, Models & Datasets"
-            description="Daily GitHub repositories and Hugging Face models and datasets AI enthusiasts are actually using."
+            title={t('trendingTitle')}
+            description={t('trendingPageDesc')}
             icon={GitBranch}
             accent="amber"
           />
 
           <div
             role="tablist"
-            aria-label="Trending collection"
+            aria-label={t('trendingCollection')}
             className="mb-6 inline-flex max-w-full overflow-x-auto rounded-lg border border-black/10 bg-white p-1 dark:border-white/10 dark:bg-[#14120e]"
           >
             {TABS.map((item) => (
@@ -57,7 +59,7 @@ const TrendingPage: React.FC = () => {
                     : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50',
                 )}
               >
-                {item.label}
+                {t(item.labelKey)}
               </button>
             ))}
           </div>

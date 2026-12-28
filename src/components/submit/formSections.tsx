@@ -12,24 +12,26 @@ import {
   type PricingTier,
   SELECT_BUTTON_CLASS,
   SKILL_CATEGORIES,
-  mcpHelpText,
   namePlaceholder,
-  urlLabel,
   type ActiveTab,
   type CategoryOption,
   type McpSubtype,
   type ResourceFlags,
   type SubmitFormData,
 } from './form';
+import { useLocale } from '@/lib/i18n';
+// @ts-ignore shared plain-JS module
+import { translateCategory, translatePricing } from '../../../ssr/i18n.mjs';
+
 
 const TABS: {
   id: ActiveTab;
-  label: string;
+  labelKey: string;
   icon: typeof Wrench;
 }[] = [
-  { id: 'tool', label: 'AI Tool', icon: Wrench },
-  { id: 'mcp', label: 'MCP Resource', icon: Code },
-  { id: 'skill', label: 'Agent Skill', icon: Puzzle },
+  { id: 'tool', labelKey: 'tabAiTool', icon: Wrench },
+  { id: 'mcp', labelKey: 'tabMcpResource', icon: Code },
+  { id: 'skill', labelKey: 'tabAgentSkill', icon: Puzzle },
 ];
 
 function tabClass(isActive: boolean): string {
@@ -75,6 +77,7 @@ export function ResourceTypeTabs({
   activeTab: ActiveTab;
   onChange: (tab: ActiveTab) => void;
 }) {
+  const { t } = useLocale();
   return (
     <div className='flex border-b border-black/10 dark:border-white/10'>
       {TABS.map(tab => {
@@ -88,7 +91,7 @@ export function ResourceTypeTabs({
             className={tabClass(activeTab === tab.id)}
           >
             <Icon className='hidden h-5 w-5 shrink-0 min-[420px]:block' aria-hidden='true' />
-            {tab.label}
+            {t(tab.labelKey)}
           </button>
         );
       })}
@@ -118,11 +121,12 @@ export function McpSubtypeSection({
   value: McpSubtype;
   onChange: (subtype: McpSubtype) => void;
 }) {
+  const { t } = useLocale();
   if (!isMcp) return null;
 
   return (
     <div>
-      <label className={LABEL_CLASS}>Resource Type</label>
+      <label className={LABEL_CLASS}>{t('resourceType')}</label>
       <div className='relative inline-flex w-full rounded-lg border border-black/10 bg-amber-50/60 p-1 dark:border-white/10 dark:bg-zinc-950/50'>
         <button
           type='button'
@@ -130,7 +134,7 @@ export function McpSubtypeSection({
           className={subtypeClass(value === 'server')}
         >
           <Code className='h-4 w-4' />
-          MCP Server
+          {t('mcpServer')}
         </button>
         <button
           type='button'
@@ -138,11 +142,11 @@ export function McpSubtypeSection({
           className={subtypeClass(value === 'client')}
         >
           <Terminal className='h-4 w-4' />
-          MCP Client
+          {t('mcpClient')}
         </button>
       </div>
       <p className='mt-1.5 text-xs text-zinc-500 dark:text-zinc-400'>
-        {mcpHelpText(value)}
+        {t(value === 'server' ? 'mcpServerHelp' : 'mcpClientHelp')}
       </p>
     </div>
   );
@@ -162,17 +166,18 @@ function AuthorField({
   value: string;
   onChange: FieldChange;
 }) {
+  const { t } = useLocale();
   if (!isSkill) return null;
 
   return (
-    <Field label='Author'>
+    <Field label={t('submitAuthor')}>
       <input
         type='text'
         required
         value={value}
         onChange={e => onChange('author', e.target.value)}
         className={FIELD_INPUT_CLASS}
-        placeholder='Your name or org'
+        placeholder={t('submitAuthorPlaceholder')}
       />
     </Field>
   );
@@ -187,10 +192,11 @@ function InstallCommandField({
   value: string;
   onChange: FieldChange;
 }) {
+  const { t } = useLocale();
   if (!isSkill) return null;
 
   return (
-    <Field label='Install Command'>
+    <Field label={t('installCommand')}>
       <input
         type='text'
         required
@@ -212,27 +218,28 @@ export function CoreFields({
   flags: ResourceFlags;
   onChange: FieldChange;
 }) {
+  const { t } = useLocale();
   return (
     <>
-      <Field label='Name'>
+      <Field label={t('submitName')}>
         <input
           type='text'
           required
           value={data.name}
           onChange={e => onChange('name', e.target.value)}
           className={FIELD_INPUT_CLASS}
-          placeholder={`e.g. ${namePlaceholder(flags)}`}
+          placeholder={t('egExample', { name: namePlaceholder(flags) })}
         />
       </Field>
 
-      <Field label='Description'>
+      <Field label={t('submitDescription')}>
         <textarea
           required
           value={data.description}
           onChange={e => onChange('description', e.target.value)}
           rows={4}
           className={FIELD_INPUT_CLASS}
-          placeholder='Briefly describe what it does...'
+          placeholder={t('submitDescriptionPlaceholder')}
         />
       </Field>
 
@@ -242,7 +249,7 @@ export function CoreFields({
         onChange={onChange}
       />
 
-      <Field label={urlLabel(flags)}>
+      <Field label={t(flags.isMcpServer || flags.isSkill ? 'repositoryUrl' : flags.isMcpClient ? 'downloadRepoUrl' : 'websiteUrl')}>
         <input
           type='url'
           required
@@ -271,16 +278,17 @@ function SkillCategoryField({
   value: string;
   onChange: FieldChange;
 }) {
+  const { locale, t } = useLocale();
   if (!isSkill) return null;
 
   return (
-    <Field label='Category'>
+    <Field label={t('categoryLabel')}>
       <Select
         value={value}
         onChange={val => onChange('skillCategory', val)}
         options={SKILL_CATEGORIES.map(c => ({
           value: c.value,
-          label: c.label,
+          label: translateCategory(locale, c.label),
         }))}
         buttonClassName={SELECT_BUTTON_CLASS}
       />
@@ -297,14 +305,15 @@ function LocationField({
   value: string;
   onChange: FieldChange;
 }) {
+  const { t } = useLocale();
   if (!isMcp) return null;
 
   return (
-    <Field label='Location'>
+    <Field label={t('submitLocation')}>
       <Select
         value={value}
         onChange={val => onChange('location', val)}
-        options={LOCATION_OPTIONS}
+        options={LOCATION_OPTIONS.map(o => ({ ...o, label: t(o.value === 'Remote' ? 'locationRemote' : 'locationLocal') }))}
         buttonClassName={SELECT_BUTTON_CLASS}
       />
     </Field>
@@ -322,15 +331,16 @@ function PricingField({
   tiers: PricingTier[];
   onChange: FieldChange;
 }) {
+  const { locale, t } = useLocale();
   if (!isTool) return null;
 
   return (
-    <Field label='Pricing (required)'>
+    <Field label={t('pricingRequired')}>
       <Select
         value={value}
         onChange={val => onChange('pricing', val)}
-        options={pricingOptions(tiers)}
-        placeholder='Select pricing'
+        options={pricingOptions(tiers).map(o => ({ ...o, label: o.value === '' ? t('selectPricing') : translatePricing(locale, o.label) }))}
+        placeholder={t('selectPricing')}
         buttonClassName={SELECT_BUTTON_CLASS}
       />
     </Field>
@@ -410,11 +420,12 @@ export function CompatibleAgentsSection({
   selected: string[];
   onToggle: (agent: string) => void;
 }) {
+  const { t } = useLocale();
   if (!isSkill) return null;
 
   return (
     <div>
-      <label className={LABEL_CLASS}>Compatible Agents</label>
+      <label className={LABEL_CLASS}>{t('compatibleAgents')}</label>
       <div className='flex flex-wrap gap-2'>
         {AGENTS.map(agent => (
           <button
@@ -439,14 +450,15 @@ export function TagsField({
   value: string;
   onChange: (tags: string) => void;
 }) {
+  const { t } = useLocale();
   return (
-    <Field label='Tags'>
+    <Field label={t('submitTags')}>
       <input
         type='text'
         value={value}
         onChange={e => onChange(e.target.value)}
         className={FIELD_INPUT_CLASS}
-        placeholder='Comma separated tags (e.g. free, open source)'
+        placeholder={t('submitTagsPlaceholder')}
       />
     </Field>
   );
@@ -459,6 +471,7 @@ export function SubmitButton({
   loading: boolean;
   requiresSignIn?: boolean;
 }) {
+  const { t } = useLocale();
   return (
     <div className='pt-2'>
       <button
@@ -469,9 +482,9 @@ export function SubmitButton({
         {loading ? (
           <Loader2 className='h-5 w-5 animate-spin' aria-hidden='true' />
         ) : requiresSignIn ? (
-          'Sign in to submit'
+          t('signInToSubmit')
         ) : (
-          'Submit Resource'
+          t('submitResource')
         )}
       </button>
     </div>

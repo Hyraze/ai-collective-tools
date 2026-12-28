@@ -8,7 +8,7 @@ import {
   ExternalLink,
   Eye,
 } from 'lucide-react';
-import type { AITool } from '@/lib/api';
+import { aiToolsEndpoint, type AITool } from '@/lib/api';
 import { captureEvent } from '@/lib/analytics';
 import { recordResourceClick } from '@/lib/engagement';
 import {
@@ -25,6 +25,10 @@ import { ListingLogo } from './listing/ListingLogo';
 import { PricingBadge } from './listing/PricingBadge';
 import { BadgeEmbed } from './badge/BadgeEmbed';
 import { Button } from './ui/button';
+import { useLocale } from '@/lib/i18n';
+// @ts-ignore shared plain-JS module
+import { translateCategory } from '../../ssr/i18n.mjs';
+
 
 const surface =
   'rounded-lg border border-black/10 bg-white dark:border-white/10 dark:bg-[#14120e]';
@@ -53,10 +57,11 @@ function DetailList({ title, items }: { title: string; items?: string[] }) {
 }
 
 function BadgeSection({ id, name }: { id: string; name: string }) {
+  const { t } = useLocale();
   return (
     <section className={`${surface} space-y-3 p-5`}>
-      <h2 className='text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-50'>Add a badge to your site</h2>
-      <p className='text-sm text-zinc-600 dark:text-zinc-400'>Dark or light, HTML or Markdown. It updates with your pricing and rank.</p>
+      <h2 className='text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-50'>{t('addBadge')}</h2>
+      <p className='text-sm text-zinc-600 dark:text-zinc-400'>{t('badgeDesc')}</p>
       <BadgeEmbed kind='tool' id={id} name={name} />
     </section>
   );
@@ -74,6 +79,7 @@ function LoadedTool({ tool, related }: { tool: AITool; related: AITool[] }) {
       active = false;
     };
   }, [tool._id]);
+  const { locale, t } = useLocale();
   const website = toolWebsite(tool.website || tool.url);
   const description = cleanToolDescription(tool.description);
   const pricingUrl = toolWebsite(tool.pricingUrl);
@@ -95,14 +101,14 @@ function LoadedTool({ tool, related }: { tool: AITool; related: AITool[] }) {
         structuredData={toolStructuredData(tool, toolPath(tool._id))}
       />
       <header className='space-y-5 border-b border-black/10 pb-8 dark:border-white/10'>
-        <nav aria-label='Breadcrumb'>
+        <nav aria-label={t('breadcrumb')}>
           <ol className='flex flex-wrap items-center gap-1 font-mono text-xs text-zinc-500 dark:text-zinc-400'>
             <li>
               <Link
                 to='/'
                 className='rounded-sm font-semibold hover:text-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:hover:text-amber-300'
               >
-                Discovery
+                {t('discovery')}
               </Link>
             </li>
             {tool.categories?.[0] && (
@@ -115,7 +121,7 @@ function LoadedTool({ tool, related }: { tool: AITool; related: AITool[] }) {
                     to={`/?q=${encodeURIComponent(tool.categories[0].name)}`}
                     className='rounded-sm font-semibold hover:text-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:hover:text-amber-300'
                   >
-                    {tool.categories[0].name}
+                    {translateCategory(locale, tool.categories[0].name)}
                   </Link>
                 </li>
               </>
@@ -151,7 +157,7 @@ function LoadedTool({ tool, related }: { tool: AITool; related: AITool[] }) {
                   key={c._id}
                   className='inline-flex items-center rounded-[3px] border border-black/10 bg-white px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wide text-zinc-600 dark:border-white/10 dark:bg-[#14120e] dark:text-zinc-300'
                 >
-                  {c.name}
+                  {translateCategory(locale, c.name)}
                 </span>
               ))}
             </div>
@@ -181,7 +187,7 @@ function LoadedTool({ tool, related }: { tool: AITool; related: AITool[] }) {
                   });
                 }}
               >
-                Visit website <ExternalLink className='ml-2 h-4 w-4' />
+                {t('visitWebsite')} <ExternalLink className='ml-2 h-4 w-4' />
               </a>
             </Button>
           )}
@@ -201,17 +207,17 @@ function LoadedTool({ tool, related }: { tool: AITool; related: AITool[] }) {
               aria-hidden='true'
               className={`mr-2 h-4 w-4 ${isFavorite(tool.name) ? 'fill-current' : ''}`}
             />
-            {isFavorite(tool.name) ? 'Saved' : 'Save tool'}
+            {isFavorite(tool.name) ? t('saved') : t('saveTool')}
           </Button>
           <a href='#tool-reviews' className={`text-sm ${amberLink}`}>
-            Read reviews
+            {t('readReviews')}
           </a>
           <span
             className='inline-flex items-center gap-1.5 font-mono text-sm text-zinc-500 dark:text-zinc-400'
-            title='Recorded visits, with repeat visits limited. This is not a unique-user count.'
+            title={t('viewsTitle')}
           >
             <Eye aria-hidden='true' className='h-4 w-4 text-amber-600 dark:text-amber-400' />
-            {views.toLocaleString('en-US')} {views === 1 ? 'view' : 'views'}
+            {t(views === 1 ? 'viewCountOne' : 'viewCountMany', { count: views.toLocaleString(locale === 'zh' ? 'zh-CN' : 'en-US') })}
           </span>
         </div>
         {!!tool.tags?.length && (
@@ -226,22 +232,20 @@ function LoadedTool({ tool, related }: { tool: AITool; related: AITool[] }) {
         <div className='min-w-0 space-y-8'>
           {hasDetails && (
             <p className='rounded-lg border border-amber-500/40 bg-amber-50 p-4 text-sm text-zinc-700 dark:bg-amber-400/5 dark:text-zinc-300'>
-              Listing details are supplied by contributors and reviewed for
-              publication. They are not an independent product test.
+              {t('listingDetailsNote')}
             </p>
           )}
-          <DetailList title='Ideal use cases' items={tool.useCases} />
-          <DetailList title='Limitations' items={tool.limitations} />
-          <DetailList title='Examples' items={tool.examples} />
+          <DetailList title={t('idealUseCases')} items={tool.useCases} />
+          <DetailList title={t('limitations')} items={tool.limitations} />
+          <DetailList title={t('examples')} items={tool.examples} />
           {!!tool.alternatives?.length && (
             <section className='space-y-3'>
               <h2 className='flex items-center gap-2 text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50'>
                 <span aria-hidden='true' className='h-5 w-1 rounded-full bg-amber-400' />
-                Suggested alternatives
+                {t('suggestedAlternatives')}
               </h2>
               <p className='text-sm text-zinc-600 dark:text-zinc-400'>
-                Contributor suggestions. Explore the directory to compare
-                suitability.
+                {t('suggestedAlternativesNote')}
               </p>
               <ul className='space-y-2'>
                 {tool.alternatives.map((name, index) => (
@@ -263,7 +267,7 @@ function LoadedTool({ tool, related }: { tool: AITool; related: AITool[] }) {
         </div>
         <aside className='space-y-6'>
           <section className={`${surface} space-y-4 p-5`}>
-            <h2 className='text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-50'>Pricing</h2>
+            <h2 className='text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-50'>{t('pricing')}</h2>
             <div className='flex flex-wrap gap-2'>
               {tool.pricing?.length ? (
                 tool.pricing.map(p => (
@@ -271,7 +275,7 @@ function LoadedTool({ tool, related }: { tool: AITool; related: AITool[] }) {
                 ))
               ) : (
                 <p className='text-sm text-zinc-600 dark:text-zinc-400'>
-                  Pricing not provided.
+                  {t('pricingNotProvided')}
                 </p>
               )}
             </div>
@@ -282,9 +286,9 @@ function LoadedTool({ tool, related }: { tool: AITool; related: AITool[] }) {
             )}
             <p className='text-sm leading-relaxed text-zinc-600 dark:text-zinc-400'>
               {tool.pricingCheckedAt && pricingUrl
-                ? `Pricing checked by contributor on ${tool.pricingCheckedAt}.`
-                : 'No pricing verification date provided.'}{' '}
-              Check the provider for current plans.
+                ? t('pricingCheckedOn', { date: tool.pricingCheckedAt })
+                : t('noPricingDate')}{' '}
+              {t('checkProviderPlans')}
             </p>
             {(pricingUrl || website) && (
               <a
@@ -293,7 +297,7 @@ function LoadedTool({ tool, related }: { tool: AITool; related: AITool[] }) {
                 rel='noopener noreferrer'
                 className={`inline-flex items-center gap-1 text-sm ${amberLink}`}
               >
-                {pricingUrl ? 'Pricing source' : 'Check provider website'}{' '}
+                {pricingUrl ? t('pricingSource') : t('checkProvider')}{' '}
                 <ExternalLink className='h-3 w-3' />
               </a>
             )}
@@ -309,10 +313,10 @@ function LoadedTool({ tool, related }: { tool: AITool; related: AITool[] }) {
           <div>
             <h2 id='related-tools-heading' className='flex items-center gap-2 text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50'>
               <span aria-hidden='true' className='h-5 w-1 rounded-full bg-amber-400' />
-              Related tools
+              {t('relatedTools')}
             </h2>
             <p className='mt-1 text-sm text-zinc-600 dark:text-zinc-400'>
-              Tools in the same categories.
+              {t('relatedToolsNote')}
             </p>
           </div>
           <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
@@ -350,6 +354,7 @@ function LoadedTool({ tool, related }: { tool: AITool; related: AITool[] }) {
 }
 
 function ToolDetailContent({ id }: { id: string }) {
+  const { t } = useLocale();
   const initial = usePublicData<{ data: AITool; related: AITool[] }>(`/api/ai-tools/${id}`);
   const [result, setResult] = useState<{
     data: AITool;
@@ -363,21 +368,22 @@ function ToolDetailContent({ id }: { id: string }) {
       setError('');
       try {
         const response = await fetch(
-          `/api/ai-tools/${encodeURIComponent(id)}`,
+          aiToolsEndpoint(`/api/ai-tools/${encodeURIComponent(id)}`),
           { signal: controller.signal }
         );
         if (!response.ok)
           throw new Error(
-            response.status === 404
-              ? 'Tool not found'
-              : 'Could not load this tool. Please try again.'
+            response.status === 404 ? 'toolNotFound' : 'couldNotLoadTool'
           );
         const data = await response.json();
         if (!controller.signal.aborted) setResult(data);
       } catch (err) {
         if (!controller.signal.aborted)
           setError(
-            err instanceof Error ? err.message : 'Could not load this tool.'
+            err instanceof Error &&
+              (err.message === 'toolNotFound' || err.message === 'couldNotLoadTool')
+              ? err.message
+              : 'couldNotLoadToolShort'
           );
       }
     }
@@ -388,31 +394,32 @@ function ToolDetailContent({ id }: { id: string }) {
     return (
       <div className='space-y-4 py-12'>
         <SEO
-          title={`${error === 'Tool not found' ? 'Tool not found' : 'Tool unavailable'} | Collective AI Tools`}
+          title={`${error === 'toolNotFound' ? 'Tool not found' : 'Tool unavailable'} | Collective AI Tools`}
           url={`https://collectiveai.tools${toolPath(id)}`}
           noindex
         />
         <h1 className='text-2xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50' role='alert'>
-          {error}
+          {t(error)}
         </h1>
         <Button
           className='font-bold shadow-[3px_3px_0_rgb(23_19_10/0.9)] dark:shadow-[3px_3px_0_rgb(255_176_32/0.35)]'
           onClick={() => setAttempt(value => value + 1)}
         >
-          Try again
+          {t('tryAgain')}
         </Button>
       </div>
     );
   if (!result)
     return (
       <p role='status' className='py-12 text-zinc-600 dark:text-zinc-400'>
-        Loading tool…
+        {t('loadingTool')}
       </p>
     );
   return <LoadedTool tool={result.data} related={result.related} />;
 }
 
 export default function ToolDetail() {
+  const { t } = useLocale();
   const { toolId = '' } = useParams();
   return (
     <div className='mx-auto max-w-6xl px-4 py-10 text-zinc-950 sm:px-6 dark:text-zinc-50'>
@@ -421,7 +428,7 @@ export default function ToolDetail() {
         className='mb-8 inline-flex items-center gap-2 text-sm font-semibold text-zinc-600 transition-colors hover:text-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:text-zinc-400 dark:hover:text-amber-300'
       >
         <ArrowLeft aria-hidden='true' className='h-4 w-4' />
-        Back to discovery
+        {t('backToDiscovery')}
       </Link>
       <ToolDetailContent key={toolId} id={toolId} />
     </div>

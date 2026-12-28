@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { usePublicData } from '@/context/PublicDataContext';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import {
   ArrowBigUp,
   Copy,
@@ -13,7 +13,7 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { useAuth } from '../context/AuthContext';
 import { cn } from '../lib/utils';
-import { fabricFirst } from '../lib/promptsOrder';
+import { useLocale } from '@/lib/i18n';
 
 interface Prompt {
   _id: string;
@@ -35,49 +35,69 @@ interface CommunityPromptsProps {
   showHeader?: boolean;
 }
 
-const PROMPT_FETCH_LIMIT = 500;
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 10;
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500';
 
 const CommunityPrompts: React.FC<CommunityPromptsProps> = ({ showHeader = true }) => {
   const { user } = useAuth();
-  const initial = usePublicData<{ prompts: Prompt[]; total?: number }>(`/api/prompts?limit=${PROMPT_FETCH_LIMIT}&sort=rating`);
+  const { t } = useLocale();
+  const sourceLabel = (source: string) => (source === 'user' ? t('promptSourceUser') : source);
+  // Initial load is one page of 10 (SSR snapshot when present); Load more
+  // appends the next server page. Search and source filter are server-side.
+  const initial = usePublicData<{ prompts: Prompt[]; total?: number }>(`/api/prompts?limit=${PAGE_SIZE}&page=1&sort=fabric`);
   const [prompts, setPrompts] = useState<Prompt[]>(initial?.prompts ?? []);
   const [total, setTotal] = useState(initial?.total ?? initial?.prompts.length ?? 0);
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(!initial);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [search, setSearch] = useState('');
   const [copyId, setCopyId] = useState<string | null>(null);
   const [activeFilter, setActiveFilter] = useState<'all' | 'user' | 'fabric' | 'anthropic'>('all');
+  const requestSeq = useRef(0);
+  const skipFirstFetch = useRef(Boolean(initial));
 
-  const fetchPrompts = useCallback(async () => {
+  const fetchPage = useCallback(async (nextPage: number, append: boolean) => {
+    const seq = ++requestSeq.current;
+    if (append) setLoadingMore(true); else setLoading(true);
     try {
-      setLoading(!initial);
+      const isDefault = activeFilter === 'all' && search.trim() === '';
       const query = new URLSearchParams({
-        limit: String(PROMPT_FETCH_LIMIT),
-        sort: 'rating'
+        limit: String(PAGE_SIZE),
+        page: String(nextPage),
+        // Default view pins Fabric first server-side; search/filter rank by votes.
+        sort: isDefault ? 'fabric' : 'rating',
       });
-      if (search) query.append('search', search);
+      if (search.trim()) query.append('search', search.trim());
+      if (activeFilter !== 'all') query.append('source', activeFilter);
 
       const res = await fetch(`/api/prompts?${query.toString()}`);
       const data = await res.json();
-      if (data.prompts) {
-        setPrompts(data.prompts);
-        setTotal(typeof data.total === 'number' ? data.total : data.prompts.length);
-      }
+      if (seq !== requestSeq.current || !data.prompts) return;
+      setPrompts(prev => append
+        ? [...prev, ...data.prompts.filter((p: Prompt) => !prev.some(existing => existing._id === p._id))]
+        : data.prompts);
+      setTotal(typeof data.total === 'number' ? data.total : data.prompts.length);
+      setPage(nextPage);
     } catch (err) {
-
       console.error('Failed to fetch prompts:', err);
     } finally {
-      setLoading(false);
+      if (seq === requestSeq.current) {
+        setLoading(false);
+        setLoadingMore(false);
+      }
     }
-  }, [search, initial]);
+  }, [search, activeFilter]);
 
   useEffect(() => {
-    fetchPrompts();
-  }, [fetchPrompts]);
+    if (skipFirstFetch.current) {
+      skipFirstFetch.current = false;
+      return;
+    }
+    const timer = window.setTimeout(() => fetchPage(1, false), search ? 300 : 0);
+    return () => window.clearTimeout(timer);
+  }, [fetchPage, search]);
 
   const handleVote = async (id: string, value: 1 | -1) => {
     if (!user) {
@@ -105,7 +125,7 @@ const CommunityPrompts: React.FC<CommunityPromptsProps> = ({ showHeader = true }
     } catch (err) {
 
       console.error('Vote failed:', err);
-      fetchPrompts(); // Revert
+      setPrompts(prev => prev.map(p => p._id === id ? { ...p, rating: p.rating - value } : p));
     }
   };
 
@@ -117,8 +137,17 @@ const CommunityPrompts: React.FC<CommunityPromptsProps> = ({ showHeader = true }
 
   const [searchParams, setSearchParams] = useSearchParams();
   const deepLinkId = searchParams.get('prompt');
+  // Homepage/search click passes the already-loaded prompt via router state:
+  // open the modal instantly, full list keeps loading behind it.
+  const location = useLocation();
+  const statePrompt = (location.state as { prompt?: Prompt } | null)?.prompt;
   const [selectedPrompt, setSelectedPrompt] = useState<Prompt | null>(
-    () => initial?.prompts.find((prompt) => prompt._id === deepLinkId) ?? null,
+    () =>
+      (statePrompt && statePrompt._id === deepLinkId
+        ? { ...statePrompt, tags: statePrompt.tags ?? [], votes: statePrompt.votes ?? [] }
+        : null) ??
+      initial?.prompts.find((prompt) => prompt._id === deepLinkId) ??
+      null,
   );
   const handledDeepLink = useRef<string | null>(null);
 
@@ -141,39 +170,37 @@ const CommunityPrompts: React.FC<CommunityPromptsProps> = ({ showHeader = true }
     }, { replace: true });
   }, [setSearchParams]);
 
-  // Deep link /prompts?prompt=<id>: open that prompt once loaded (SSR snapshot
-  // covers first Fabric page; client fetch covers the rest), expanding the
-  // visible list so its row is highlighted/scrolled into view.
+  // Deep link /prompts?prompt=<id>: open from loaded rows when present,
+  // otherwise fetch just that one prompt by id (no full-library load).
   useEffect(() => {
     if (!deepLinkId || handledDeepLink.current === deepLinkId) return;
-    const ordered = fabricFirst(prompts);
-    const index = ordered.findIndex((prompt) => prompt._id === deepLinkId);
-    if (index === -1) {
-      if (total > 0 && prompts.length >= total) closePrompt();
+    if (selectedPrompt?._id === deepLinkId) {
+      handledDeepLink.current = deepLinkId;
       return;
     }
+    const loaded = prompts.find((prompt) => prompt._id === deepLinkId);
+    if (loaded) {
+      handledDeepLink.current = deepLinkId;
+      setSelectedPrompt(loaded);
+      return;
+    }
+    if (loading) return;
     handledDeepLink.current = deepLinkId;
-    setSelectedPrompt(ordered[index]);
-    setVisibleCount((count) => Math.max(count, index + 1));
-    const timer = window.setTimeout(() => {
-      document.getElementById(`prompt-${deepLinkId}`)?.scrollIntoView({ block: 'center' });
-    }, 50);
-    return () => window.clearTimeout(timer);
-  }, [deepLinkId, prompts, total, closePrompt]);
+    let cancelled = false;
+    fetch(`/api/prompts?limit=1&id=${encodeURIComponent(deepLinkId)}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (cancelled) return;
+        const prompt = data.prompts?.[0];
+        if (prompt) setSelectedPrompt({ ...prompt, tags: prompt.tags ?? [], votes: prompt.votes ?? [] });
+        else closePrompt();
+      })
+      .catch(() => { if (!cancelled) closePrompt(); });
+    return () => { cancelled = true; };
+  }, [deepLinkId, prompts, loading, selectedPrompt, closePrompt]);
 
-  // Default view: Fabric prompts pinned on top (stable, rating order kept
-  // within groups). Search/filter views keep the API order untouched.
   const isDefaultView = activeFilter === 'all' && search.trim() === '';
-  const filteredPrompts = activeFilter === 'all'
-    ? (isDefaultView ? fabricFirst(prompts) : prompts)
-    : prompts.filter(p => p.source === activeFilter);
-  const fabricCount = filteredPrompts.filter(p => p.source === 'fabric').length;
-  const visiblePrompts = filteredPrompts.slice(0, visibleCount);
-  const displayCount = isDefaultView ? Math.max(total, filteredPrompts.length) : filteredPrompts.length;
-
-  useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
-  }, [search, activeFilter]);
+  const hasMore = prompts.length < total;
 
   return (
     <section className="relative text-zinc-950 dark:text-zinc-50">
@@ -182,14 +209,13 @@ const CommunityPrompts: React.FC<CommunityPromptsProps> = ({ showHeader = true }
         <div className="relative mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
           <p className="pixel-label mb-6 inline-flex items-center gap-2 rounded-[3px] bg-zinc-950 px-2.5 py-1 text-[11px] font-black text-amber-300 dark:bg-amber-400 dark:text-zinc-950">
              <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
-             Explore Community Wisdom
+             {t('promptsExploreWisdom')}
           </p>
           <h1 className="mb-6 text-4xl font-black tracking-tight text-zinc-950 dark:text-zinc-50 md:text-5xl lg:text-6xl">
-            Discover the Best AI Prompts
+            {t('promptsDiscoverTitle')}
           </h1>
           <p className="mx-auto mb-10 max-w-2xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400 md:text-xl">
-            A curated collection of high-quality prompts from the community, Fabric, and Anthropic.
-            Vote for your favorites and supercharge your workflow.
+            {t('promptsDiscoverDesc')}
           </p>
         </div>
         )}
@@ -200,15 +226,15 @@ const CommunityPrompts: React.FC<CommunityPromptsProps> = ({ showHeader = true }
               <div className="relative min-w-0 flex-1">
                 <Search aria-hidden="true" className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-400" />
                 <Input
-                    aria-label="Search prompts"
+                    aria-label={t('searchPrompts')}
                     className="h-11 border-zinc-200 bg-[#fbf8ef] pl-10 text-base text-zinc-950 placeholder:text-zinc-400 focus-visible:ring-amber-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-50"
-                    placeholder="Search for 'coding', 'copywriting', 'analysis'..."
+                    placeholder={t('searchPromptsPlaceholder')}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                 />
               </div>
             </div>
-            <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="Filter prompts by source">
+            <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label={t('filterPromptsBySource')}>
                  {(['all', 'user', 'fabric', 'anthropic'] as const).map((filter) => (
                      <button
                         key={filter}
@@ -223,7 +249,7 @@ const CommunityPrompts: React.FC<CommunityPromptsProps> = ({ showHeader = true }
                                 : 'border border-zinc-200 bg-white text-zinc-600 hover:border-amber-500 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50'
                         )}
                      >
-                        {filter}
+                        {filter === 'all' ? t('all') : sourceLabel(filter)}
                      </button>
                  ))}
             </div>
@@ -233,24 +259,21 @@ const CommunityPrompts: React.FC<CommunityPromptsProps> = ({ showHeader = true }
       {/* Ranked list */}
       <div className="mx-auto max-w-5xl px-4 pb-24 sm:px-6 lg:px-8">
         {loading ? (
-             <div role="status" className="animate-pulse py-20 text-center text-zinc-500 dark:text-zinc-400">Loading prompts...</div>
-        ) : filteredPrompts.length === 0 ? (
+             <div role="status" className="animate-pulse py-20 text-center text-zinc-500 dark:text-zinc-400">{t('loadingPrompts')}</div>
+        ) : prompts.length === 0 ? (
              <div className="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-16 text-center text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
-                No prompts found. Try a different search or filter.
+                {t('noPromptsFound')}
              </div>
         ) : (
             <>
             <p className="mb-4 text-sm text-zinc-500 dark:text-zinc-400">
-              {displayCount.toLocaleString()} prompt{displayCount !== 1 ? 's' : ''}
-              {isDefaultView && fabricCount > 0
-                ? ` — Fabric first, then ranked by community votes`
-                : `, ranked by community votes`}
+              {t(isDefaultView ? 'promptsCountFabric' : 'promptsCountRanked', { count: total.toLocaleString() })}
             </p>
             <ol
-              aria-label="Community prompts ranked by votes"
+              aria-label={t('promptsRankedLabel')}
               className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-[4px_4px_0_rgb(23_19_10/0.08)] dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900"
             >
-                {visiblePrompts.map((prompt, index) => (
+                {prompts.map((prompt, index) => (
                     <li
                         key={prompt._id}
                         id={`prompt-${prompt._id}`}
@@ -261,7 +284,7 @@ const CommunityPrompts: React.FC<CommunityPromptsProps> = ({ showHeader = true }
                         onClick={() => openPrompt(prompt)}
                     >
                         <span
-                          aria-label={`Rank ${index + 1}`}
+                          aria-label={t('rankLabel', { rank: String(index + 1) })}
                           className={cn(
                             'w-8 shrink-0 pt-1 text-center font-mono text-sm font-black tabular-nums',
                             index < 3 ? 'text-amber-600 dark:text-amber-400' : 'text-zinc-400 dark:text-zinc-500'
@@ -273,11 +296,11 @@ const CommunityPrompts: React.FC<CommunityPromptsProps> = ({ showHeader = true }
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                             <span className="inline-flex items-center rounded-[3px] bg-zinc-950 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300 dark:bg-amber-400 dark:text-zinc-950">
-                                {prompt.source}
+                                {sourceLabel(prompt.source)}
                             </span>
                             <span className="flex min-w-0 items-center truncate text-xs text-zinc-500 dark:text-zinc-400">
                                <Users aria-hidden="true" className="mr-1 h-3 w-3 shrink-0" />
-                               {prompt.userId ? prompt.userId.name : 'System'}
+                               {prompt.userId ? prompt.userId.name : t('systemAuthor')}
                             </span>
                           </div>
                           <h3 className="mt-1.5 text-base font-bold leading-tight text-zinc-950 dark:text-zinc-50" title={prompt.title}>
@@ -304,26 +327,26 @@ const CommunityPrompts: React.FC<CommunityPromptsProps> = ({ showHeader = true }
                           <div className="mt-3 flex flex-wrap items-center gap-2">
                             <button
                                 type="button"
-                                aria-label={`Copy prompt: ${prompt.title}`}
+                                aria-label={t('copyPromptLabel', { title: prompt.title })}
                                 onClick={(e) => { e.stopPropagation(); copyPrompt(prompt.content, prompt._id); }}
                                 className={cn('inline-flex h-9 items-center gap-1.5 rounded-md bg-amber-400 px-3.5 text-xs font-black text-zinc-950 transition-colors hover:bg-amber-500', focusRing)}
                             >
                                 {copyId === prompt._id ? (
                                   <>
                                     <Check aria-hidden="true" className="h-3.5 w-3.5" />
-                                    Copied
+                                    {t('copied')}
                                   </>
                                 ) : (
                                   <>
                                     <Copy aria-hidden="true" className="h-3.5 w-3.5" />
-                                    Copy prompt
+                                    {t('copyPrompt')}
                                   </>
                                 )}
                             </button>
                             <button
                                 type="button"
-                                aria-label={`Upvote ${prompt.title}`}
-                                title={user ? 'Upvote' : 'Sign in to vote'}
+                                aria-label={t('upvoteLabel', { title: prompt.title })}
+                                title={user ? t('upvote') : t('signInToVote')}
                                 onClick={(e) => { e.stopPropagation(); handleVote(prompt._id, 1); }}
                                 className={cn(
                                     'inline-flex h-9 items-center gap-1 rounded-md border px-2.5 text-xs font-bold tabular-nums transition-colors',
@@ -341,17 +364,18 @@ const CommunityPrompts: React.FC<CommunityPromptsProps> = ({ showHeader = true }
                     </li>
                 ))}
             </ol>
-            {visibleCount < filteredPrompts.length && (
+            {hasMore && (
               <div className="mt-6 text-center">
                 <p className="mb-3 text-sm text-zinc-500 dark:text-zinc-400">
-                  Showing {visiblePrompts.length.toLocaleString()} of {filteredPrompts.length.toLocaleString()}
+                  {t('showingOf', { shown: prompts.length.toLocaleString(), total: total.toLocaleString() })}
                 </p>
                 <button
                   type="button"
-                  onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+                  onClick={() => fetchPage(page + 1, true)}
+                  disabled={loadingMore}
                   className={cn('inline-flex h-11 items-center rounded-md border border-zinc-300 bg-white px-5 text-sm font-black text-zinc-950 transition-colors hover:border-amber-500 hover:bg-amber-400/10 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50', focusRing)}
                 >
-                  Show more prompts
+                  {t('showMorePrompts')}
                 </button>
               </div>
             )}
@@ -365,7 +389,7 @@ const CommunityPrompts: React.FC<CommunityPromptsProps> = ({ showHeader = true }
              className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
              role="dialog"
              aria-modal="true"
-             aria-label="Prompt detail dialog"
+             aria-label={t('promptDetailDialog')}
              onClick={(e) => { if (e.target === e.currentTarget) closePrompt(); }}
              onKeyDown={(e) => { if (e.key === 'Escape') { closePrompt(); } }}
            >
@@ -377,15 +401,15 @@ const CommunityPrompts: React.FC<CommunityPromptsProps> = ({ showHeader = true }
                   <div className="flex items-start justify-between border-b border-zinc-200 bg-[#fbf8ef] p-6 dark:border-zinc-800 dark:bg-zinc-950">
                       <div className="min-w-0">
                           <div className="mb-2 flex flex-wrap items-center gap-2">
-                             <span className="inline-flex items-center rounded-[3px] bg-zinc-950 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300 dark:bg-amber-400 dark:text-zinc-950">{selectedPrompt.source}</span>
+                             <span className="inline-flex items-center rounded-[3px] bg-zinc-950 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300 dark:bg-amber-400 dark:text-zinc-950">{sourceLabel(selectedPrompt.source)}</span>
                              <span className="flex items-center text-xs text-zinc-500 dark:text-zinc-400">
-                                by {selectedPrompt.userId?.name || 'System'}
+                                {t('byAuthor', { name: selectedPrompt.userId?.name || t('systemAuthor') })}
                              </span>
                           </div>
                           <h2 className="text-2xl font-black tracking-tight text-zinc-950 dark:text-zinc-50">{selectedPrompt.title}</h2>
                       </div>
-                      <Button variant="ghost" size="icon" aria-label="Close" className={cn('shrink-0 text-zinc-500 hover:bg-amber-400/15 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50', focusRing)} onClick={closePrompt}>
-                           <span className="sr-only">Close</span>
+                      <Button variant="ghost" size="icon" aria-label={t('close')} className={cn('shrink-0 text-zinc-500 hover:bg-amber-400/15 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50', focusRing)} onClick={closePrompt}>
+                           <span className="sr-only">{t('close')}</span>
                            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
                       </Button>
                   </div>
@@ -394,13 +418,13 @@ const CommunityPrompts: React.FC<CommunityPromptsProps> = ({ showHeader = true }
                   <div className="custom-scrollbar overflow-y-auto p-6">
                       {selectedPrompt.description && (
                           <div className="mb-6">
-                              <h4 className="mb-2 text-sm font-bold uppercase tracking-wider text-zinc-950 dark:text-zinc-50">Description</h4>
+                              <h4 className="mb-2 text-sm font-bold uppercase tracking-wider text-zinc-950 dark:text-zinc-50">{t('description')}</h4>
                               <p className="text-zinc-600 dark:text-zinc-300">{selectedPrompt.description}</p>
                           </div>
                       )}
 
                       <div className="mb-6">
-                           <h4 className="mb-2 text-sm font-bold uppercase tracking-wider text-zinc-950 dark:text-zinc-50">Prompt Content</h4>
+                           <h4 className="mb-2 text-sm font-bold uppercase tracking-wider text-zinc-950 dark:text-zinc-50">{t('promptContent')}</h4>
                            <div className="whitespace-pre-wrap rounded-lg border border-zinc-200 bg-[#fbf8ef] p-4 font-mono text-sm text-zinc-800 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200">
                                {selectedPrompt.content}
                            </div>
@@ -419,12 +443,12 @@ const CommunityPrompts: React.FC<CommunityPromptsProps> = ({ showHeader = true }
                           {copyId === selectedPrompt._id ? (
                                 <>
                                     <Check aria-hidden="true" className="mr-2 h-4 w-4 text-amber-600 dark:text-amber-400" />
-                                    Copied
+                                    {t('copied')}
                                 </>
                             ) : (
                                 <>
                                     <Copy aria-hidden="true" className="mr-2 h-4 w-4" />
-                                    Copy to Clipboard
+                                    {t('copyToClipboard')}
                                 </>
                             )}
                       </Button>

@@ -8,6 +8,7 @@ import {
   FileText,
   Settings,
   Puzzle,
+  List,
   Menu,
   X,
   LogOut
@@ -31,6 +32,11 @@ export default function AdminDashboard() {
       path: '/admin/submissions',
       label: 'Submissions',
       icon: FileText
+    },
+    {
+      path: '/admin/listings',
+      label: 'Listings',
+      icon: List
     },
     {
       path: '/admin/skills',
@@ -66,6 +72,13 @@ export default function AdminDashboard() {
     }
   ];
 
+  // Maintainers review submissions and manage listings; those are their
+  // only nav entries.
+  const isMaintainer = user?.role === 'maintainer';
+  const visibleNavItems = isMaintainer
+    ? navItems.filter(item => item.path === '/admin/submissions' || item.path === '/admin/listings')
+    : navItems;
+
   return (
     <div className="min-h-screen bg-[#fbf8ef] dark:bg-[#100e0a] flex">
       {/* Mobile Sidebar Overlay */}
@@ -91,7 +104,7 @@ export default function AdminDashboard() {
               <img src="/favicon-v2.svg" alt="" width={36} height={36} className="h-full w-full object-cover [image-rendering:pixelated]" />
             </span>
             <span className="min-w-0">
-              <span className="block truncate text-base font-black leading-tight text-zinc-950 dark:text-zinc-50">Admin Panel</span>
+              <span className="block truncate text-base font-black leading-tight text-zinc-950 dark:text-zinc-50">{isMaintainer ? 'Maintainer Panel' : 'Admin Panel'}</span>
               <span className="pixel-label block text-[9px] font-black text-amber-700 dark:text-amber-300">Collective AI Tools</span>
             </span>
           </span>
@@ -106,7 +119,7 @@ export default function AdminDashboard() {
         </div>
 
         <nav aria-label="Admin" className="flex-1 space-y-1 overflow-y-auto p-4">
-          {navItems.map((item) => {
+          {visibleNavItems.map((item) => {
             if (item.children) {
                 return (
                     <div key={item.label} className="space-y-1">
@@ -195,7 +208,7 @@ export default function AdminDashboard() {
           >
             <Menu className="h-6 w-6" />
           </button>
-          <span className="ml-3 text-lg font-black text-zinc-950 dark:text-zinc-50">Admin</span><span className="pixel-label ml-2 text-[9px] font-black text-amber-700 dark:text-amber-300">Panel</span>
+          <span className="ml-3 text-lg font-black text-zinc-950 dark:text-zinc-50">{isMaintainer ? 'Maintainer' : 'Admin'}</span><span className="pixel-label ml-2 text-[9px] font-black text-amber-700 dark:text-amber-300">Panel</span>
         </header>
 
         <main className="flex-1 overflow-auto bg-[#fbf8ef] p-4 text-zinc-950 dark:bg-[#100e0a] dark:text-zinc-50 sm:p-6 lg:p-8">

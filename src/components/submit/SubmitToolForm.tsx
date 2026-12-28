@@ -11,6 +11,7 @@ import {
   SubmitButton,
   TagsField,
 } from './formSections';
+import { useLocale } from '@/lib/i18n';
 import {
   getResourceFlags,
   type ActiveTab,
@@ -81,6 +82,7 @@ export function SubmitToolForm({
   onToggleAgent,
   onSubmit,
 }: SubmitToolFormProps) {
+  const { t } = useLocale();
   const flags = getResourceFlags(activeTab, mcpSubtype);
 
   return (
@@ -88,15 +90,14 @@ export function SubmitToolForm({
       <div className='mb-8'>
         <p className='pixel-label mb-3 inline-flex items-center gap-2 rounded-[3px] bg-zinc-950 px-2.5 py-1 text-[11px] font-black text-amber-300 dark:bg-amber-400 dark:text-zinc-950'>
           <span aria-hidden='true' className='h-1.5 w-1.5 bg-amber-400 dark:bg-zinc-950' />
-          Community index
+          {t('communityIndex')}
         </p>
         <h1 className='text-4xl font-black tracking-tight text-zinc-950 dark:text-zinc-50'>
-          Submit a Resource
+          {t('submitResourceTitle')}
         </h1>
         <p className='mt-3 max-w-2xl leading-relaxed text-zinc-600 dark:text-zinc-400'>
-          Share a new AI tool, MCP resource, or Agent Skill with the community.
-          {requiresSignIn &&
-            ' No account needed to start — fill it in, preview your listing, and sign in only when you submit.'}
+          {t('submitLead')}
+          {requiresSignIn && <> {t('submitNoAccountNote')}</>}
         </p>
       </div>
 
@@ -145,13 +146,10 @@ export function SubmitToolForm({
                 <CatMark className='h-9 w-9' />
                 <div className='min-w-0 text-sm leading-relaxed text-zinc-700 dark:text-zinc-200'>
                   <p className='font-bold text-zinc-950 dark:text-zinc-50'>
-                    One last step: sign in to submit
+                    {t('signInToSubmitStep')}
                   </p>
                   <p className='mt-1'>
-                    Your account links this submission to your dashboard, so
-                    you can track its review and, once listed, its views and
-                    clicks. Your draft is saved in this tab and will be here
-                    when you get back.
+                    {t('signInSubmitWhy')}
                   </p>
                   {onSignIn && (
                     <button
@@ -159,7 +157,7 @@ export function SubmitToolForm({
                       onClick={onSignIn}
                       className='mt-2 font-bold text-amber-700 underline underline-offset-4 hover:text-amber-800 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-amber-300 dark:hover:text-amber-200'
                     >
-                      Sign in now instead
+                      {t('signInNowInstead')}
                     </button>
                   )}
                 </div>

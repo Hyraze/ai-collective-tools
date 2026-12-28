@@ -18,9 +18,19 @@ export default function AdminGuard() {
     return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   }
 
-  if (user.role !== 'admin') {
-    return <Navigate to="/" replace />;
+  if (user.role === 'admin') {
+    return <Outlet />;
   }
 
-  return <Outlet />;
+  // Maintainers review submissions and edit/delete listings. Their landing
+  // page (/admin) and every other /admin/* route redirect to submissions.
+  if (user.role === 'maintainer') {
+    const pathname = location.pathname.replace(/\/+$/, '') || '/';
+    if (pathname === '/admin/submissions' || pathname === '/admin/listings') {
+      return <Outlet />;
+    }
+    return <Navigate to="/admin/submissions" replace />;
+  }
+
+  return <Navigate to="/" replace />;
 }

@@ -1,4 +1,4 @@
-import type { AITool, MCPServer } from '@/lib/api';
+import { aiToolsEndpoint, type AITool, type MCPServer } from '@/lib/api';
 import type { DiscoverItem, DiscoverType } from './types';
 import { toolPath } from '@/lib/toolDetails';
 import {
@@ -11,7 +11,7 @@ import {
 } from '@/lib/huggingFaceTrending';
 
 type McpRaw = MCPServer;
-interface PromptRaw { _id: string; title: string; description?: string; content: string; tags?: string[]; source?: string; createdAt?: string }
+interface PromptRaw { _id: string; title: string; description?: string; content: string; tags?: string[]; source?: string; rating?: number; createdAt?: string; userId?: { _id: string; name: string } }
 interface SkillRaw { id: string; name: string; description: string; repo: string; tags?: string[]; category?: string; stars?: number; isOfficial?: boolean; logoUrl?: string }
 interface RepoRaw { title: string; link: string; description: string; language?: string; stars?: string; isoDate?: string }
 
@@ -30,7 +30,10 @@ export function adaptMcp(m: McpRaw): DiscoverItem {
 
 export function adaptPrompt(p: PromptRaw): DiscoverItem {
   const curated = p.source === 'anthropic' || p.source === 'fabric';
-  return { id: p._id, type: 'prompt', title: p.title, subtitle: clean(p.description ?? p.content?.slice(0, 120)), tags: p.tags ?? [], href: `/prompts?prompt=${encodeURIComponent(p._id)}`, external: false, meta: p.source, createdAt: p.createdAt, ...(curated ? { verified: true } : {}) };
+  // Carry full content: /prompts modal opens from router state instantly
+  // instead of waiting for the limit=500 list fetch.
+  const prompt = { _id: p._id, title: p.title, description: p.description, content: p.content ?? '', tags: p.tags ?? [], source: p.source ?? 'user', rating: p.rating ?? 0, createdAt: p.createdAt, userId: p.userId };
+  return { id: p._id, type: 'prompt', title: p.title, subtitle: clean(p.description ?? p.content?.slice(0, 120)), tags: p.tags ?? [], href: `/prompts?prompt=${encodeURIComponent(p._id)}`, external: false, meta: p.source, createdAt: p.createdAt, prompt, ...(curated ? { verified: true } : {}) };
 }
 
 export function adaptSkill(s: SkillRaw): DiscoverItem {
@@ -67,7 +70,9 @@ export function adaptHuggingFace(item: HuggingFaceItem, kind: HuggingFaceKind): 
 }
 
 async function getJson(url: string, signal: AbortSignal): Promise<any> {
-  const res = await fetch(url, { signal });
+  // aiToolsEndpoint adds lang=zh on zh pages for ai-tools/MCP reads only;
+  // search/browse for every other source passes through unchanged.
+  const res = await fetch(aiToolsEndpoint(url), { signal });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }

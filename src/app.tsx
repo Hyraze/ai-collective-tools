@@ -10,6 +10,7 @@ import Navigation from './components/Navigation';
 import Footer from './components/Footer';
 import ErrorBoundary from './components/ErrorBoundary';
 import BackToTop from './components/BackToTop';
+import ScrollToTop from './components/ScrollToTop';
 import DiscoverPage from './components/discover/DiscoverPage';
 import FavoritesNotice from './components/FavoritesNotice';
 import PwaManager from './components/pwa/PwaManager';
@@ -33,6 +34,7 @@ const AdminGuard = lazy(() => import('./components/AdminGuard'));
 const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
 const AdminOverview = lazy(() => import('./components/admin/AdminOverview'));
 const SubmissionList = lazy(() => import('./components/admin/SubmissionList'));
+const AdminListings = lazy(() => import('./components/admin/AdminListings'));
 const AdminUsers = lazy(() => import('./components/admin/AdminUsers'));
 const AdminPrompts = lazy(() => import('./components/admin/AdminPrompts'));
 const AdminMCPServers = lazy(() => import('./components/admin/resources/AdminMCPServers'));
@@ -50,6 +52,11 @@ const AboutPage = lazy(() => import('./components/AboutPage'));
 const FaqPage = lazy(() => import('./components/FaqPage'));
 const AgentsPage = lazy(() => import('./components/AgentsPage'));
 const BadgePage = lazy(() => import('./components/badge/BadgePage'));
+const BlogIndexPage = lazy(() => import('./components/BlogPage').then(m => ({ default: m.BlogIndexPage })));
+const BlogPostPage = lazy(() => import('./components/BlogPage').then(m => ({ default: m.BlogPostPage })));
+const TermsPage = lazy(() => import('./components/InfoPages').then(m => ({ default: m.TermsPage })));
+const PrivacyPage = lazy(() => import('./components/InfoPages').then(m => ({ default: m.PrivacyPage })));
+const SponsorPage = lazy(() => import('./components/InfoPages').then(m => ({ default: m.SponsorPage })));
 
 
 function RouteFallback() {
@@ -70,14 +77,14 @@ function NotFound() {
       <span className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-xl bg-zinc-950 shadow-[4px_4px_0_#ffb020] dark:bg-amber-400 dark:shadow-[4px_4px_0_rgb(255_255_255/0.35)]">
         <img src="/mascot/cat.svg" alt="" width={96} height={96} className="h-full w-full object-contain p-1 [image-rendering:pixelated]" />
       </span>
-      <p className="pixel-label mt-8 text-[11px] font-black text-amber-700 dark:text-amber-300">Error 404</p>
+      <p className="pixel-label mt-8 text-[11px] font-black text-amber-700 dark:text-amber-300">{t('error404')}</p>
       <h1 className="mt-3 text-4xl font-black tracking-tight text-zinc-950 dark:text-zinc-50 sm:text-5xl">
         {t('notFoundTitle')}
       </h1>
       <p className="mt-4 max-w-xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
         {t('notFoundText')}
       </p>
-      <nav aria-label="Popular pages" className="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <nav aria-label={t('popularPages')} className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <Link
           to="/"
           className={`${notFoundLinkClass} bg-zinc-950 text-amber-300 shadow-[3px_3px_0_#ffb020] hover:bg-zinc-900 dark:bg-amber-400 dark:text-zinc-950 dark:shadow-[3px_3px_0_rgb(255_255_255/0.35)] dark:hover:bg-amber-300`}
@@ -143,6 +150,7 @@ function App() {
 
   return (
     <ErrorBoundary>
+      <ScrollToTop />
       <div className="min-h-screen bg-[#fbf8ef] text-zinc-950 dark:bg-[#100e0a] dark:text-zinc-50 flex flex-col">
         <Navigation currentPath={location.pathname} />
         <FavoritesNotice />
@@ -170,12 +178,18 @@ function App() {
             <Route path="faq" element={<FaqPage />} />
             <Route path="agents" element={<AgentsPage />} />
             <Route path="badge" element={<BadgePage />} />
+            <Route path="blog" element={<BlogIndexPage />} />
+            <Route path="blog/:slug" element={<BlogPostPage />} />
+            <Route path="terms" element={<TermsPage />} />
+            <Route path="privacy" element={<PrivacyPage />} />
+            <Route path="sponsor" element={<SponsorPage />} />
             
             {/* Admin Routes */}
             <Route path="admin" element={<AdminGuard />}>
               <Route element={<AdminDashboard />}>
                 <Route index element={<AdminOverview />} />
                 <Route path="submissions" element={<SubmissionList />} />
+                <Route path="listings" element={<AdminListings />} />
                 <Route path="users" element={<AdminUsers />} />
                 <Route path="prompts" element={<AdminPrompts />} />
                 <Route path="resources/mcp-servers" element={<AdminMCPServers />} />

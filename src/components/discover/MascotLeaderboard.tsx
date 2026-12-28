@@ -87,7 +87,7 @@ export function MascotLeaderboard({ inSheet = false }: { inSheet?: boolean }) {
         <div className="ml-stack">
           <img
             src={CAT}
-            alt="Collective AI cat mascot"
+            alt={t('catMascotAlt')}
             width={477}
             height={480}
             className="ml-layer"
@@ -98,7 +98,7 @@ export function MascotLeaderboard({ inSheet = false }: { inSheet?: boolean }) {
           <div aria-hidden="true" className="ml-eyelid ml-eyelid-right" />
           <button
             type="button"
-            aria-label="Say hi to the mascot"
+            aria-label={t('sayHiMascot')}
             onClick={sayHi}
             onMouseEnter={sayHi}
             className="ml-poke"
@@ -106,7 +106,7 @@ export function MascotLeaderboard({ inSheet = false }: { inSheet?: boolean }) {
         </div>
         {hi && (
           <Link to="/leaderboard" className="ml-say ml-hi">
-            Hi! <span aria-hidden="true">→</span>
+            {t('hi')} <span aria-hidden="true">→</span>
           </Link>
         )}
       </div>

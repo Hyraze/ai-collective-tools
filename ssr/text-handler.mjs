@@ -1,6 +1,8 @@
 import { createApiClient } from './api-client.mjs';
 import { buildLlmsFullTxt, buildLlmsTxt } from './llms.mjs';
 import { buildSitemapXml } from './sitemap.mjs';
+import { buildBlogRssXml } from './blog.mjs';
+import { loadBlogPosts } from './blog-loader.mjs';
 import { SITE, SITE_NAME, SITE_SUMMARY } from './site-content.mjs';
 
 const TOOLS_PAGE_SIZE = 1000;
@@ -13,6 +15,7 @@ const CANONICAL_PATHS = {
   sitemap: '/sitemap.xml',
   'ai-data': '/ai-data.json',
   'ai-manifest': '/ai-manifest.json',
+  'blog-rss': '/blog/rss.xml',
 };
 const CONTENT_TYPES = {
   llms: 'text/plain; charset=utf-8',
@@ -20,6 +23,7 @@ const CONTENT_TYPES = {
   sitemap: 'application/xml; charset=utf-8',
   'ai-data': 'application/json; charset=utf-8',
   'ai-manifest': 'application/json; charset=utf-8',
+  'blog-rss': 'application/rss+xml; charset=utf-8',
 };
 
 const identity = tool => tool._id ?? tool.url ?? tool.name;
@@ -92,8 +96,9 @@ const builders = {
     ]);
     if (!Array.isArray(toolsResult?.data) || !Array.isArray(mcpResult?.data))
       throw new Error('Invalid sitemap data');
-    return buildSitemapXml({ tools: toolsResult.data, mcpServers: mcpResult.data });
+    return buildSitemapXml({ tools: toolsResult.data, mcpServers: mcpResult.data, blogPosts: loadBlogPosts() });
   },
+  'blog-rss': async () => buildBlogRssXml(loadBlogPosts()),
   'ai-data': async getJson => {
     const stats = await loadStats(getJson);
     return JSON.stringify(
@@ -106,6 +111,15 @@ const builders = {
           ? { aiTools: stats.aiTools, mcpServers: stats.mcpServers, total: stats.total }
           : null,
         endpoints: ENDPOINTS,
+        languages: {
+          interface: ['en', 'zh-CN', 'es', 'hi', 'ja'],
+          listingDescriptions: {
+            en: 'All AI tool and MCP server descriptions.',
+            'zh-CN':
+              '100% of AI tool and MCP server descriptions translated into Simplified Chinese; request lang=zh on /api/ai-tools or /api/mcp.',
+          },
+          note: 'Spanish, Hindi, and Japanese have translated interface chrome; listing descriptions stay English for now. Tool and product names are never translated.',
+        },
         llmsTxt: `${SITE}/llms.txt`,
         llmsFullTxt: `${SITE}/llms-full.txt`,
         sitemap: `${SITE}/sitemap.xml`,

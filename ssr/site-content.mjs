@@ -5,11 +5,20 @@ export const SITE_NAME = 'Collective AI Tools';
 export const GITHUB_URL = 'https://github.com/hanishrao/collective-ai-tools';
 export const CONTRIBUTING_URL = `${GITHUB_URL}/blob/main/CONTRIBUTING.md`;
 export const TELEGRAM_URL = 'https://t.me/collectiveaitools';
+export const SOCIAL_URLS = [
+  'https://x.com/collectiveaitls',
+  'https://instagram.com/collectiveaitls',
+  'https://threads.net/@collectiveaitls',
+  'https://facebook.com/collectiveaitools',
+  TELEGRAM_URL,
+  GITHUB_URL,
+  'https://linkedin.com/company/collective-ai-tools',
+];
 export const LOGO_URL = `${SITE}/mascot/head.webp`;
 export const OG_IMAGE_URL = `${SITE}/og-image.png?v=2`;
 
 export const HOME_DESCRIPTION =
-  'The open index of AI tools and MCP servers. Community curated, pricing checked, no pay-to-rank. Search tools, prompts, agent skills, and trending repositories.';
+  'Tell me the job. I’ll find the tool. The open index of AI tools and MCP servers. Community curated, pricing checked, no pay-to-rank. Search tools, prompts, agent skills, and trending repositories.';
 
 export const SITE_SUMMARY =
   'Collective AI Tools is the open index of AI tools and MCP servers: an open-source, community-curated directory with pricing tags checked during review and no pay-to-rank. It also lists prompts, agent skills, and trending GitHub repositories.';
@@ -48,6 +57,12 @@ export const PAGES = [
     name: 'Leaderboard',
     description:
       'AI tools ranked by signed-in community votes. No pay-to-rank and vote totals are intentionally hidden.',
+  },
+  {
+    path: '/blog',
+    name: 'Blog',
+    description:
+      'Notes from running the open index: new tools worth knowing, useful MCP servers, and how pricing review works.',
   },
   {
     path: '/agents',
@@ -121,6 +136,11 @@ export const FAQ_ITEMS = [
     question: 'What is on the Trending page?',
     answer:
       'The Trending page lists trending AI repositories on GitHub, each linking to its repository.',
+  },
+  {
+    question: 'What languages does Collective AI Tools support?',
+    answer:
+      'The interface is available in English, Simplified Chinese (中文) at /zh, Spanish (Español) at /es, Hindi (हिन्दी) at /hi, and Japanese (日本語) at /ja. Chinese is the most complete: categories, pricing labels, and every AI tool description are translated into Simplified Chinese, and MCP server descriptions are translated too. In Spanish, Hindi, and Japanese the interface is translated while listing descriptions stay in English for now. Tool and product names are never translated.',
   },
   {
     question: 'Is there an API or a machine-readable version of the site?',

@@ -29,18 +29,25 @@ import {
 } from 'lucide-react';
 import SEO from './SEO';
 import { Loader2 } from 'lucide-react';
+import { useLocale } from '@/lib/i18n';
+// @ts-ignore shared plain-JS module
+import { translateCategory } from '../../ssr/i18n.mjs';
 
-const PricingCell: React.FC<{ tool: AITool }> = ({ tool }) => (
+
+const PricingCell: React.FC<{ tool: AITool }> = ({ tool }) => {
+  const { t } = useLocale();
+  return (
   <TableCell className="text-center">
     <div className="flex flex-wrap justify-center gap-1.5">
       {tool.pricing && tool.pricing.length > 0 ? (
         tool.pricing.map(p => <PricingBadge key={p.name} pricing={p.name} />)
       ) : (
-        <span className="text-zinc-400 italic dark:text-zinc-500">Not specified</span>
+        <span className="text-zinc-400 italic dark:text-zinc-500">{t('notSpecified')}</span>
       )}
     </div>
   </TableCell>
-);
+  );
+};
 
 const TagsCell: React.FC<{ tool: AITool }> = ({ tool }) => (
   <TableCell>
@@ -52,19 +59,24 @@ const TagsCell: React.FC<{ tool: AITool }> = ({ tool }) => (
   </TableCell>
 );
 
-const PopularityCell: React.FC<{ tool: AITool }> = ({ tool }) => (
+const PopularityCell: React.FC<{ tool: AITool }> = ({ tool }) => {
+  const { t } = useLocale();
+  return (
   <TableCell className="text-center font-medium">
     {tool.tags.includes('popular') || tool.tags.includes('trending') ? (
       <span className="flex items-center justify-center gap-1 font-bold text-amber-700 dark:text-amber-300">
-        High <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
+        {t('popularityHigh')} <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
       </span>
     ) : (
-      <span className="text-zinc-600 dark:text-zinc-400">Moderate</span>
+      <span className="text-zinc-600 dark:text-zinc-400">{t('popularityModerate')}</span>
     )}
   </TableCell>
-);
+  );
+};
 
-const ToolHeaderCell: React.FC<{ tool: AITool; variant?: 'default' | 'outline' }> = ({ tool, variant = 'default' }) => (
+const ToolHeaderCell: React.FC<{ tool: AITool; variant?: 'default' | 'outline' }> = ({ tool, variant = 'default' }) => {
+  const { t } = useLocale();
+  return (
   <TableHead className="text-center">
     <div className="flex flex-col items-center gap-2.5 py-4">
       <ListingLogo title={tool.name} logoUrl={tool.logoUrl} url={tool.website || tool.url} className="h-14 w-14 text-base" />
@@ -77,19 +89,22 @@ const ToolHeaderCell: React.FC<{ tool: AITool; variant?: 'default' | 'outline' }
         className={variant === 'default' ? 'font-bold shadow-[3px_3px_0_rgb(23_19_10/0.9)] dark:shadow-[3px_3px_0_rgb(255_176_32/0.35)]' : `font-bold ${outlineButton}`}
       >
         <a href={tool.website || tool.url} target="_blank" rel="noopener noreferrer">
-          Visit <ExternalLink aria-hidden="true" className="ml-2 h-3 w-3" />
+          {t('visit')} <ExternalLink aria-hidden="true" className="ml-2 h-3 w-3" />
         </a>
       </Button>
     </div>
   </TableHead>
-);
+  );
+};
 
-const ToolSummaryCard: React.FC<{ tool: AITool; ringClass: string; accentClass: string }> = ({ tool, ringClass, accentClass }) => (
+const ToolSummaryCard: React.FC<{ tool: AITool; ringClass: string; accentClass: string }> = ({ tool, ringClass, accentClass }) => {
+  const { t } = useLocale();
+  return (
   <Card className={`border-black/10 bg-white text-zinc-950 shadow-none transition-colors dark:border-white/10 dark:bg-[#14120e] dark:text-zinc-50 ${ringClass}`}>
     <CardContent className="pt-6">
       <div className="mb-4 flex items-center gap-3">
         <ListingLogo title={tool.name} logoUrl={tool.logoUrl} url={tool.website || tool.url} />
-        <h3 className="min-w-0 break-words text-xl font-black tracking-tight">Why choose {tool.name}?</h3>
+        <h3 className="min-w-0 break-words text-xl font-black tracking-tight">{t('whyChoose', { name: tool.name })}</h3>
       </div>
       <p className="mb-4 leading-relaxed text-zinc-600 dark:text-zinc-400">{tool.description}</p>
       <div className="flex flex-wrap gap-x-4 gap-y-2">
@@ -101,13 +116,15 @@ const ToolSummaryCard: React.FC<{ tool: AITool; ringClass: string; accentClass: 
       </div>
     </CardContent>
   </Card>
-);
+  );
+};
 
 const ComparisonPage: React.FC = () => {
+  const { locale, t } = useLocale();
   const { comparisonId } = useParams<{ comparisonId: string }>();
   const [tools, setTools] = useState<AITool[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<'notFound' | 'load' | null>(null);
 
   // Parse comparisonId (e.g., "cursor-vs-windsurf")
   const [slugA, slugB] = useMemo(() => {
@@ -132,14 +149,14 @@ const ComparisonPage: React.FC = () => {
         );
 
         if (!toolA || !toolB) {
-          setError('One or both tools could not be found for comparison.');
+          setError('notFound');
         } else {
           setTools([toolA, toolB]);
         }
       } catch (err) {
          
         console.error('Failed to load comparison tools:', err);
-        setError('An error occurred while loading the comparison.');
+        setError('load');
       } finally {
         setIsLoading(false);
       }
@@ -155,7 +172,7 @@ const ComparisonPage: React.FC = () => {
       <div className="min-h-screen pt-24 flex items-center justify-center">
         <div className="text-center">
           <Loader2 aria-hidden="true" className="mx-auto mb-4 h-10 w-10 animate-spin text-amber-500" />
-          <p role="status" className="text-zinc-500 dark:text-zinc-400">Loading comparison details...</p>
+          <p role="status" className="text-zinc-500 dark:text-zinc-400">{t('loadingComparison')}</p>
         </div>
       </div>
     );
@@ -166,10 +183,10 @@ const ComparisonPage: React.FC = () => {
       <div className="min-h-screen bg-[#fbf8ef] px-4 pt-24 text-zinc-950 dark:bg-[#100e0a] dark:text-zinc-50">
         <div className="max-w-7xl mx-auto py-12 text-center">
           <Info aria-hidden="true" className="mx-auto mb-4 h-12 w-12 text-amber-500" />
-          <h2 className="mb-4 text-2xl font-black tracking-tight">{error || 'Something went wrong'}</h2>
+          <h2 className="mb-4 text-2xl font-black tracking-tight">{error === 'notFound' ? t('comparisonNotFound') : error === 'load' ? t('comparisonLoadError') : t('somethingWentWrong')}</h2>
           <Button asChild variant="outline" className={`font-bold ${outlineButton}`}>
             <Link to="/tools">
-              <ArrowLeft aria-hidden="true" className="mr-2 h-4 w-4" /> Back to Tools
+              <ArrowLeft aria-hidden="true" className="mr-2 h-4 w-4" /> {t('backToTools')}
             </Link>
           </Button>
         </div>
@@ -193,23 +210,23 @@ const ComparisonPage: React.FC = () => {
           className="mb-8 inline-flex items-center text-sm font-semibold text-zinc-600 transition-colors hover:text-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:text-zinc-400 dark:hover:text-amber-300"
         >
           <ArrowLeft aria-hidden="true" className="mr-2 h-4 w-4" />
-          Back to Directory
+          {t('backToDirectory')}
         </Link>
 
         {/* Header */}
         <div className="mb-12 text-center">
           <p className="mb-4 flex items-center justify-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
-            <Scale aria-hidden="true" className="h-4 w-4" /> Head to head
+            <Scale aria-hidden="true" className="h-4 w-4" /> {t('headToHead')}
           </p>
           <h1 className="mb-4 break-words text-4xl font-black tracking-tight text-zinc-950 md:text-5xl dark:text-zinc-50">
             {toolA.name}{' '}
             <span className="mx-1 inline-block -rotate-2 rounded-[3px] bg-amber-400 px-2 py-0.5 align-middle font-mono text-xl font-black uppercase text-zinc-950 shadow-[3px_3px_0_rgb(23_19_10/0.9)] md:text-2xl dark:shadow-[3px_3px_0_rgb(255_176_32/0.35)]">
-              vs
+              {t('versus')}
             </span>{' '}
             {toolB.name}
           </h1>
           <p className="mx-auto max-w-2xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">
-            A comprehensive side-by-side comparison to help you choose the right tool for your workflow.
+            {t('comparisonIntro')}
           </p>
         </div>
 
@@ -219,14 +236,14 @@ const ComparisonPage: React.FC = () => {
             <Table className="min-w-[640px]">
               <TableHeader className="bg-amber-50/70 dark:bg-white/5">
                 <TableRow>
-                  <TableHead className="w-[200px] font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Feature</TableHead>
+                  <TableHead className="w-[200px] font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{t('feature')}</TableHead>
                   <ToolHeaderCell tool={toolA} />
                   <ToolHeaderCell tool={toolB} variant="outline" />
                 </TableRow>
               </TableHeader>
               <TableBody>
                 <TableRow>
-                  <TableCell className={rowLabel}>Description</TableCell>
+                  <TableCell className={rowLabel}>{t('description')}</TableCell>
                   <TableCell className="pt-6 align-top leading-relaxed text-zinc-600 dark:text-zinc-400">
                     {toolA.description}
                   </TableCell>
@@ -236,37 +253,37 @@ const ComparisonPage: React.FC = () => {
                 </TableRow>
                 
                 <TableRow>
-                  <TableCell className={rowLabel}>Category</TableCell>
+                  <TableCell className={rowLabel}>{t('category')}</TableCell>
                   <TableCell className="text-center">
                     <div className="flex flex-wrap justify-center gap-1">
                       {toolA.categories && toolA.categories.length > 0
-                        ? toolA.categories.map(c => <span key={c._id} className={chip}>{c.name}</span>)
-                        : <span className={chip}>General</span>}
+                        ? toolA.categories.map(c => <span key={c._id} className={chip}>{translateCategory(locale, c.name)}</span>)
+                        : <span className={chip}>{translateCategory(locale, 'General')}</span>}
                     </div>
                   </TableCell>
                   <TableCell className="text-center">
                     <div className="flex flex-wrap justify-center gap-1">
                       {toolB.categories && toolB.categories.length > 0
-                        ? toolB.categories.map(c => <span key={c._id} className={chip}>{c.name}</span>)
-                        : <span className={chip}>General</span>}
+                        ? toolB.categories.map(c => <span key={c._id} className={chip}>{translateCategory(locale, c.name)}</span>)
+                        : <span className={chip}>{translateCategory(locale, 'General')}</span>}
                     </div>
                   </TableCell>
                 </TableRow>
 
                 <TableRow>
-                  <TableCell className={rowLabel}>Pricing</TableCell>
+                  <TableCell className={rowLabel}>{t('pricing')}</TableCell>
                   <PricingCell tool={toolA} />
                   <PricingCell tool={toolB} />
                 </TableRow>
 
                 <TableRow>
-                  <TableCell className={rowLabel}>Tags & Capabilities</TableCell>
+                  <TableCell className={rowLabel}>{t('tagsCapabilities')}</TableCell>
                   <TagsCell tool={toolA} />
                   <TagsCell tool={toolB} />
                 </TableRow>
 
                 <TableRow>
-                  <TableCell className={rowLabel}>Popularity</TableCell>
+                  <TableCell className={rowLabel}>{t('popularity')}</TableCell>
                   <PopularityCell tool={toolA} />
                   <PopularityCell tool={toolB} />
                 </TableRow>
@@ -291,12 +308,12 @@ const ComparisonPage: React.FC = () => {
 
         {/* FAQ/Recommendation */}
         <div className="mt-16 text-center">
-            <h2 className="mb-6 text-3xl font-black tracking-tight">Our Recommendation</h2>
+            <h2 className="mb-6 text-3xl font-black tracking-tight">{t('ourRecommendation')}</h2>
             <div className="mx-auto max-w-3xl rounded-lg border border-amber-500/40 bg-amber-50 p-6 shadow-[4px_4px_0_rgb(255_176_32/0.35)] dark:bg-amber-400/5">
                <p className="leading-relaxed text-zinc-700 dark:text-zinc-300">
-                  While both <strong>{toolA.name}</strong> and <strong>{toolB.name}</strong> are top-tier AI tools, your choice depends on your specific use case.
-                  If you prioritize <strong>{toolA.tags[0]}</strong>, then {toolA.name} is likely the better fit.
-                  However, for workflows heavily involving <strong>{toolB.tags[0]}</strong>, we recommend giving {toolB.name} a try.
+                  {t('recommendationWhile')} <strong>{toolA.name}</strong> {t('and')} <strong>{toolB.name}</strong> {t('recommendationMiddle')}{' '}
+                  <strong>{toolA.tags[0]}</strong>, {t('recommendationThen', { name: toolA.name })}{' '}
+                  <strong>{toolB.tags[0]}</strong>{t('recommendationEnd', { name: toolB.name })}
                </p>
             </div>
         </div>

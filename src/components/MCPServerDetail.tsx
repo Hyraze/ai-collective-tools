@@ -12,6 +12,10 @@ import { recordResourceClick, recordResourceView } from '@/lib/engagement';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
 import { ListingLogo } from './listing/ListingLogo';
+import { useLocale } from '@/lib/i18n';
+// @ts-ignore shared plain-JS module
+import { translateCategory } from '../../ssr/i18n.mjs';
+
 import { BadgeEmbed } from './badge/BadgeEmbed';
 import {
   ArrowLeft,
@@ -96,41 +100,43 @@ const buildReadmeComponents = (resolveUrl: (url: string | undefined) => string):
 const MCPServerSidebar: React.FC<{
   server: MCPServer;
   languageName: string | undefined;
-}> = ({ server, languageName }) => (
+}> = ({ server, languageName }) => {
+  const { locale, t } = useLocale();
+  return (
   <div className="space-y-6">
     <Card className={cardClass}>
       <CardHeader>
-        <CardTitle className={cardTitleClass}>Quick Info</CardTitle>
+        <CardTitle className={cardTitleClass}>{t('quickInfo')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-1">
         <div className="flex items-center justify-between gap-3 border-b border-black/5 py-2.5 last:border-b-0 dark:border-white/5">
-          <span className={metaLabel}>Author</span>
+          <span className={metaLabel}>{t('author')}</span>
           <span className="min-w-0 break-words text-right font-semibold text-zinc-950 dark:text-zinc-50">{server.author}</span>
         </div>
         <div className="flex items-center justify-between gap-3 border-b border-black/5 py-2.5 last:border-b-0 dark:border-white/5">
-          <span className={metaLabel}>Language</span>
+          <span className={metaLabel}>{t('language')}</span>
           {languageName && <span className={chipClass}>{languageName}</span>}
         </div>
         <div className="flex items-center justify-between gap-3 border-b border-black/5 py-2.5 last:border-b-0 dark:border-white/5">
-          <span className={metaLabel}>Type</span>
+          <span className={metaLabel}>{t('type')}</span>
           <span className={chipClass}>{server.type}</span>
         </div>
         <div className="flex items-center justify-between gap-3 border-b border-black/5 py-2.5 last:border-b-0 dark:border-white/5">
-          <span className={metaLabel}>Location</span>
+          <span className={metaLabel}>{t('location')}</span>
           <div className="flex items-center gap-1 font-semibold text-zinc-950 dark:text-zinc-50">
             <Globe aria-hidden="true" className="h-4 w-4 text-amber-600 dark:text-amber-400" />
             <span>{server.location}</span>
           </div>
         </div>
         <div className="flex items-center justify-between gap-3 border-b border-black/5 py-2.5 last:border-b-0 dark:border-white/5">
-          <span className={metaLabel}>License</span>
+          <span className={metaLabel}>{t('license')}</span>
           <span className="min-w-0 break-words text-right font-mono text-sm font-bold text-zinc-950 dark:text-zinc-50">{server.license}</span>
         </div>
         <div className="flex items-center justify-between gap-3 border-b border-black/5 py-2.5 last:border-b-0 dark:border-white/5">
-          <span className={metaLabel}>Last Updated</span>
+          <span className={metaLabel}>{t('lastUpdated')}</span>
           <div className="flex items-center gap-1 font-mono text-sm text-zinc-700 dark:text-zinc-300">
             <Clock aria-hidden="true" className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-            <span>{server.lastUpdated ? new Date(server.lastUpdated).toLocaleDateString('en-US', { timeZone: 'UTC' }) : 'N/A'}</span>
+            <span>{server.lastUpdated ? new Date(server.lastUpdated).toLocaleDateString(locale, { timeZone: 'UTC' }) : t('notAvailable')}</span>
           </div>
         </div>
       </CardContent>
@@ -141,7 +147,7 @@ const MCPServerSidebar: React.FC<{
         <CardHeader>
           <CardTitle className={cardTitleClass}>
             <Settings aria-hidden="true" className={titleIconClass} />
-            Requirements
+            {t('requirements')}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -159,7 +165,7 @@ const MCPServerSidebar: React.FC<{
 
     <Card className={cardClass}>
       <CardHeader>
-        <CardTitle className={cardTitleClass}>Links</CardTitle>
+        <CardTitle className={cardTitleClass}>{t('links')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <Button
@@ -168,7 +174,7 @@ const MCPServerSidebar: React.FC<{
           disabled={!server.githubUrl}
         >
           <GitBranch aria-hidden="true" className="mr-2 h-4 w-4" />
-          GitHub Repository
+          {t('githubRepository')}
         </Button>
         {server.documentation && (
           <Button
@@ -177,25 +183,28 @@ const MCPServerSidebar: React.FC<{
             onClick={() => window.open(server.documentation, '_blank')}
           >
             <FileText aria-hidden="true" className="mr-2 h-4 w-4" />
-            Documentation
+            {t('documentation')}
           </Button>
         )}
       </CardContent>
     </Card>
   </div>
-);
+  );
+};
 
-const ContributorCTA: React.FC<{ serverName: string; githubUrl?: string }> = ({ serverName, githubUrl }) => (
+const ContributorCTA: React.FC<{ serverName: string; githubUrl?: string }> = ({ serverName, githubUrl }) => {
+  const { t } = useLocale();
+  return (
   <div className="mt-16 rounded-lg border border-amber-500/40 bg-amber-50 p-6 shadow-[4px_4px_0_rgb(255_176_32/0.35)] sm:p-8 dark:bg-amber-400/5">
     <div className="text-center">
       <div className="flex items-center justify-center gap-3 mb-4">
         <div className="rounded-md bg-amber-400 p-2 shadow-[3px_3px_0_rgb(23_19_10/0.9)] dark:shadow-[3px_3px_0_rgb(255_176_32/0.35)]">
           <Star aria-hidden="true" className="h-6 w-6 fill-zinc-950 text-zinc-950" />
         </div>
-        <h3 className="text-2xl font-black tracking-tight text-zinc-950 dark:text-zinc-50">Found this server helpful?</h3>
+        <h3 className="text-2xl font-black tracking-tight text-zinc-950 dark:text-zinc-50">{t('foundServerHelpful')}</h3>
       </div>
       <p className="text-zinc-600 dark:text-zinc-400 mb-6 max-w-2xl mx-auto">
-        Help improve the MCP ecosystem! Star the repository, share feedback, or contribute to make it even better.
+        {t('contributorCtaDesc')}
       </p>
       <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
         <Button
@@ -204,15 +213,15 @@ const ContributorCTA: React.FC<{ serverName: string; githubUrl?: string }> = ({ 
           disabled={!githubUrl}
         >
           <Star aria-hidden="true" className="h-4 w-4 fill-current" />
-          Star on GitHub
+          {t('starOnGithub')}
         </Button>
         <Button
-          onClick={() => window.open(`https://github.com/hanishrao/collective-ai-tools/issues/new?title=${encodeURIComponent(`Feedback for ${serverName}`)}&body=${encodeURIComponent(`I'd like to share feedback about ${serverName}...`)}`, '_blank')}
+          onClick={() => window.open(`https://github.com/hanishrao/collective-ai-tools/issues/new?title=${encodeURIComponent(t('feedbackFor', { name: serverName }))}&body=${encodeURIComponent(t('feedbackBody', { name: serverName }))}`, '_blank')}
           variant="outline"
           className={`flex items-center gap-2 font-bold ${outlineButton}`}
         >
           <MessageSquare aria-hidden="true" className="h-4 w-4" />
-          Share Feedback
+          {t('shareFeedback')}
         </Button>
         <Button
           onClick={() => window.open('https://github.com/hanishrao/collective-ai-tools/issues/new?template=add-mcp-server.md', '_blank')}
@@ -220,17 +229,19 @@ const ContributorCTA: React.FC<{ serverName: string; githubUrl?: string }> = ({ 
           className={`flex items-center gap-2 font-bold ${outlineButton}`}
         >
           <Plus aria-hidden="true" className="h-4 w-4" />
-          Add Similar Server
+          {t('addSimilarServer')}
         </Button>
       </div>
       <div className="mt-6 text-sm text-zinc-500 dark:text-zinc-400">
-        <p><strong className="text-zinc-800 dark:text-zinc-200">Tip:</strong> Found an issue or want to suggest improvements? <a href={`https://github.com/hanishrao/collective-ai-tools/issues/new?title=${encodeURIComponent(`Issue with ${serverName}`)}`} className="font-semibold text-amber-700 underline decoration-amber-500/60 underline-offset-2 hover:text-amber-800 dark:text-amber-300 dark:hover:text-amber-200">Open an issue</a></p>
+        <p><strong className="text-zinc-800 dark:text-zinc-200">{t('tip')}</strong> {t('foundIssue')} <a href={`https://github.com/hanishrao/collective-ai-tools/issues/new?title=${encodeURIComponent(t('issueWith', { name: serverName }))}`} className="font-semibold text-amber-700 underline decoration-amber-500/60 underline-offset-2 hover:text-amber-800 dark:text-amber-300 dark:hover:text-amber-200">{t('openIssue')}</a></p>
       </div>
     </div>
   </div>
-);
+  );
+};
 
 const MCPServerDetail: React.FC = () => {
+  const { locale, t } = useLocale();
   const { serverId } = useParams<{ serverId: string }>();
   const navigate = useNavigate();
   
@@ -302,7 +313,7 @@ const MCPServerDetail: React.FC = () => {
                 return {
                     ...prev,
                     stars: repoData.stargazers_count,
-                    license: repoData.license?.name || prev.license || 'Unknown',
+                    license: repoData.license?.name || prev.license || t('unknown'),
                     // If GitHub gives a language, use it (it's a string). The UI handles string or object.
                     // We prefer the GitHub source of truth.
                     language: repoData.language ? { name: repoData.language, _id: 'gh', slug: repoData.language.toLowerCase() } : prev.language,
@@ -340,7 +351,7 @@ const MCPServerDetail: React.FC = () => {
   if (loading) {
     return (
         <div className="mx-auto flex min-h-screen max-w-7xl items-center justify-center px-3 py-6 pt-24 text-zinc-950 sm:px-4 sm:py-8 lg:px-8 dark:text-zinc-50">
-             <div role="status" aria-label="Loading server" className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-300 border-t-amber-500 dark:border-zinc-700 dark:border-t-amber-400"></div>
+             <div role="status" aria-label={t('loadingServer')} className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-300 border-t-amber-500 dark:border-zinc-700 dark:border-t-amber-400"></div>
         </div>
     );
   }
@@ -350,13 +361,13 @@ const MCPServerDetail: React.FC = () => {
       <div className="mx-auto max-w-7xl px-3 py-6 pt-24 text-zinc-950 sm:px-4 sm:py-8 lg:px-8 dark:text-zinc-50">
         <div className="py-20 text-center">
           <AlertCircle aria-hidden="true" className="mx-auto mb-6 h-16 w-16 text-amber-500" />
-          <h1 className="mb-4 text-3xl font-black tracking-tight text-zinc-950 dark:text-zinc-50">Server Not Found</h1>
+          <h1 className="mb-4 text-3xl font-black tracking-tight text-zinc-950 dark:text-zinc-50">{t('serverNotFoundTitle')}</h1>
           <p className="text-zinc-600 dark:text-zinc-400 mb-8">
-            The MCP server you&rsquo;re looking for doesn&rsquo;t exist or has been removed.
+            {t('serverNotFoundDesc')}
           </p>
           <Button onClick={() => navigate('/mcp-catalog')} variant="outline" className={`font-bold ${outlineButton}`}>
             <ArrowLeft aria-hidden="true" className="mr-2 h-4 w-4" />
-            Back to MCP Catalog
+            {t('backToMcpCatalog')}
           </Button>
         </div>
       </div>
@@ -371,7 +382,7 @@ const MCPServerDetail: React.FC = () => {
   return (
     <>
       <SEO
-        title={`${server.name} - MCP Server | Collective AI Tools`}
+        title={t('mcpSeoTitle', { name: server.name })}
         description={server.description}
         keywords={`${server.name}, ${(server.tags || []).join(', ')}, MCP server, Model Context Protocol, AI tool`}
         url={`https://collectiveai.tools/mcp-catalog/${server.id}`}
@@ -381,7 +392,7 @@ const MCPServerDetail: React.FC = () => {
       
       <div className="mx-auto max-w-7xl px-3 py-6 pt-24 text-zinc-950 sm:px-4 sm:py-8 lg:px-8 dark:text-zinc-50">
         {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="mb-6">
+        <nav aria-label={t('breadcrumb')} className="mb-6">
           <ol className="flex flex-wrap items-center gap-1 font-mono text-xs text-zinc-500 dark:text-zinc-400">
             <li>
               <button
@@ -390,7 +401,7 @@ const MCPServerDetail: React.FC = () => {
                 className="inline-flex items-center gap-1.5 rounded-sm font-semibold hover:text-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:hover:text-amber-300"
               >
                 <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
-                Back to MCP Catalog
+                {t('backToMcpCatalog')}
               </button>
             </li>
             <li aria-hidden="true">
@@ -415,7 +426,7 @@ const MCPServerDetail: React.FC = () => {
               <div className="min-w-0 flex-1">
                 <p className="mb-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
                   {server.type}
-                  {server.isOfficial ? ' · Official' : ''}
+                  {server.isOfficial ? ` · ${t('official')}` : ''}
                 </p>
                 <h1 className="mb-2 break-words text-3xl font-black tracking-tight text-zinc-950 sm:text-4xl dark:text-zinc-50">
                   {server.name}
@@ -426,26 +437,26 @@ const MCPServerDetail: React.FC = () => {
                 <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
                   <div className="flex items-center gap-1.5">
                     <Star aria-hidden="true" className="h-4 w-4 fill-amber-400 text-amber-500" />
-                    <dt className="sr-only">GitHub stars</dt>
+                    <dt className="sr-only">{t('githubStars')}</dt>
                     <dd className="font-mono text-sm font-bold text-zinc-950 dark:text-zinc-50">
-                      {(server.stars ?? 0).toLocaleString('en-US')} stars
+                      {t('starsCount', { count: (server.stars ?? 0).toLocaleString(locale) })}
                     </dd>
                   </div>
                   {server.license && (
                     <div className="flex items-center gap-1.5">
-                      <dt className={metaLabel}>License</dt>
+                      <dt className={metaLabel}>{t('license')}</dt>
                       <dd className="font-mono text-sm font-bold text-zinc-950 dark:text-zinc-50">{server.license}</dd>
                     </div>
                   )}
                   {languageName && (
                     <div className="flex items-center gap-1.5">
-                      <dt className={metaLabel}>Language</dt>
+                      <dt className={metaLabel}>{t('language')}</dt>
                       <dd className="font-mono text-sm font-bold text-zinc-950 dark:text-zinc-50">{languageName}</dd>
                     </div>
                   )}
                   {server.author && (
                     <div className="flex items-center gap-1.5">
-                      <dt className={metaLabel}>Author</dt>
+                      <dt className={metaLabel}>{t('author')}</dt>
                       <dd className="break-words font-mono text-sm font-bold text-zinc-950 dark:text-zinc-50">{server.author}</dd>
                     </div>
                   )}
@@ -460,7 +471,7 @@ const MCPServerDetail: React.FC = () => {
                 disabled={!server.githubUrl}
               >
                 <GitBranch aria-hidden="true" className="h-4 w-4" />
-                View on GitHub
+                {t('viewOnGithub')}
               </Button>
               <Button
                 size="lg"
@@ -485,7 +496,7 @@ const MCPServerDetail: React.FC = () => {
                 ) : (
                   <Copy aria-hidden="true" className="h-4 w-4" />
                 )}
-                {copied ? 'Copied' : 'Copy URL'}
+                {copied ? t('copied') : t('copyUrl')}
               </Button>
             </div>
           </div>
@@ -495,12 +506,12 @@ const MCPServerDetail: React.FC = () => {
             {server.isOfficial && (
               <span className="inline-flex items-center gap-1 rounded-[3px] border border-emerald-600/30 bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-black uppercase tracking-wide text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-400/10 dark:text-emerald-300">
                 <CheckCircle aria-hidden="true" className="h-3 w-3" />
-                Official
+                {t('official')}
               </span>
             )}
             {languageName && <span className={chipClass}>{languageName}</span>}
             <span className={chipClass}>{server.type}</span>
-            {categoryName && <span className={chipClass}>{categoryName}</span>}
+            {categoryName && <span className={chipClass}>{translateCategory(locale, categoryName)}</span>}
             {server.location && <span className={chipClass}>{server.location}</span>}
             {server.license && <span className={chipClass}>{server.license}</span>}
           </div>
@@ -511,9 +522,9 @@ const MCPServerDetail: React.FC = () => {
               <CardContent className="p-4 text-center sm:p-6">
                 <div className="mb-2 flex items-center justify-center gap-2">
                   <Star aria-hidden="true" className="h-6 w-6 fill-amber-400 text-amber-500" />
-                  <span className="font-mono text-2xl font-black tabular-nums text-zinc-950 sm:text-3xl dark:text-zinc-50">{server.rating ?? 'N/A'}</span>
+                  <span className="font-mono text-2xl font-black tabular-nums text-zinc-950 sm:text-3xl dark:text-zinc-50">{server.rating ?? t('notAvailable')}</span>
                 </div>
-                <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Rating</p>
+                <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{t('rating')}</p>
               </CardContent>
             </Card>
             <Card className={`${cardClass} transition-colors hover:border-amber-500/60 dark:hover:border-amber-400/50`}>
@@ -523,10 +534,10 @@ const MCPServerDetail: React.FC = () => {
                   <span className="font-mono text-2xl font-black tabular-nums text-zinc-950 sm:text-3xl dark:text-zinc-50">
                     {(server.stars ?? 0) >= 1000
                       ? `${((server.stars ?? 0) / 1000).toFixed(1)}K`
-                      : (server.stars ?? 0).toLocaleString('en-US')}
+                      : (server.stars ?? 0).toLocaleString(locale)}
                   </span>
                 </div>
-                <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">GitHub Stars</p>
+                <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{t('githubStars')}</p>
               </CardContent>
             </Card>
             <Card className={`${cardClass} transition-colors hover:border-amber-500/60 dark:hover:border-amber-400/50`}>
@@ -534,10 +545,10 @@ const MCPServerDetail: React.FC = () => {
                 <div className="mb-2 flex items-center justify-center gap-2">
                   <Calendar aria-hidden="true" className="h-6 w-6 text-amber-600 dark:text-amber-400" />
                   <span className="font-mono text-2xl font-black text-zinc-950 sm:text-3xl dark:text-zinc-50">
-                    {server.addedDate ? new Date(server.addedDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : 'N/A'}
+                    {server.addedDate ? new Date(server.addedDate).toLocaleDateString(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' }) : t('notAvailable')}
                   </span>
                 </div>
-                <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Added</p>
+                <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{t('added')}</p>
               </CardContent>
             </Card>
             <Card className={`${cardClass} transition-colors hover:border-amber-500/60 dark:hover:border-amber-400/50`}>
@@ -545,10 +556,10 @@ const MCPServerDetail: React.FC = () => {
                 <div className="mb-2 flex items-center justify-center gap-2">
                   <BadgeCheck aria-hidden="true" className="h-6 w-6 text-amber-600 dark:text-amber-400" />
                   <span className="break-words text-2xl font-black tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50">
-                    {server.isOfficial ? 'Official' : 'Community'}
+                    {server.isOfficial ? t('official') : t('community')}
                   </span>
                 </div>
-                <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Status</p>
+                <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{t('status')}</p>
               </CardContent>
             </Card>
           </div>
@@ -562,7 +573,7 @@ const MCPServerDetail: React.FC = () => {
               <CardHeader>
                 <CardTitle className={cardTitleClass}>
                   <FileText aria-hidden="true" className={titleIconClass} />
-                  Description
+                  {t('description')}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -584,7 +595,7 @@ const MCPServerDetail: React.FC = () => {
               <CardHeader>
                 <CardTitle className={cardTitleClass}>
                   <Zap aria-hidden="true" className={titleIconClass} />
-                  Features
+                  {t('features')}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -603,7 +614,7 @@ const MCPServerDetail: React.FC = () => {
             {/* Tags */}
             <Card className={cardClass}>
               <CardHeader>
-                <CardTitle className={cardTitleClass}>Tags</CardTitle>
+                <CardTitle className={cardTitleClass}>{t('tags')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="flex flex-wrap gap-x-3 gap-y-1.5 font-mono text-sm text-zinc-500 dark:text-zinc-400">
@@ -630,7 +641,7 @@ const MCPServerDetail: React.FC = () => {
 
         {/* Badge Section */}
         <Card className={`${cardClass} mt-8`}>
-          <CardHeader><CardTitle className={cardTitleClass}>Add a badge to your site</CardTitle></CardHeader>
+          <CardHeader><CardTitle className={cardTitleClass}>{t('addBadge')}</CardTitle></CardHeader>
           <CardContent><BadgeEmbed kind='mcp' id={server.id} name={server.name} /></CardContent>
         </Card>
 

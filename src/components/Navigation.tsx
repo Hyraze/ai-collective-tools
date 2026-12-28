@@ -39,6 +39,8 @@ const MORE = [
   { path: '/skills', labelKey: 'skills', descriptionKey: 'skillsDesc' },
   { path: '/prompts', labelKey: 'promptsLibrary', descriptionKey: 'promptsDesc' },
   { path: '/trending', labelKey: 'trending', descriptionKey: 'trendingDesc' },
+  { path: '/blog', labelKey: 'blog', descriptionKey: 'blogDesc' },
+  { path: '/sponsor', labelKey: 'sponsor', descriptionKey: 'sponsorDesc' },
 ];
 
 const ALL_LINKS = [
@@ -49,12 +51,12 @@ const ALL_LINKS = [
 
 function Logo() {
   return (
-    <span className="flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-[5px] bg-zinc-950 shadow-[2px_2px_0_#ffb020] dark:bg-amber-400">
+    <span className="flex items-center gap-2 sm:gap-2.5">
+      <span className="flex h-8 w-8 items-center sm:h-9 sm:w-9 justify-center overflow-hidden rounded-[5px] bg-zinc-950 shadow-[2px_2px_0_#ffb020] dark:bg-amber-400">
         <img src="/favicon-v2.svg" alt="" width={36} height={36} className="h-full w-full object-cover [image-rendering:pixelated]" />
       </span>
       <span className="leading-none">
-        <span className="block whitespace-nowrap text-[15px] font-black tracking-tight text-zinc-950 dark:text-zinc-50">Collective AI</span>
+        <span className="block whitespace-nowrap text-[13px] font-black tracking-tight sm:text-[15px] text-zinc-950 dark:text-zinc-50">Collective AI</span>
         <span className="mt-0.5 block font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-amber-700 dark:text-amber-300">Tools</span>
       </span>
     </span>
@@ -128,17 +130,17 @@ const Navigation: React.FC<NavigationProps> = ({ currentPath }) => {
 
   return (
     <header ref={headerRef} className="sticky top-0 z-50 w-full border-b border-black/10 bg-[#fbf8ef]/95 backdrop-blur dark:border-white/10 dark:bg-[#100e0a]/95">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-6">
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-1.5 px-3 sm:gap-2 sm:px-6 lg:px-6">
         <button
           type="button"
           onClick={() => setIsMobileMenuOpen(true)}
-          className="-ml-2 rounded-md p-2 text-zinc-700 hover:bg-black/5 dark:text-zinc-200 dark:hover:bg-white/8 lg:hidden"
+          className="-ml-1.5 rounded-md p-1.5 text-zinc-700 hover:bg-black/5 dark:text-zinc-200 dark:hover:bg-white/8 lg:hidden"
           aria-label={t('openMenu')}
         >
           <Menu className="h-6 w-6" />
         </button>
 
-        <Link to="/" aria-label="Collective AI Tools home" className="shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-amber-500">
+        <Link to="/" aria-label={t('homeAriaLabel')} className="shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-amber-500">
           <Logo />
         </Link>
 
@@ -201,7 +203,7 @@ const Navigation: React.FC<NavigationProps> = ({ currentPath }) => {
           </div>
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
           <button
             type="button"
             onClick={() => {
@@ -224,7 +226,7 @@ const Navigation: React.FC<NavigationProps> = ({ currentPath }) => {
           >
             {t('submitTool')}
           </Link>
-          <button type="button" onClick={toggleTheme} className="rounded-md p-2 text-zinc-600 hover:bg-black/5 dark:text-zinc-300 dark:hover:bg-white/8" aria-label={t('toggleTheme')} title={t('toggleTheme')}>
+          <button type="button" onClick={toggleTheme} className="-mr-1 rounded-md p-1.5 text-zinc-600 hover:bg-black/5 dark:text-zinc-300 dark:hover:bg-white/8 sm:mr-0 sm:p-2" aria-label={t('toggleTheme')} title={t('toggleTheme')}>
             <Sun aria-hidden="true" className="h-5 w-5 dark:hidden" />
             <Moon aria-hidden="true" className="hidden h-5 w-5 dark:block" />
           </button>
@@ -239,7 +241,8 @@ const Navigation: React.FC<NavigationProps> = ({ currentPath }) => {
                   {user.name.charAt(0).toUpperCase()}
                 </span>
               )}
-              {user.role === 'admin' && <Link to="/admin" className="whitespace-nowrap text-xs font-bold text-amber-700 dark:text-amber-300">Admin</Link>}
+              {user.role === 'admin' && <Link to="/admin" className="whitespace-nowrap text-xs font-bold text-amber-700 dark:text-amber-300">{t('admin')}</Link>}
+              {user.role === 'maintainer' && <Link to="/admin/submissions" className="whitespace-nowrap text-xs font-bold text-amber-700 dark:text-amber-300">{t('submissionsLabel')}</Link>}
               <button type="button" onClick={() => void logout().catch(() => undefined)} className="p-1.5 text-zinc-500 hover:text-red-600" title={t('logOut')} aria-label={t('logOut')}>
                 <LogOut className="h-4 w-4" />
               </button>
@@ -255,7 +258,7 @@ const Navigation: React.FC<NavigationProps> = ({ currentPath }) => {
             <div className="fixed left-0 top-0 z-[70] h-full w-[300px] overflow-y-auto border-r border-black/10 bg-[#fbf8ef] shadow-2xl dark:border-white/10 dark:bg-[#100e0a]">
               <div className="flex min-h-full flex-col p-4">
                 <div className="mb-6 flex items-center justify-between">
-                  <Link to="/" onClick={() => setIsMobileMenuOpen(false)} aria-label="Collective AI Tools home">
+                  <Link to="/" onClick={() => setIsMobileMenuOpen(false)} aria-label={t('homeAriaLabel')}>
                     <Logo />
                   </Link>
                   <button type="button" onClick={() => setIsMobileMenuOpen(false)} className="rounded-md p-2 text-zinc-600 hover:bg-black/5 dark:text-zinc-300 dark:hover:bg-white/8" aria-label={t('closeMenu')}>
@@ -308,7 +311,9 @@ const Navigation: React.FC<NavigationProps> = ({ currentPath }) => {
                     <div className="flex items-center justify-between rounded-lg bg-black/5 p-3 dark:bg-white/8">
                       <div>
                         <p className="text-sm font-bold text-zinc-900 dark:text-zinc-50">{user.name}</p>
-                        <Link to="/dashboard" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-semibold text-amber-700 dark:text-amber-300">{t('myDashboard')}</Link>
+                        <Link to="/dashboard" onClick={() => setIsMobileMenuOpen(false)} className="block text-sm font-semibold text-amber-700 dark:text-amber-300">{t('myDashboard')}</Link>
+                        {user.role === 'admin' && <Link to="/admin" onClick={() => setIsMobileMenuOpen(false)} className="block text-sm font-semibold text-amber-700 dark:text-amber-300">{t('admin')}</Link>}
+                        {user.role === 'maintainer' && <Link to="/admin/submissions" onClick={() => setIsMobileMenuOpen(false)} className="block text-sm font-semibold text-amber-700 dark:text-amber-300">{t('submissionsLabel')}</Link>}
                       </div>
                       <button type="button" onClick={() => void logout().catch(() => undefined)} className="p-2 text-zinc-500 hover:text-red-600" aria-label={t('logOut')}>
                         <LogOut className="h-5 w-5" />

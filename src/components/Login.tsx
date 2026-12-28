@@ -3,6 +3,8 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Loader2, Github } from 'lucide-react';
 import { GoogleLogin } from '@react-oauth/google';
+import { useLocale } from '../lib/i18n';
+import { AUTH_REDIRECT_KEY, clearAuthRedirect, resolveAuthTarget, storeAuthRedirect } from '../lib/authRedirect';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -10,19 +12,29 @@ export default function Login() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login, loginWithGoogle, loginWithGithub } = useAuth();
+  const { t, locale } = useLocale();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as any)?.from || sessionStorage.getItem('authRedirect') || '/';
+  const target = resolveAuthTarget((location.state as any)?.from || sessionStorage.getItem(AUTH_REDIRECT_KEY), locale);
+  const from = target.internal;
+  const goToTarget = () => {
+    clearAuthRedirect();
+    // GitHub OAuth returns to the registered English callback, so a stored
+    // localized target needs a full load to re-enter that locale's basename.
+    if (target.locale !== locale) window.location.assign(target.full);
+    else navigate(target.internal, { replace: true });
+  };
 
   useEffect(() => {
     const fromState = (location.state as any)?.from;
     if (fromState) {
-      sessionStorage.setItem('authRedirect', fromState);
-    } else {
-      // If we landed here without a target (e.g. sidebar login), clear any stale target
-      sessionStorage.removeItem('authRedirect');
+      storeAuthRedirect(fromState, locale);
+    } else if (!new URLSearchParams(window.location.search).has('code')) {
+      // Landed here without a target (e.g. sidebar login): clear stale target.
+      // An OAuth callback has no router state but must keep the stored one.
+      clearAuthRedirect();
     }
-  }, [location.state]);
+  }, [location.state, locale]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,8 +42,7 @@ export default function Login() {
     setLoading(true);
     try {
       await login(email, password);
-      sessionStorage.removeItem('authRedirect');
-      navigate(from, { replace: true });
+      goToTarget();
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -46,8 +57,7 @@ export default function Login() {
       setLoading(true);
       loginWithGithub(code)
         .then(() => {
-          sessionStorage.removeItem('authRedirect');
-          navigate(from, { replace: true });
+          goToTarget();
         })
         .catch(err => {
           setError(err.message);
@@ -61,9 +71,10 @@ export default function Login() {
   const handleGithubLogin = () => {
     const clientId = import.meta.env.VITE_GITHUB_CLIENT_ID;
     if (!clientId) {
-      setError('GitHub login is not configured');
+      setError(t('githubNotConfigured'));
       return;
     }
+    storeAuthRedirect(target.full, locale);
     const redirectUri = `${window.location.origin  }/login`;
     window.location.href = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&scope=user:email`;
   };
@@ -77,22 +88,21 @@ export default function Login() {
           </span>
           <p className="pixel-label mb-3 inline-flex items-center gap-2 rounded-[3px] bg-zinc-950 px-2.5 py-1 text-[11px] font-black text-amber-300 dark:bg-amber-400 dark:text-zinc-950">
             <span aria-hidden="true" className="h-1.5 w-1.5 bg-amber-400 dark:bg-zinc-950" />
-            Collective index
+            {t('collectiveIndex')}
           </p>
           <h2 className="text-3xl font-black tracking-tight text-zinc-950 dark:text-zinc-50">
-            Sign in to your account
+            {t('signInTitle')}
           </h2>
           <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-            Or{' '}
-            <Link to="/register" className="font-bold text-amber-700 underline underline-offset-4 hover:text-amber-800 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-amber-300 dark:hover:text-amber-200">
-              create a new account
+            {t('or')}{' '}
+            <Link to="/register" state={{ from: target.full }} className="font-bold text-amber-700 underline underline-offset-4 hover:text-amber-800 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-amber-300 dark:hover:text-amber-200">
+              {t('createNewAccount')}
             </Link>
           </p>
           {from === '/submit' && (
             <p className="mx-auto mt-4 max-w-sm rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-left text-sm leading-relaxed text-zinc-700 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-zinc-200">
-              <span className="font-bold text-zinc-950 dark:text-zinc-50">Almost there.</span>{' '}
-              Sign in to finish submitting — your draft is saved in this tab
-              and links to your dashboard for review tracking.
+              <span className="font-bold text-zinc-950 dark:text-zinc-50">{t('almostThere')}</span>{' '}
+              {t('signInSubmitNote')}
             </p>
           )}
         </div>
@@ -111,14 +121,13 @@ export default function Login() {
                     setError('');
                     try {
                       await loginWithGoogle(credentialResponse.credential);
-                      sessionStorage.removeItem('authRedirect');
-                      navigate(from, { replace: true });
+                      goToTarget();
                     } catch (err: any) {
                       setError(err.message);
                     }
                   }
                 }}
-                onError={() => setError('Google Login failed')}
+                onError={() => setError(t('googleLoginFailed'))}
               />
             </div>
             
@@ -128,7 +137,7 @@ export default function Login() {
               className="flex h-[40px] w-full max-w-[320px] items-center justify-center gap-3 rounded-md border border-black/15 bg-white px-4 py-2 text-sm font-bold text-zinc-800 transition-colors hover:border-amber-500 hover:bg-amber-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500 disabled:opacity-50 dark:border-white/15 dark:bg-zinc-950/50 dark:text-zinc-100 dark:hover:bg-amber-400/10"
             >
               <Github className="h-5 w-5" />
-              Continue with GitHub
+              {t('continueGithub')}
             </button>
           </div>
 
@@ -139,7 +148,7 @@ export default function Login() {
               </div>
               <div className="relative flex justify-center text-sm">
                 <span className="bg-white px-2 text-zinc-500 dark:bg-[#14120e] dark:text-zinc-400">
-                  Or continue with email
+                  {t('orContinueEmail')}
                 </span>
               </div>
             </div>
@@ -154,27 +163,27 @@ export default function Login() {
           )}
           <div className="rounded-md shadow-xs -space-y-px">
             <div>
-              <label htmlFor="auth-email" className="sr-only">Email address</label>
+              <label htmlFor="auth-email" className="sr-only">{t('emailAddress')}</label>
               <input
                 id="auth-email"
                 autoComplete="email"
                 type="email"
                 required
                 className="relative block w-full appearance-none border border-black/15 bg-white px-3.5 py-2.5 text-base text-zinc-950 placeholder-zinc-400 focus:z-10 focus:border-amber-500 focus:outline-hidden focus:ring-2 focus:ring-amber-500 dark:border-white/15 dark:bg-zinc-950/50 dark:text-zinc-50 dark:placeholder-zinc-500 sm:text-sm rounded-t-md"
-                placeholder="Email address"
+                placeholder={t('emailAddress')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
             </div>
             <div>
-              <label htmlFor="auth-password" className="sr-only">Password</label>
+              <label htmlFor="auth-password" className="sr-only">{t('password')}</label>
               <input
                 id="auth-password"
                 autoComplete="current-password"
                 type="password"
                 required
                 className="relative block w-full appearance-none border border-black/15 bg-white px-3.5 py-2.5 text-base text-zinc-950 placeholder-zinc-400 focus:z-10 focus:border-amber-500 focus:outline-hidden focus:ring-2 focus:ring-amber-500 dark:border-white/15 dark:bg-zinc-950/50 dark:text-zinc-50 dark:placeholder-zinc-500 sm:text-sm rounded-b-md"
-                placeholder="Password"
+                placeholder={t('password')}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
@@ -187,7 +196,7 @@ export default function Login() {
               disabled={loading}
               className="relative flex w-full justify-center rounded-md px-4 py-2.5 text-sm font-bold transition-transform hover:-translate-y-px focus:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 disabled:opacity-50 bg-zinc-950 text-amber-300 shadow-[3px_3px_0_#ffb020] dark:bg-amber-400 dark:text-zinc-950 dark:shadow-[3px_3px_0_rgb(255_255_255/0.35)]"
             >
-              {loading ? <Loader2 className="animate-spin h-5 w-5" /> : 'Sign in'}
+              {loading ? <Loader2 className="animate-spin h-5 w-5" /> : t('logIn')}
             </button>
           </div>
         </form>

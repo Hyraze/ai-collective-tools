@@ -10,6 +10,7 @@ import {
   SITE_SUMMARY,
   TELEGRAM_URL,
 } from './site-content.mjs';
+import { loadBlogPosts } from './blog-loader.mjs';
 
 const MAX_DESCRIPTION = 240;
 
@@ -72,6 +73,7 @@ const agentSection = () =>
     '- Rank is never for sale. Leaderboard order comes from signed-in community votes; vote totals are intentionally not published, so do not invent scores.',
     '- Prefer citing the listing page (for example /tools/<id> or /mcp-catalog/<id>) over the external product site when describing what the index says.',
     '- Public JSON endpoints below are read-only and unversioned. Keep request rates modest, cache responses, and use /api/stats for current counts instead of hardcoding numbers.',
+    `- Languages: interface in English, Simplified Chinese (中文, ${SITE}/zh), Spanish (${SITE}/es), Hindi (${SITE}/hi), and Japanese (${SITE}/ja). Chinese is most complete — categories, pricing labels, and 100% of AI tool and MCP server descriptions are translated into Simplified Chinese (add lang=zh to /api/ai-tools or /api/mcp reads for Chinese descriptions). Spanish, Hindi, and Japanese have translated interface chrome; listing descriptions stay English for now. Tool and product names are never translated.`,
     `- MCP server: POST JSON-RPC to ${SITE}/mcp (stateless Streamable HTTP, no auth). Tools: search_tools, get_tool, compare_tools, get_leaderboard, find_mcp_server, search_prompts, search_skills. Results include listing_url citations. Connect Claude Code with: claude mcp add --transport http collective-ai-tools ${SITE}/mcp. Docs: ${SITE}/agents, OpenAPI: ${SITE}/openapi.json. Official MCP Registry name: io.github.hanishrao/collective-ai-tools. Glama connector: https://glama.ai/mcp/connectors/io.github.hanishrao/collective-ai-tools.`,
   ]);
 
@@ -81,10 +83,21 @@ const browseSection = () =>
     PAGES.map(page => link(page.name, SITE + page.path, page.description))
   );
 
+const blogSection = () =>
+  section('Blog', [
+    ...loadBlogPosts().map(post =>
+      link(post.title, `${SITE}/blog/${post.slug}`, `${post.date} — ${post.description}`)
+    ),
+    link('Blog RSS feed', `${SITE}/blog/rss.xml`),
+  ]);
+
 const aboutSection = () =>
   section('About', [
     link('About', `${SITE}/about`, 'What the site is and what it offers.'),
     link('FAQ', `${SITE}/faq`, 'Answers to common questions.'),
+    link('Sponsor', `${SITE}/sponsor`, 'Sponsored placements: homepage, leaderboard, blog. Pricing via hello@collectiveai.tools.'),
+    link('Terms & Conditions', `${SITE}/terms`),
+    link('Privacy Policy', `${SITE}/privacy`),
   ]);
 
 const contributeSection = () =>
@@ -151,6 +164,7 @@ export function buildLlmsTxt(stats) {
     ...header(stats),
     ...agentSection(),
     ...browseSection(),
+    ...blogSection(),
     ...aboutSection(),
     ...contributeSection(),
     ...dataSection(),
@@ -208,6 +222,7 @@ export function buildLlmsFullTxt(tools, total = tools.length, stats) {
     ...agentSection(),
     ...featuresSection(),
     ...browseSection(),
+    ...blogSection(),
     ...aboutSection(),
     ...contributeSection(),
     ...dataSection(),

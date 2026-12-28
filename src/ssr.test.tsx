@@ -27,9 +27,19 @@ describe('shared public React rendering', () => {
     const html = await renderApp('/', {
       '/api/ai-tools?limit=12&sort=popular': { data: [tool] },
     });
-    expect(html).toContain('Search tools, MCP servers, prompts, skills, repos');
+    expect(html).toContain('Tell me the job.');
+    expect(html).toContain('I want to make faceless videos');
+    expect(html).toContain('Make video');
+    expect(html).toContain('Code faster');
+    expect(html).toContain('Ask like you’d ask a friend.');
+    // One standard trust line only; no repeated claims or duplicate
+    // Latest/Just-added messaging, no dead composer buttons.
+    expect(html.split('Pricing checked').length - 1).toBe(1);
+    expect(html.split('Rank earned').length - 1).toBe(1);
+    expect(html).not.toContain('Real votes');
+    expect(html).not.toContain('Just added');
     expect(html).toContain('Hydration test tool');
-    expect(html).toContain('actually worth');
+    expect(html).toContain('the tool.');
     expect(html).not.toContain('public-ssr');
     expect(html).not.toContain('animate-pulse');
   });
@@ -63,7 +73,7 @@ describe('shared public React rendering', () => {
   });
   it('renders query-driven controls with the same URL state as the browser', async () => {
     const html = await renderApp('/?q=example', {});
-    expect(html).toContain('value="example"');
+    expect(html).toContain('>example</textarea>');
   });
   it.each([
     [
@@ -101,7 +111,7 @@ describe('shared public React rendering', () => {
     ],
     [
       '/prompts',
-      '/api/prompts?limit=500&sort=rating',
+      '/api/prompts?limit=10&page=1&sort=fabric',
       {
         prompts: [
           {
