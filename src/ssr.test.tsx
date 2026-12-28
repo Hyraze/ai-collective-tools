@@ -27,7 +27,7 @@ describe('shared public React rendering', () => {
     const html = await renderApp('/', {
       '/api/ai-tools?limit=12&sort=popular': { data: [tool] },
     });
-    expect(html).toContain('Find the right AI tool');
+    expect(html).toContain('Tell me the job.');
     expect(html).toContain('I want to make faceless videos');
     expect(html).toContain('Make video');
     expect(html).toContain('Code faster');
@@ -39,7 +39,7 @@ describe('shared public React rendering', () => {
     expect(html).not.toContain('Real votes');
     expect(html).not.toContain('Just added');
     expect(html).toContain('Hydration test tool');
-    expect(html).toContain('30 seconds');
+    expect(html).toContain('the tool.');
     expect(html).not.toContain('public-ssr');
     expect(html).not.toContain('animate-pulse');
   });

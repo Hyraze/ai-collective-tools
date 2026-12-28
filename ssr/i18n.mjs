@@ -72,7 +72,7 @@ const en = {
   searchLabel: 'Search Collective AI Tools',
   intentFree: 'Free tools', intentClaude: 'MCP for Claude', intentAgents: 'Build agents',
   intentReview: 'Code review', intentOpen: 'Open source',
-  askTitleA: 'Find the right AI tool,', askTitleB: 'in', askTitleC: '30 seconds.',
+  askTitleA: 'Tell me the job.', askTitleB: 'I’ll find', askTitleC: 'the tool.',
   askSub: 'Ask like you’d ask a friend.', askSubStrong: 'Real votes.',
   askLabel: 'What do you want to do?', askSend: 'Ask',
   askHint: 'Free to ask · English + 中文 · Agents can ask over MCP',
@@ -671,7 +671,7 @@ const en = {
   yourListingName: "Your listing name",
   yourRating: "Your rating",
   homeTitle: 'Collective AI Tools — Open Index of AI Tools & MCP Servers',
-  homeDesc: 'The open index of AI tools and MCP servers. Community curated, pricing checked, no pay-to-rank. Search tools, prompts, agent skills, and trending repositories.',
+  homeDesc: 'Tell me the job. I’ll find the tool. The open index of AI tools and MCP servers. Community curated, pricing checked, no pay-to-rank. Search tools, prompts, agent skills, and trending repositories.',
 };
 
 const es = {
@@ -690,7 +690,7 @@ const es = {
   searchLabel: 'Buscar en Collective AI Tools',
   intentFree: 'Herramientas gratis', intentClaude: 'MCP para Claude', intentAgents: 'Crear agentes',
   intentReview: 'Revisión de código', intentOpen: 'Código abierto',
-  askTitleA: 'Encuentra la herramienta de IA ideal,', askTitleB: 'en', askTitleC: '30 segundos.',
+  askTitleA: 'Cuéntame la tarea.', askTitleB: 'Yo encuentro', askTitleC: 'la herramienta.',
   askSub: 'Pregunta como a un amigo.', askSubStrong: 'Votos reales.',
   askLabel: '¿Qué quieres hacer?', askSend: 'Preguntar',
   askHint: 'Gratis · English + 中文 · Los agentes pueden preguntar por MCP',
@@ -753,7 +753,7 @@ const es = {
   githubNotConfigured: 'El inicio de sesión con GitHub no está configurado', googleLoginFailed: 'Error al iniciar sesión con Google', googleSignupFailed: 'Error al registrarse con Google',
   badgeDesc: 'Oscura o clara, HTML o Markdown. Se actualiza con tus precios y posición.', pricingCheckedOn: 'Precios verificados por quien contribuye el {date}.', noPricingDate: 'Sin fecha de verificación de precios.', checkProviderPlans: 'Consulta los planes actuales con el proveedor.',
   homeTitle: 'Collective AI Tools — Índice abierto de herramientas de IA y servidores MCP',
-  homeDesc: 'El índice abierto de herramientas de IA y servidores MCP. Curado por la comunidad, precios verificados, sin pagar por posición. Busca herramientas, prompts, skills de agente y repositorios en tendencia.',
+  homeDesc: 'Cuéntame la tarea. Yo encuentro la herramienta. El índice abierto de herramientas de IA y servidores MCP. Curado por la comunidad, precios verificados, sin pagar por posición. Busca herramientas, prompts, skills de agente y repositorios en tendencia.',
 };
 
 const hi = {
@@ -772,7 +772,7 @@ const hi = {
   searchLabel: 'Collective AI Tools में खोजें',
   intentFree: 'मुफ़्त टूल्स', intentClaude: 'Claude के लिए MCP', intentAgents: 'एजेंट बनाएं',
   intentReview: 'कोड रिव्यू', intentOpen: 'ओपन सोर्स',
-  askTitleA: 'सही AI टूल खोजें,', askTitleB: 'सिर्फ़', askTitleC: '30 सेकंड में।',
+  askTitleA: 'काम बताइए।', askTitleB: 'मैं सही', askTitleC: 'टूल खोजूँगा।',
   askSub: 'दोस्त से पूछने जैसा पूछें।', askSubStrong: 'असली वोट।',
   askLabel: 'आप क्या करना चाहते हैं?', askSend: 'पूछें',
   askHint: 'पूछना मुफ़्त है · English + 中文 · एजेंट MCP से पूछ सकते हैं',
@@ -835,7 +835,7 @@ const hi = {
   githubNotConfigured: 'GitHub लॉगिन कॉन्फ़िगर नहीं है', googleLoginFailed: 'Google लॉगिन विफल', googleSignupFailed: 'Google साइनअप विफल',
   badgeDesc: 'डार्क या लाइट, HTML या Markdown। यह आपकी प्राइसिंग और रैंक के साथ अपडेट होता है।', pricingCheckedOn: 'योगदानकर्ता द्वारा {date} को प्राइसिंग जांची गई।', noPricingDate: 'प्राइसिंग सत्यापन तिथि नहीं दी गई।', checkProviderPlans: 'वर्तमान प्लान के लिए प्रदाता देखें।',
   homeTitle: 'Collective AI Tools — AI टूल्स और MCP सर्वरों का खुला सूचकांक',
-  homeDesc: 'AI टूल्स और MCP सर्वरों का खुला सूचकांक। समुदाय द्वारा चुना गया, प्राइसिंग जांची गई, रैंक के लिए भुगतान नहीं। टूल्स, प्रॉम्प्ट्स, एजेंट स्किल्स और ट्रेंडिंग रिपॉज़िटरी खोजें।',
+  homeDesc: 'काम बताइए। मैं सही टूल खोजूँगा। AI टूल्स और MCP सर्वरों का खुला सूचकांक। समुदाय द्वारा चुना गया, प्राइसिंग जांची गई, रैंक के लिए भुगतान नहीं। टूल्स, प्रॉम्प्ट्स, एजेंट स्किल्स और ट्रेंडिंग रिपॉज़िटरी खोजें।',
 };
 
 const zh = {
@@ -854,7 +854,7 @@ const zh = {
   searchLabel: '搜索 Collective AI Tools',
   intentFree: '免费工具', intentClaude: 'Claude 的 MCP', intentAgents: '构建智能体',
   intentReview: '代码审查', intentOpen: '开源',
-  askTitleA: '找到合适的 AI 工具，', askTitleB: '只需', askTitleC: '30 秒。',
+  askTitleA: '告诉我任务。', askTitleB: '我来找', askTitleC: '工具。',
   askSub: '像问朋友一样问。', askSubStrong: '真实投票。',
   askLabel: '你想做什么？', askSend: '提问',
   askHint: '免费提问 · English + 中文 · 智能体可通过 MCP 提问',
@@ -1453,7 +1453,7 @@ const zh = {
   yourListingName: "你的条目名称",
   yourRating: "你的评分",
   homeTitle: 'Collective AI Tools — AI 工具与 MCP 服务器的开放索引',
-  homeDesc: 'AI 工具与 MCP 服务器的开放索引。社区精选、定价已核查、排名不出售。搜索工具、提示词、智能体技能与热门仓库。',
+  homeDesc: '告诉我任务。我来找工具。AI 工具与 MCP 服务器的开放索引。社区精选、定价已核查、排名不出售。搜索工具、提示词、智能体技能与热门仓库。',
 };
 
 const ja = {
@@ -1472,7 +1472,7 @@ const ja = {
   searchLabel: 'Collective AI Tools を検索',
   intentFree: '無料ツール', intentClaude: 'Claude 向け MCP', intentAgents: 'エージェントを作る',
   intentReview: 'コードレビュー', intentOpen: 'オープンソース',
-  askTitleA: 'ぴったりのAIツールを、', askTitleB: '', askTitleC: '30秒で。',
+  askTitleA: 'やりたいことを教えて。', askTitleB: 'ツールは', askTitleC: '私が見つけます。',
   askSub: '友だちに聞くように聞いてください。', askSubStrong: '本物の投票。',
   askLabel: '何をしたいですか？', askSend: '聞く',
   askHint: '質問は無料 · English + 中文 · エージェントはMCPで質問できます',
@@ -1535,7 +1535,7 @@ const ja = {
   githubNotConfigured: 'GitHub ログインは未設定です', googleLoginFailed: 'Google ログインに失敗しました', googleSignupFailed: 'Google 登録に失敗しました',
   badgeDesc: 'ダーク／ライト、HTML／Markdown。料金と順位に合わせて更新されます。', pricingCheckedOn: '投稿者が {date} に料金を確認。', noPricingDate: '料金確認日は提供されていません。', checkProviderPlans: '現在のプランは提供元で確認してください。',
   homeTitle: 'Collective AI Tools — AI ツールと MCP サーバーのオープンインデックス',
-  homeDesc: 'AI ツールと MCP サーバーのオープンなインデックス。コミュニティ厳選、料金確認済み、順位は売りません。ツール、プロンプト、エージェントスキル、トレンドリポジトリを検索できます。',
+  homeDesc: 'やりたいことを教えて。ツールは私が見つけます。AI ツールと MCP サーバーのオープンなインデックス。コミュニティ厳選、料金確認済み、順位は売りません。ツール、プロンプト、エージェントスキル、トレンドリポジトリを検索できます。',
 };
 
 export const STRINGS = { en, es, hi, zh, ja };

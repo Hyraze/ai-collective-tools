@@ -43,7 +43,7 @@ const renderHero = () =>
 describe('SearchHomeHero', () => {
   it('first screen: headline, composer, intent chips, blink-only cat (no Hi/tail)', async () => {
     const { container } = renderHero();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Find the right AI tool');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Tell me the job.');
     expect(screen.getByLabelText('What do you want to do?')).toBeInTheDocument();
     for (const chip of ['Make video', 'Code faster', 'Write', 'Automate', 'Design', 'Voice']) {
       expect(screen.getByRole('button', { name: chip })).toBeInTheDocument();
