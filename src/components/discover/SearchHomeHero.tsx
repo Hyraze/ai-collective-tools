@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUp, ChevronDown, Loader2 } from 'lucide-react';
+import { ArrowUp, Check, ChevronDown, Copy, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useLocale } from '@/lib/i18n';
 import { ListingLogo } from '@/components/listing/ListingLogo';
@@ -27,6 +27,15 @@ const INTENTS = [
   { labelKey: 'intentVoice', queryKey: 'askQueryVoice' },
 ] as const;
 
+
+const ASK_LOCAL: Record<string, Record<string,string>> = {
+  en:{sub:'Ask like you’d ask your geeky friend.',aA:'Your agent is smart.',aB:'Make it',aC:'accurate.',agentSub:'Connect Collective MCP to your agent.',copy:'Copy prompt',copied:'Copied'},
+  es:{sub:'Pregunta como a tu amigo geek.',aA:'Tu agente es listo.',aB:'Hazlo',aC:'preciso.',agentSub:'Conecta Collective MCP a tu agente.',copy:'Copiar prompt',copied:'Copiado'},
+  hi:{sub:'अपने गीकी दोस्त से पूछने जैसा पूछें।',aA:'आपका एजेंट स्मार्ट है।',aB:'उसे',aC:'सटीक बनाएं।',agentSub:'Collective MCP को अपने एजेंट से जोड़ें।',copy:'प्रॉम्प्ट कॉपी करें',copied:'कॉपी हो गया'},
+  zh:{sub:'像问你的极客朋友一样问。',aA:'你的智能体很聪明。',aB:'让它',aC:'更准确。',agentSub:'将 Collective MCP 连接到你的智能体。',copy:'复制提示词',copied:'已复制'},
+  ja:{sub:'ギークな友だちに聞くように聞いてください。',aA:'あなたのエージェントは賢い。',aB:'正確に',aC:'しましょう。',agentSub:'Collective MCPをエージェントに接続。',copy:'プロンプトをコピー',copied:'コピーしました'},
+};
+
 type AskState =
   | { status: 'idle' }
   | { status: 'thinking'; query: string }
@@ -41,10 +50,14 @@ type Anime = typeof import('animejs');
 
 export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string }) {
   const { locale, t } = useLocale();
+  const L = ASK_LOCAL[locale] ?? ASK_LOCAL.en;
   const [value, setValue] = useState(initialQuery);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [activeIntent, setActiveIntent] = useState<string | null>(null);
   const [ask, setAsk] = useState<AskState>({ status: 'idle' });
+  const [headline, setHeadline] = useState(0);
+  const [focused, setFocused] = useState(false);
+  const [copied, setCopied] = useState(false);
   const rootRef = useRef<HTMLElement>(null);
   const composerRef = useRef<HTMLFormElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -117,6 +130,15 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
     }, 3400);
     return () => window.clearInterval(timer);
   }, [docked]);
+
+  // Rotate headline every 5s; pause typing/focus/thinking/docked/hidden/reduced.
+  useEffect(() => {
+    if (reducedMotion() || docked || focused || value || ask.status === 'thinking') return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setHeadline((h) => (h + 1) % 2);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [docked, focused, value, ask.status]);
 
   // Auto-grow the textarea like a chat composer (max ~4 lines).
   useEffect(() => {
@@ -209,7 +231,7 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
       <div
         data-ask-rise
         aria-hidden="true"
-        className={cn('relative grid place-items-end', docked ? 'w-32' : 'w-40 sm:w-48')}
+        className={cn('relative grid place-items-end', docked ? 'w-32' : 'w-36 sm:w-48')}
       >
         <img
           src="/mascot/head.webp"
@@ -236,12 +258,15 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
         data-ask-rise
         className={cn(
           'mt-5 max-w-3xl sm:mt-6 font-bold leading-[1.04] tracking-[-0.035em] text-zinc-950 dark:text-zinc-50',
-          docked ? 'text-3xl sm:text-[2.6rem]' : 'text-[2.35rem] sm:text-6xl lg:text-[4.25rem]',
+          docked ? 'text-3xl sm:text-[2.6rem]' : 'text-[2.05rem] sm:text-6xl lg:text-[4.25rem]',
         )}
       >
-        {t('askTitleA')}
-        <br />
-        {t('askTitleB')} <span className="text-amber-600 dark:text-amber-400">{t('askTitleC')}</span>
+        <span key={headline} className="block animate-[askFade_.55s_ease] motion-reduce:animate-none">
+          {headline ? L.aA : t('askTitleA')}
+          <br />
+          {headline ? L.aB : t('askTitleB')} <span className="text-amber-600 dark:text-amber-400">{headline ? L.aC : t('askTitleC')}</span>
+        </span>
+        <style>{`@keyframes askFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}`}</style>
       </h1>
 
       {!docked && (
@@ -249,7 +274,7 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
           data-ask-rise
           className="mt-4 max-w-xl text-[17px] leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-xl"
         >
-          {t('askSub')}
+          {L.sub}
         </p>
       )}
 
@@ -284,8 +309,8 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
             rows={1}
             value={value}
             onChange={(event) => setValue(event.target.value)}
-            onFocus={() => onComposerFocus(true)}
-            onBlur={() => onComposerFocus(false)}
+            onFocus={() => { setFocused(true); onComposerFocus(true); }}
+            onBlur={() => { setFocused(false); onComposerFocus(false); }}
             onKeyDown={(event) => {
               if (event.key === 'Enter' && !event.shiftKey) {
                 event.preventDefault();
@@ -329,10 +354,10 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
               disabled={thinking}
               onClick={() => void runAsk(t(intent.queryKey), intent.labelKey)}
               className={cn(
-                'min-h-11 rounded-full border px-4 py-2.5 text-sm font-medium transition-[transform,background-color,border-color,opacity] duration-100 active:scale-95 disabled:cursor-wait disabled:opacity-60',
+                'relative h-9 rounded-full border px-3.5 text-[13px] font-medium after:absolute after:-inset-y-1 after:inset-x-0 after:content-[""] transition-[transform,background-color,border-color,opacity] duration-100 active:scale-95 disabled:cursor-wait disabled:opacity-60',
                 activeIntent === intent.labelKey
                   ? 'border-amber-500/60 bg-amber-500/15 text-zinc-950 dark:text-zinc-50'
-                  : 'border-black/10 bg-black/[0.04] text-zinc-600 hover:border-amber-500/50 hover:bg-amber-500/10 hover:text-zinc-950 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-300 dark:hover:text-zinc-50',
+                  : 'border-black/15 bg-black/[0.05] text-zinc-700 hover:border-amber-500/50 hover:bg-amber-500/10 hover:text-zinc-950 dark:border-white/15 dark:bg-white/[0.07] dark:text-zinc-200 dark:hover:text-zinc-50',
               )}
             >
               {t(intent.labelKey)}
@@ -409,6 +434,16 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
           >
             <span>{t('askPricingChecked')} · {t('askRankEarned')}</span>
           </p>
+          <div data-ask-rise className="mt-5 w-[min(560px,100%)]">
+            <p className="text-[15px] font-semibold text-zinc-900 dark:text-zinc-100">{L.agentSub}</p>
+            <div className="mx-auto mt-2.5 flex max-w-[460px] items-center gap-1 rounded-full border border-black/10 bg-black/[0.04] p-1 pl-4 dark:border-white/10 dark:bg-white/[0.05]">
+              <code className="min-w-0 flex-1 truncate text-left text-[13px] text-zinc-600 dark:text-zinc-400">collectiveai.tools/mcp</code>
+              <button type="button" onClick={() => { void navigator.clipboard?.writeText('Use Collective AI Tools MCP (https://collectiveai.tools/mcp) — call recommend_tools to find verified AI tools for my task, with checked pricing and rank earned by votes. Never guess tools or pricing; use recommend_tools first.').then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 2000); }).catch(() => {}); }} className="flex h-11 flex-none items-center gap-1.5 rounded-full bg-amber-500 px-4 text-sm font-semibold text-[#1a1200] transition-transform duration-100 hover:bg-amber-400 active:scale-95">
+                {copied ? <Check aria-hidden="true" className="h-4 w-4" /> : <Copy aria-hidden="true" className="h-4 w-4" />}
+                {copied ? L.copied : L.copy}
+              </button>
+            </div>
+          </div>
           <a
             href="#latest"
             aria-label={t('latestAdditions')}

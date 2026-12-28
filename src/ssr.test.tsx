@@ -31,7 +31,7 @@ describe('shared public React rendering', () => {
     expect(html).toContain('I want to make faceless videos');
     expect(html).toContain('Make video');
     expect(html).toContain('Code faster');
-    expect(html).toContain('Ask like you’d ask a friend.');
+    expect(html).toContain('Ask like you’d ask your geeky friend.');
     // One standard trust line only; no repeated claims or duplicate
     // Latest/Just-added messaging, no dead composer buttons.
     expect(html.split('Pricing checked').length - 1).toBe(1);
