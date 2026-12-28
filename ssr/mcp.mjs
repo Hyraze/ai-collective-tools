@@ -64,6 +64,39 @@ const toolDetail = tool => ({
   github_language: tool.githubLanguage || null,
 });
 
+const recommendRow = row => ({
+  type: row.type === 'mcp' ? 'mcp' : 'tool',
+  id: String(row.id ?? row._id),
+  name: row.name ?? row.title,
+  description: truncate(row.description),
+  categories: names(row.categories).length ? names(row.categories) : row.category ? [row.category?.name || row.category] : [],
+  pricing: row.pricing ? [row.pricing?.name || row.pricing].flat().filter(Boolean).map(String) : [],
+  website: row.url || row.website || null,
+  listing_url: row.type === 'mcp' ? `${SITE}/mcp-catalog/${row.id ?? row._id}` : `${SITE}/tools/${row.id ?? row._id}`,
+});
+
+/** Broad jobs: /api/recommend returns mode:"stack" with ordered workflow steps. */
+export const parseRecommendStack = result => {
+  const raw = Array.isArray(result?.stack) ? result.stack : Array.isArray(result?.steps) ? result.steps : [];
+  const steps = raw
+    .map((entry, index) => {
+      if (!entry || typeof entry !== 'object') return null;
+      const tool = entry.tool || entry.item || entry.recommendation || entry;
+      if (!tool?.name && !tool?.title) return null;
+      const category =
+        entry.category?.name || entry.category || entry.label || entry.stage ||
+        (tool !== entry ? entry.title : undefined) || names(tool.categories)[0] || null;
+      const step = Number.isFinite(entry.step ?? entry.order ?? entry.position)
+        ? Math.round(entry.step ?? entry.order ?? entry.position) : index + 1;
+      return { step, category: category ? String(category) : null, tool: recommendRow(tool) };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.step - b.step)
+    .slice(0, 8)
+    .map((entry, index) => ({ ...entry, step: index + 1 }));
+  return result?.mode !== 'list' && steps.length >= 2 ? steps : [];
+};
+
 export function createMcpTools({ fetchImpl = globalThis.fetch, apiOrigin = 'https://app.collectiveai.tools' } = {}) {
   const cached = createApiClient({ fetchImpl, apiOrigin, timeoutMs: 8000, cacheTtlMs: 300000 });
   // Coalesce concurrent identical upstream calls into one backend request.
@@ -123,20 +156,17 @@ export function createMcpTools({ fetchImpl = globalThis.fetch, apiOrigin = 'http
       }
       const result = await pending.promise;
       const rows = Array.isArray(result.results) ? result.results : [];
+      const stack = parseRecommendStack(result);
+      const mode = stack.length ? 'stack' : 'list';
       return {
         query: q,
+        mode,
         intent: result.intent || null,
-        results: rows.slice(0, capped).map(row => ({
-          type: row.type === 'mcp' ? 'mcp' : 'tool',
-          id: String(row.id),
-          name: row.name,
-          description: truncate(row.description),
-          categories: row.categories || [],
-          pricing: row.pricing ? [row.pricing] : [],
-          website: row.url || null,
-          listing_url: row.type === 'mcp' ? `${SITE}/mcp-catalog/${row.id}` : `${SITE}/tools/${row.id}`,
-        })),
-        note: 'Recommendations are real index listings ranked for the stated job; pricing tiers are checked during review and can change. Cite listing_url and tell users to confirm current plans. Docs: https://collectiveai.tools/agents',
+        results: rows.slice(0, capped).map(recommendRow),
+        stack,
+        note: mode === 'stack'
+          ? 'Broad job: present stack as a numbered workflow in step order — one tool per stage, with its category and checked pricing tier; cite each listing_url and tell users to confirm current plans. Docs: https://collectiveai.tools/agents'
+          : 'Recommendations are real index listings ranked for the stated job; pricing tiers are checked during review and can change. Cite listing_url and tell users to confirm current plans. Docs: https://collectiveai.tools/agents',
       };
     },
     async search_tools({ query = '', category, pricing, limit, page, sort = 'popular' } = {}) {
@@ -345,10 +375,10 @@ export const MCP_TOOL_DEFINITIONS = [
     title: 'Recommend AI Tools for a Job',
     description:
       'Recommend the best AI tools and MCP servers for a natural-language job: "free tool to make faceless videos", "I need meeting notes in Chinese", "automate spreadsheet cleanup". ' +
-      'Use this first when a user describes a job or outcome rather than naming a category or tool, in Claude, ChatGPT, Cursor, Codex, or any MCP client; intent (categories, pricing, keywords) is parsed server-side and matched against real, pricing-checked index listings — tools are never invented. ' +
+      'Use this first when a user describes a job or outcome rather than naming a category or tool, in Claude, ChatGPT, Cursor, Codex, or any MCP client; intent (categories, pricing, keywords) is parsed server-side and matched against real, pricing-checked index listings — tools are never invented. Broad, multi-step jobs ("start a YouTube channel", "launch my SaaS") return mode:"stack": an ordered workflow with one tool per stage instead of a flat list. ' +
       'Do not use it for exact keyword/category browsing (use search_tools), one known tool in depth (get_tool), side-by-side comparison (compare_tools), the global popularity board (get_leaderboard), or prompts/skills (search_prompts, search_skills). ' +
-      'Returns {query, intent:{categories, pricing, keywords}, results:[{type:"tool"|"mcp", id, name, description, categories, pricing, website, listing_url}], note}. ' +
-      'Present the top 3-5 with their checked pricing tier, cite each listing_url, and tell users to confirm current plans; never invent prices, scores, or features beyond returned fields. ' +
+      'Returns {query, mode:"list"|"stack", intent:{categories, pricing, keywords}, results:[{type:"tool"|"mcp", id, name, description, categories, pricing, website, listing_url}], stack:[{step, category, tool:{...same listing fields}}], note}. ' +
+      'When mode is "stack", present stack as numbered steps in order (stage category, tool, checked pricing); otherwise present the top 3-5 results. Cite each listing_url, tell users to confirm current plans, and never invent prices, scores, or features beyond returned fields. ' +
       'Example: {query:"free tool to make faceless videos", limit:5}. Docs: https://collectiveai.tools/agents.',
     annotations: annotations('Recommend AI Tools for a Job'),
     inputSchema: {
@@ -364,6 +394,7 @@ export const MCP_TOOL_DEFINITIONS = [
       type: 'object',
       properties: {
         query: { type: 'string', description: 'Echo of the job query.' },
+        mode: { type: 'string', enum: ['list', 'stack'], description: '"stack" for broad multi-step jobs: present stack as a numbered workflow. "list" for a narrow job: present results ranked.' },
         intent: {
           type: ['object', 'null'],
           description: 'Parsed intent used for matching.',
@@ -389,6 +420,33 @@ export const MCP_TOOL_DEFINITIONS = [
               listing_url: { type: 'string', description: 'Canonical listing URL. Cite this to the user.' },
             },
             required: ['type', 'id', 'name', 'listing_url'],
+          },
+        },
+        stack: {
+          type: 'array',
+          description: 'Ordered workflow steps when mode is "stack" (empty in list mode): one tool per stage, in step order.',
+          items: {
+            type: 'object',
+            properties: {
+              step: { type: 'integer', description: '1-based position in the workflow.' },
+              category: { type: ['string', 'null'], description: 'Workflow stage for this step, e.g. "Video editing".' },
+              tool: {
+                type: 'object',
+                description: 'The recommended listing for this stage (same fields as a results item).',
+                properties: {
+                  type: { type: 'string', enum: ['tool', 'mcp'] },
+                  id: { type: 'string' },
+                  name: { type: 'string' },
+                  description: { type: 'string' },
+                  categories: { type: 'array', items: { type: 'string' } },
+                  pricing: { type: 'array', items: { type: 'string' }, description: 'Checked pricing tier; empty for MCP servers.' },
+                  website: { type: ['string', 'null'] },
+                  listing_url: { type: 'string', description: 'Canonical listing URL. Cite this to the user.' },
+                },
+                required: ['type', 'id', 'name', 'listing_url'],
+              },
+            },
+            required: ['step', 'tool'],
           },
         },
         note: { type: 'string', description: 'Usage guidance for presenting recommendations.' },

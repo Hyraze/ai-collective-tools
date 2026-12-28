@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { fetchRecommendations, parseRecommendations, searchKeywords } from './recommend';
+import { fetchRecommendations, fetchRecommendResult, parseRecommendations, parseRecommendResult, searchKeywords } from './recommend';
 
 const fetchMock = vi.mocked(global.fetch);
 const json = (body: unknown, ok = true, status = ok ? 200 : 404) =>
@@ -20,6 +20,47 @@ describe('parseRecommendations', () => {
     expect(items.map((i) => i.title)).toEqual(['Alpha', 'Beta']);
     expect(items[0]).toMatchObject({ pricing: 'Free', href: '/tools/a', reason: 'fits' });
     expect(items[1]).toMatchObject({ pricing: 'Freemium', href: '/tools/b' });
+  });
+});
+
+describe('parseRecommendResult stack mode', () => {
+  it('parses ordered steps with category + nested/flat tools and pricing', () => {
+    const result = parseRecommendResult({
+      mode: 'stack',
+      results: [{ id: 'r1', name: 'Ranked', pricing: 'free', categories: ['video'] }],
+      stack: [
+        { step: 2, category: 'Video editing', tool: { id: 'b', name: 'Editor', description: 'Cut', pricing: 'freemium' } },
+        { step: 1, label: 'Script writing', id: 'a', name: 'Writer', description: 'Write', pricing: 'free', categories: ['writing'] },
+        { step: 3, category: 'Voice', type: 'mcp', id: 'm1', name: 'Voice MCP', description: 'Speak' },
+        { step: 4, category: 'Broken' },
+      ],
+    });
+    expect(result.mode).toBe('stack');
+    expect(result.stack.map((s) => [s.step, s.category, s.item.title, s.item.pricing])).toEqual([
+      [1, 'Script writing', 'Writer', 'free'],
+      [2, 'Video editing', 'Editor', 'freemium'],
+      [3, 'Voice', 'Voice MCP', undefined],
+    ]);
+    expect(result.stack[2].item.href).toBe('/mcp-catalog/m1');
+    expect(result.items[0].title).toBe('Ranked');
+  });
+
+  it('degrades to list when stack is missing, single-step, or mode=list', () => {
+    const row = { id: 'a', name: 'Alpha', pricing: 'free' };
+    expect(parseRecommendResult({ results: [row] })).toMatchObject({ mode: 'list', stack: [] });
+    expect(parseRecommendResult({ mode: 'stack', results: [row], stack: [{ category: 'X', tool: row }] }).mode).toBe('list');
+    expect(parseRecommendResult({ mode: 'list', results: [row], stack: [{ tool: row }, { tool: { id: 'b', name: 'Beta' } }] }).mode).toBe('list');
+  });
+
+  it('fetchRecommendResult keeps every stack step beyond the list limit', async () => {
+    fetchMock.mockResolvedValue(json({
+      mode: 'stack',
+      stack: [1, 2, 3, 4].map((n) => ({ step: n, category: `Stage ${n}`, tool: { id: `t${n}`, name: `Tool ${n}`, pricing: 'free' } })),
+    }));
+    const result = await fetchRecommendResult('start a channel', 'en', 3);
+    expect(result.mode).toBe('stack');
+    expect(result.stack).toHaveLength(4);
+    expect(result.items).toHaveLength(3);
   });
 });
 

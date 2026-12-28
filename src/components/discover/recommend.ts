@@ -21,6 +21,22 @@ export interface Recommendation extends DiscoverItem {
   reason?: string;
 }
 
+/** Broad jobs come back as an ordered workflow ("stack"); narrow ones as a ranked list. */
+export type RecommendMode = 'list' | 'stack';
+
+export interface StackStep {
+  step: number;
+  /** Workflow stage for this step, e.g. "Video editing" (falls back to the tool's category). */
+  category?: string;
+  item: Recommendation;
+}
+
+export interface RecommendResult {
+  mode: RecommendMode;
+  items: Recommendation[];
+  stack: StackStep[];
+}
+
 type Raw = Record<string, unknown>;
 
 const asRecord = (value: unknown): Raw | null =>
@@ -54,10 +70,17 @@ export function adaptRecommendation(raw: unknown): Recommendation | null {
     pricingName(row.pricing) ?? pricingName(row.pricingTier) ?? pricingName(outer.pricing);
   const categories = Array.isArray(row.categories) ? row.categories : [];
   const category =
-    str(asRecord(categories[0])?.name) ?? str(row.category) ?? str(outer.category);
+    str(categories[0]) ??
+    str(asRecord(categories[0])?.name) ??
+    str(row.category) ??
+    str(asRecord(row.category)?.name) ??
+    str(outer.category) ??
+    str(asRecord(outer.category)?.name);
   const href =
     str(row.href) ??
-    (str(row._id) || str(row.id) ? `/tools/${encodeURIComponent(str(row._id) ?? str(row.id) ?? id)}` : undefined) ??
+    (str(row._id) || str(row.id)
+      ? `/${row.type === 'mcp' || outer.type === 'mcp' ? 'mcp-catalog' : 'tools'}/${encodeURIComponent(str(row._id) ?? str(row.id) ?? id)}`
+      : undefined) ??
     str(row.url) ??
     str(row.website) ??
     '/tools';
@@ -92,6 +115,51 @@ export function parseRecommendations(payload: unknown): Recommendation[] {
       seen.add(item.id);
       return true;
     });
+}
+
+function adaptStackStep(raw: unknown, index: number): StackStep | null {
+  const outer = asRecord(raw);
+  if (!outer) return null;
+  const item = adaptRecommendation(outer);
+  if (!item) return null;
+  const nested = asRecord(outer.tool) ?? asRecord(outer.item) ?? asRecord(outer.recommendation);
+  const stepValue = outer.step ?? outer.order ?? outer.position;
+  const step = typeof stepValue === 'number' && stepValue > 0 ? Math.round(stepValue) : index + 1;
+  const category =
+    str(outer.category) ??
+    str(asRecord(outer.category)?.name) ??
+    // A label/title only names the stage when the tool itself is nested;
+    // in a flat row it is the tool's own title.
+    (nested ? (str(outer.label) ?? str(outer.stage) ?? str(outer.title)) : str(outer.label) ?? str(outer.stage)) ??
+    item.category;
+  return { step, category, item: { ...item, category: category ?? item.category, meta: category ?? item.meta } };
+}
+
+/**
+ * Parse a /recommend payload including stack mode:
+ * { mode: 'stack', stack: [{ step, category, tool: {...} }], results: [...] }
+ * (also accepts `steps`, flat tool rows, and a nested data envelope).
+ * A stack with fewer than two usable steps degrades to the normal list.
+ */
+export function parseRecommendResult(payload: unknown): RecommendResult {
+  const record = asRecord(payload);
+  const inner = asRecord(record?.data);
+  const rawStack = record?.stack ?? record?.steps ?? inner?.stack ?? inner?.steps;
+  const stack = (Array.isArray(rawStack) ? rawStack : [])
+    .map(adaptStackStep)
+    .filter((step): step is StackStep => step !== null)
+    .sort((a, b) => a.step - b.step)
+    .slice(0, 8)
+    .map((step, index) => ({ ...step, step: index + 1 }));
+  const items = parseRecommendations(payload);
+  const declared = str(record?.mode) ?? str(inner?.mode);
+  const mode: RecommendMode =
+    stack.length >= 2 && declared !== 'list' ? 'stack' : 'list';
+  return {
+    mode,
+    items: items.length ? items : stack.map((step) => step.item),
+    stack: mode === 'stack' ? stack : [],
+  };
 }
 
 const STOPWORDS = new Set([
@@ -150,12 +218,12 @@ async function searchFallback(
   return found;
 }
 
-export async function fetchRecommendations(
+export async function fetchRecommendResult(
   query: string,
   locale: string,
   limit = 3,
   signal?: AbortSignal,
-): Promise<Recommendation[]> {
+): Promise<RecommendResult> {
   try {
     const res = await fetch(`${API_BASE_URL}/recommend`, {
       method: 'POST',
@@ -164,12 +232,23 @@ export async function fetchRecommendations(
       signal,
     });
     if (res.ok) {
-      const items = parseRecommendations(await res.json().catch(() => null)).slice(0, limit);
-      if (items.length) return items;
+      const result = parseRecommendResult(await res.json().catch(() => null));
+      // Stack steps are a workflow, not a top-N list: keep every step.
+      if (result.mode === 'stack') return { ...result, items: result.items.slice(0, limit) };
+      if (result.items.length) return { ...result, items: result.items.slice(0, limit) };
     }
     // 404 (endpoint not live yet) or any other failure: existing search.
   } catch (error) {
     if (signal?.aborted) throw error;
   }
-  return searchFallback(query, limit, signal);
+  return { mode: 'list', items: await searchFallback(query, limit, signal), stack: [] };
+}
+
+export async function fetchRecommendations(
+  query: string,
+  locale: string,
+  limit = 3,
+  signal?: AbortSignal,
+): Promise<Recommendation[]> {
+  return (await fetchRecommendResult(query, locale, limit, signal)).items;
 }

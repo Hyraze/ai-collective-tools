@@ -81,6 +81,27 @@ describe('SearchHomeHero', () => {
     expect(captureEvent).toHaveBeenCalledWith('results_shown', expect.objectContaining({ result_count: 1 }));
   });
 
+  it('broad ask renders a numbered stack timeline with category + pricing', async () => {
+    fetchMock.mockResolvedValue(json({
+      mode: 'stack',
+      results: [],
+      stack: [
+        { step: 1, category: 'Script writing', tool: { id: 'a', name: 'Writer', description: 'Scripts.', pricing: 'free' } },
+        { step: 2, category: 'Video editing', tool: { id: 'b', name: 'Editor', description: 'Cuts.', pricing: 'freemium' } },
+      ],
+    }));
+    const { container } = renderHero();
+    await userEvent.type(screen.getByLabelText('What do you want to do?'), 'start a youtube channel{Enter}');
+    expect(await screen.findByText('Your stack, step by step')).toBeInTheDocument();
+    const stack = container.querySelector('[data-ask-stack]');
+    expect(stack?.textContent).toContain('Script writing');
+    expect(stack?.textContent).toContain('Video editing');
+    expect(screen.getByText('Writer')).toBeInTheDocument();
+    expect(screen.getByText('Editor')).toBeInTheDocument();
+    expect(stack?.querySelectorAll('li')).toHaveLength(2);
+    expect(stack?.textContent).toMatch(/1[\s\S]*2/);
+  });
+
   it('typed ask falls back to search when recommend is not live (404)', async () => {
     fetchMock.mockImplementation(async (url) => {
       const u = String(url);

@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { useLocale } from '@/lib/i18n';
 import { ListingLogo } from '@/components/listing/ListingLogo';
 import { PricingBadge } from '@/components/listing/PricingBadge';
-import { fetchRecommendations, type Recommendation } from './recommend';
+import { fetchRecommendResult, type RecommendResult } from './recommend';
 import { captureEvent } from '@/lib/analytics';
 
 /**
@@ -30,17 +30,17 @@ const INTENTS = [
 
 
 const ASK_LOCAL: Record<string, Record<string,string>> = {
-  en:{sub:'Ask like you’d ask your geeky friend.',aA:'Your agent is smart.',aB:'Make it',aC:'accurate.',agentSub:'Connect Collective MCP to your agent.',copy:'Copy prompt',copied:'Copied'},
-  es:{sub:'Pregunta como a tu amigo geek.',aA:'Tu agente es listo.',aB:'Hazlo',aC:'preciso.',agentSub:'Conecta Collective MCP a tu agente.',copy:'Copiar prompt',copied:'Copiado'},
-  hi:{sub:'अपने गीकी दोस्त से पूछने जैसा पूछें।',aA:'आपका एजेंट स्मार्ट है।',aB:'उसे',aC:'सटीक बनाएं।',agentSub:'Collective MCP को अपने एजेंट से जोड़ें।',copy:'प्रॉम्प्ट कॉपी करें',copied:'कॉपी हो गया'},
-  zh:{sub:'像问你的极客朋友一样问。',aA:'你的智能体很聪明。',aB:'让它',aC:'更准确。',agentSub:'将 Collective MCP 连接到你的智能体。',copy:'复制提示词',copied:'已复制'},
-  ja:{sub:'ギークな友だちに聞くように聞いてください。',aA:'あなたのエージェントは賢い。',aB:'正確に',aC:'しましょう。',agentSub:'Collective MCPをエージェントに接続。',copy:'プロンプトをコピー',copied:'コピーしました'},
+  en:{sub:'Ask like you’d ask your geeky friend.',aA:'Your agent is smart.',aB:'Make it',aC:'accurate.',agentSub:'Connect Collective MCP to your agent.',copy:'Copy prompt',copied:'Copied',stack:'Your stack, step by step'},
+  es:{sub:'Pregunta como a tu amigo geek.',aA:'Tu agente es listo.',aB:'Hazlo',aC:'preciso.',agentSub:'Conecta Collective MCP a tu agente.',copy:'Copiar prompt',copied:'Copiado',stack:'Tu stack, paso a paso'},
+  hi:{sub:'अपने गीकी दोस्त से पूछने जैसा पूछें।',aA:'आपका एजेंट स्मार्ट है।',aB:'उसे',aC:'सटीक बनाएं।',agentSub:'Collective MCP को अपने एजेंट से जोड़ें।',copy:'प्रॉम्प्ट कॉपी करें',copied:'कॉपी हो गया',stack:'आपका स्टैक, चरण दर चरण'},
+  zh:{sub:'像问你的极客朋友一样问。',aA:'你的智能体很聪明。',aB:'让它',aC:'更准确。',agentSub:'将 Collective MCP 连接到你的智能体。',copy:'复制提示词',copied:'已复制',stack:'你的工具栈，一步一步来'},
+  ja:{sub:'ギークな友だちに聞くように聞いてください。',aA:'あなたのエージェントは賢い。',aB:'正確に',aC:'しましょう。',agentSub:'Collective MCPをエージェントに接続。',copy:'プロンプトをコピー',copied:'コピーしました',stack:'あなたのスタックを順番に'},
 };
 
 type AskState =
   | { status: 'idle' }
   | { status: 'thinking'; query: string }
-  | { status: 'done'; query: string; items: Recommendation[] };
+  | ({ status: 'done'; query: string } & RecommendResult);
 
 const reducedMotion = () =>
   typeof window !== 'undefined' &&
@@ -183,12 +183,13 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
       const controller = new AbortController();
       requestRef.current = controller;
       try {
-        const items = await fetchRecommendations(query, locale, 3, controller.signal);
+        const result = await fetchRecommendResult(query, locale, 3, controller.signal);
         if (controller.signal.aborted) return;
-        setAsk({ status: 'done', query, items });
-        void captureEvent('results_shown', { source: intentKey ? 'chip' : 'typed', intent: intentKey ?? null, locale, result_count: items.length, categories: [...new Set(items.map(i=>i.category).filter(Boolean))] });
+        setAsk({ status: 'done', query, ...result });
+        const shown = result.mode === 'stack' ? result.stack.map((step) => step.item) : result.items;
+        void captureEvent('results_shown', { source: intentKey ? 'chip' : 'typed', intent: intentKey ?? null, locale, mode: result.mode, result_count: shown.length, categories: [...new Set(shown.map(i=>i.category).filter(Boolean))] });
       } catch {
-        if (!controller.signal.aborted) { setAsk({ status: 'done', query, items: [] }); void captureEvent('results_shown', { source: intentKey ? 'chip' : 'typed', intent: intentKey ?? null, locale, result_count: 0, error: true }); }
+        if (!controller.signal.aborted) { setAsk({ status: 'done', query, mode: 'list', items: [], stack: [] }); void captureEvent('results_shown', { source: intentKey ? 'chip' : 'typed', intent: intentKey ?? null, locale, result_count: 0, error: true }); }
       }
     },
     [locale],
@@ -386,9 +387,40 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
           className="mt-7 w-[min(700px,100%)] overflow-hidden rounded-[26px] border border-black/10 bg-white text-left shadow-[0_24px_60px_rgba(0,0,0,0.12)] dark:border-white/10 dark:bg-[#171716] dark:shadow-[0_24px_70px_rgba(0,0,0,0.55)]"
         >
           <h2 className="px-5 pb-2 pt-4 text-xs font-bold uppercase tracking-[0.09em] text-zinc-500 dark:text-zinc-500">
-            {t('askTop', { query: ask.query })}
+            {ask.mode === 'stack' ? L.stack : t('askTop', { query: ask.query })}
           </h2>
-          {ask.items.length === 0 ? (
+          {ask.mode === 'stack' && ask.stack.length >= 2 ? (
+            <ol data-ask-stack className="relative px-4 pb-2 pt-1 sm:px-5">
+              {ask.stack.map(({ step, category, item }, index) => (
+                <li key={`${step}-${item.id}`} data-ask-result className="relative flex gap-3.5 pb-5 last:pb-3">
+                  {index < ask.stack.length - 1 && (
+                    <span aria-hidden="true" className="absolute bottom-0 left-[15px] top-9 w-px bg-amber-500/35" />
+                  )}
+                  <span aria-hidden="true" className="z-10 grid h-8 w-8 flex-none place-items-center rounded-full bg-amber-500 text-sm font-bold text-[#1a1200]">
+                    {step}
+                  </span>
+                  <Link to={item.href} className="group min-w-0 flex-1 rounded-2xl px-2 py-0.5 transition-colors hover:bg-black/[0.03] dark:hover:bg-white/[0.04]">
+                    {category && (
+                      <span className="block text-[11px] font-bold uppercase tracking-[0.09em] text-amber-700 dark:text-amber-400">{category}</span>
+                    )}
+                    <span className="mt-1 flex items-center gap-3">
+                      <ListingLogo title={item.title} logoUrl={item.logoUrl} url={item.externalUrl} className="h-10 w-10 flex-none rounded-xl text-[15px]" />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-center gap-2">
+                          <PricingBadge pricing={item.pricing} className="rounded-full px-2 py-[3px] text-[10.5px]" />
+                          <span className="text-base font-semibold text-zinc-950 dark:text-zinc-50">{item.title}</span>
+                        </span>
+                        <span className="mt-0.5 line-clamp-2 block text-sm leading-snug text-zinc-600 dark:text-zinc-400">
+                          {item.reason ?? item.subtitle}
+                        </span>
+                      </span>
+                      <span aria-hidden="true" className="flex-none text-lg text-zinc-400">›</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          ) : ask.items.length === 0 ? (
             <p className="px-5 pb-5 pt-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{t('askEmpty')}</p>
           ) : (
             <ul>

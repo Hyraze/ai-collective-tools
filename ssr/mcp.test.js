@@ -130,11 +130,43 @@ describe('Collective MCP function', () => {
     expect((await call('search_prompts', { query: 'summarize', source: 'fabric' })).results[0].title).toBe('Summarize');
     expect((await call('search_skills', { query: 'review' })).results[0].install_command).toBe('npx skill');
     const rec = await call('recommend_tools', { query: 'make videos', limit: 5 });
+    expect(rec.mode).toBe('list');
+    expect(rec.stack).toEqual([]);
     expect(rec.intent.categories).toEqual(['video']);
     expect(rec.results[0]).toMatchObject({ type: 'tool', pricing: ['free'] });
     expect(rec.results[0].listing_url).toBe(`https://collectiveai.tools/tools/${'a'.repeat(24)}`);
     expect(rec.results[1].listing_url).toBe('https://collectiveai.tools/mcp-catalog/pg-mcp');
     expect((await call('recommend_tools', {})).error).toMatch(/query/);
     expect((await call('nope', {})).error).toMatch(/Unknown tool/);
+  });
+});
+
+describe('recommend_tools stack mode', () => {
+  it('passes through ordered stack steps and declares them in the schema', async () => {
+    const fetchImpl = vi.fn(async () => ({
+      ok: true, status: 200,
+      json: async () => ({
+        mode: 'stack',
+        intent: { categories: [], pricing: [], keywords: ['channel'] },
+        results: [{ type: 'tool', id: 'r1', name: 'Ranked', pricing: 'free', categories: ['video'] }],
+        stack: [
+          { step: 2, category: 'Video editing', tool: { type: 'tool', id: 'b', name: 'Editor', url: 'https://e.example', description: 'Cut', pricing: 'freemium', categories: ['video'] } },
+          { step: 1, label: 'Script writing', id: 'a', name: 'Writer', description: 'Write', pricing: 'free', categories: ['writing'] },
+        ],
+      }),
+    }));
+    const handler = createMcpHandler({ fetchImpl });
+    const rec = (await rpc(handler, 'tools/call', { name: 'recommend_tools', arguments: { query: 'start a youtube channel' } })).json.result.structuredContent;
+    expect(rec.mode).toBe('stack');
+    expect(rec.stack.map(s => [s.step, s.category, s.tool.name, s.tool.pricing])).toEqual([
+      [1, 'Script writing', 'Writer', ['free']],
+      [2, 'Video editing', 'Editor', ['freemium']],
+    ]);
+    expect(rec.stack[0].tool.listing_url).toBe('https://collectiveai.tools/tools/a');
+    expect(rec.note).toMatch(/numbered workflow/);
+    const def = MCP_TOOL_DEFINITIONS.find(t => t.name === 'recommend_tools');
+    expect(def.description).toMatch(/stack/);
+    expect(def.outputSchema.properties.mode.enum).toEqual(['list', 'stack']);
+    expect(def.outputSchema.properties.stack.items.properties.tool.required).toContain('listing_url');
   });
 });
