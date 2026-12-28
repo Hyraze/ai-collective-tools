@@ -7,6 +7,7 @@ import AgentsPage, {
   MCP_ENDPOINT,
   MCP_REGISTRY_NAME,
   MCP_TOOLS,
+  RECOMMEND_ENDPOINT,
 } from './AgentsPage';
 
 afterEach(() => cleanup());
@@ -27,6 +28,10 @@ describe('AgentsPage', () => {
     for (const [name] of MCP_TOOLS)
       expect(document.body.textContent).toContain(name);
     expect(document.body.textContent).toContain('Never invent scores');
+    expect(RECOMMEND_ENDPOINT).toBe('https://collectiveai.tools/api/recommend');
+    expect(document.body.textContent).toContain('$0 free public API');
+    expect(document.body.textContent).toContain('no Origin header needed');
+    expect(document.body.textContent).toContain('curl -s https://collectiveai.tools/api/recommend');
   });
 
   it('shows the official registry name and Glama link with badge fallback', () => {

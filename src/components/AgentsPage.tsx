@@ -13,6 +13,7 @@ import { useLocale } from '../lib/i18n';
 import { pageMeta } from '../../ssr/i18n.mjs';
 
 export const MCP_ENDPOINT = `${SITE}/mcp`;
+export const RECOMMEND_ENDPOINT = `${SITE}/api/recommend`;
 export const MCP_REGISTRY_NAME = 'io.github.hanishrao/collective-ai-tools';
 export const GLAMA_CONNECTOR_URL = `https://glama.ai/mcp/connectors/${MCP_REGISTRY_NAME}`;
 export const GLAMA_BADGE_URL = `${GLAMA_CONNECTOR_URL}/badges/score.svg`;
@@ -191,6 +192,16 @@ export default function AgentsPage() {
           <li>{t('citationRule3')}</li>
           <li>{t('citationRule4')}</li>
         </ul>
+
+        <h2 className='mt-12 text-2xl font-black tracking-tight'>{t('agentsFreeApiHeading')}</h2>
+        <p className='mt-4 leading-relaxed text-zinc-600 dark:text-zinc-300'>{t('agentsFreeApiText')}</p>
+        <div className='mt-4'>
+          <CopyBlock
+            title='POST /api/recommend'
+            noteKey='agentsFreeApiNote'
+            code={`curl -s ${RECOMMEND_ENDPOINT} \\\n  -H 'content-type: application/json' \\\n  -d '{"query":"free tool to make faceless videos"}'`}
+          />
+        </div>
 
         <h2 className='mt-12 text-2xl font-black tracking-tight'>{t('agentsApiHeading')}</h2>
         <ul className='mt-4 list-disc space-y-2 pl-6 leading-relaxed text-zinc-600 marker:text-amber-500 dark:text-zinc-300'>
