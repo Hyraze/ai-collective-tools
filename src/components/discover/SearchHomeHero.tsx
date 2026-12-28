@@ -1,0 +1,425 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowUp, ChevronDown, Plus } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { useLocale } from '@/lib/i18n';
+import { ListingLogo } from '@/components/listing/ListingLogo';
+import { PricingBadge } from '@/components/listing/PricingBadge';
+import { fetchRecommendations, type Recommendation } from './recommend';
+
+/**
+ * V5 search-first homepage hero (per approved mock): first screen is the
+ * cat (blink only — no tail, no wave, no Hi bubble), headline, a chat
+ * composer and intent chips. Asking shows top matches with pricing
+ * badges first and docks the composer to the bottom for follow-ups.
+ * Latest additions and every existing section live below, unchanged.
+ *
+ * Motion is anime.js, loaded lazily on the client so SSR/SEO markup is
+ * plain HTML; prefers-reduced-motion skips every animation.
+ */
+
+const INTENTS = [
+  { labelKey: 'intentVideo', queryKey: 'askQueryVideo' },
+  { labelKey: 'intentCode', queryKey: 'askQueryCode' },
+  { labelKey: 'intentWrite', queryKey: 'askQueryWrite' },
+  { labelKey: 'intentAutomate', queryKey: 'askQueryAutomate' },
+  { labelKey: 'intentDesign', queryKey: 'askQueryDesign' },
+  { labelKey: 'intentVoice', queryKey: 'askQueryVoice' },
+] as const;
+
+type AskState =
+  | { status: 'idle' }
+  | { status: 'thinking'; query: string }
+  | { status: 'done'; query: string; items: Recommendation[] };
+
+const reducedMotion = () =>
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+type Anime = typeof import('animejs');
+
+export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string }) {
+  const { locale, t } = useLocale();
+  const [value, setValue] = useState(initialQuery);
+  const [placeholderIndex, setPlaceholderIndex] = useState(0);
+  const [activeIntent, setActiveIntent] = useState<string | null>(null);
+  const [ask, setAsk] = useState<AskState>({ status: 'idle' });
+  const rootRef = useRef<HTMLElement>(null);
+  const composerRef = useRef<HTMLFormElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const animeRef = useRef<Anime | null>(null);
+  const requestRef = useRef<AbortController | null>(null);
+  const docked = ask.status === 'done';
+
+  const placeholders = INTENTS.map((intent) => `${t(intent.queryKey)}…`);
+
+  // Entrance + blink. Blink is the cat's only motion on this screen.
+  useEffect(() => {
+    if (reducedMotion()) return;
+    let cancelled = false;
+    let blinkTimer: number | undefined;
+    void import('animejs').then((anime) => {
+      if (cancelled || !rootRef.current) return;
+      animeRef.current = anime;
+      const root = rootRef.current;
+      anime.animate(root.querySelectorAll('[data-ask-rise]'), {
+        opacity: [0, 1],
+        translateY: [16, 0],
+        duration: 650,
+        delay: anime.stagger(110, { start: 120 }),
+        ease: 'outCubic',
+      });
+      anime.animate(root.querySelectorAll('[data-ask-chip]'), {
+        opacity: [0, 1],
+        translateY: [14, 0],
+        scale: [0.94, 1],
+        duration: 520,
+        delay: anime.stagger(65, { start: 520 }),
+        ease: 'outBack(1.6)',
+      });
+      const cue = root.querySelector('[data-ask-cue]');
+      if (cue) {
+        anime.animate(cue, {
+          translateY: [0, 5],
+          duration: 1000,
+          alternate: true,
+          loop: true,
+          ease: 'inOutSine',
+        });
+      }
+      const lids = root.querySelectorAll('[data-ask-lid]');
+      const blink = () => {
+        if (cancelled) return;
+        anime.animate(lids, {
+          scaleY: [0, 1, 0],
+          duration: 240,
+          ease: 'inOutQuad',
+          onComplete: () => {
+            blinkTimer = window.setTimeout(blink, 2400 + Math.random() * 2600);
+          },
+        });
+      };
+      blinkTimer = window.setTimeout(blink, 1600);
+    });
+    return () => {
+      cancelled = true;
+      window.clearTimeout(blinkTimer);
+    };
+  }, []);
+
+  // Rotate the example prompt while the composer is untouched.
+  useEffect(() => {
+    if (reducedMotion() || docked) return;
+    const timer = window.setInterval(() => {
+      if (document.activeElement === textareaRef.current) return;
+      setPlaceholderIndex((index) => (index + 1) % INTENTS.length);
+    }, 3400);
+    return () => window.clearInterval(timer);
+  }, [docked]);
+
+  // Auto-grow the textarea like a chat composer (max ~4 lines).
+  useEffect(() => {
+    const node = textareaRef.current;
+    if (!node) return;
+    node.style.height = 'auto';
+    node.style.height = `${Math.min(node.scrollHeight, 120)}px`;
+  }, [value]);
+
+  // Results entrance + composer dock slide.
+  useEffect(() => {
+    const anime = animeRef.current;
+    if (!docked || !anime || reducedMotion() || !rootRef.current) return;
+    anime.animate(rootRef.current.querySelectorAll('[data-ask-result]'), {
+      opacity: [0, 1],
+      translateX: [26, 0],
+      duration: 520,
+      delay: anime.stagger(90, { start: 80 }),
+      ease: 'outCubic',
+    });
+    if (composerRef.current) {
+      anime.animate(composerRef.current, {
+        translateY: [26, 0],
+        opacity: [0.4, 1],
+        duration: 520,
+        ease: 'outCubic',
+      });
+    }
+  }, [ask, docked]);
+
+  const runAsk = useCallback(
+    async (rawQuery: string, intentKey?: string) => {
+      const query = rawQuery.trim();
+      if (!query) return;
+      setValue(query);
+      setActiveIntent(intentKey ?? null);
+      setAsk({ status: 'thinking', query });
+      requestRef.current?.abort();
+      const controller = new AbortController();
+      requestRef.current = controller;
+      try {
+        const items = await fetchRecommendations(query, locale, 3, controller.signal);
+        if (controller.signal.aborted) return;
+        setAsk({ status: 'done', query, items });
+      } catch {
+        if (!controller.signal.aborted) setAsk({ status: 'done', query, items: [] });
+      }
+    },
+    [locale],
+  );
+
+  const onSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    void runAsk(value);
+  };
+
+  const onComposerFocus = (focused: boolean) => {
+    const anime = animeRef.current;
+    if (!anime || !composerRef.current || reducedMotion()) return;
+    anime.animate(composerRef.current, {
+      scale: focused ? 1.018 : 1,
+      translateY: focused ? -3 : 0,
+      duration: focused ? 420 : 300,
+      ease: focused ? 'outElastic(1, .65)' : 'outCubic',
+    });
+  };
+
+  const ready = value.trim().length > 0;
+
+  return (
+    <section
+      ref={rootRef}
+      aria-labelledby="ask-title"
+      className={cn(
+        'relative flex flex-col items-center text-center',
+        'bg-[radial-gradient(560px_360px_at_50%_16%,rgba(245,166,35,0.20),transparent_65%)]',
+        docked
+          ? 'justify-start px-5 pb-44 pt-8 sm:pt-10'
+          : 'min-h-[calc(100svh-4rem)] justify-center px-5 pb-16 pt-6 sm:pb-24 sm:pt-10',
+      )}
+    >
+      {/* Cat: blink only. No tail, no wave, no Hi bubble on this screen. */}
+      <div
+        data-ask-rise
+        aria-hidden="true"
+        className={cn('relative grid place-items-end', docked ? 'w-32' : 'w-40 sm:w-48')}
+      >
+        <img
+          src="/mascot/head.webp"
+          alt=""
+          width={176}
+          height={105}
+          className={cn(
+            'block h-auto w-full rounded-[32px] drop-shadow-[0_18px_34px_rgba(0,0,0,0.35)]',
+            docked && 'rounded-[22px]',
+          )}
+        />
+        <span
+          data-ask-lid
+          className="absolute left-[27.5%] top-[63%] h-[11%] w-[17%] origin-top scale-y-0 rounded-b-full bg-[#14142a]"
+        />
+        <span
+          data-ask-lid
+          className="absolute right-[26%] top-[63%] h-[11%] w-[17%] origin-top scale-y-0 rounded-b-full bg-[#14142a]"
+        />
+      </div>
+
+      <h1
+        id="ask-title"
+        data-ask-rise
+        className={cn(
+          'mt-5 max-w-3xl sm:mt-6 font-bold leading-[1.04] tracking-[-0.035em] text-zinc-950 dark:text-zinc-50',
+          docked ? 'text-3xl sm:text-[2.6rem]' : 'text-[2.35rem] sm:text-6xl lg:text-[4.25rem]',
+        )}
+      >
+        {t('askTitleA')}
+        <br />
+        {t('askTitleB')} <span className="text-amber-600 dark:text-amber-400">{t('askTitleC')}</span>
+      </h1>
+
+      {!docked && (
+        <p
+          data-ask-rise
+          className="mt-4 max-w-xl text-[17px] leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-xl"
+        >
+          {t('askSub')}{' '}
+          <strong className="font-semibold text-zinc-950 dark:text-zinc-50">{t('askSubStrong')}</strong>
+        </p>
+      )}
+
+      <div
+        className={cn(
+          docked
+            ? 'fixed inset-x-0 bottom-[calc(0.875rem+env(safe-area-inset-bottom))] z-40 mx-auto w-[min(700px,calc(100%-1.75rem))]'
+            : 'mt-9 w-[min(700px,100%)]',
+        )}
+      >
+        <form
+          ref={composerRef}
+          role="search"
+          onSubmit={onSubmit}
+          className="rounded-[28px] border border-black/10 bg-white p-3.5 pb-2.5 text-left shadow-[0_24px_60px_rgba(0,0,0,0.12)] transition-[border-color,box-shadow] focus-within:border-amber-500/70 focus-within:shadow-[0_0_0_4px_rgba(245,166,35,0.15),0_24px_60px_rgba(0,0,0,0.12)] dark:border-white/10 dark:bg-[#171716] dark:shadow-[0_24px_70px_rgba(0,0,0,0.55)]"
+        >
+          <label htmlFor="ask-input" className="sr-only">
+            {t('askLabel')}
+          </label>
+          <textarea
+            id="ask-input"
+            ref={textareaRef}
+            data-global-search
+            rows={1}
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            onFocus={() => onComposerFocus(true)}
+            onBlur={() => onComposerFocus(false)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                event.currentTarget.form?.requestSubmit();
+              }
+            }}
+            placeholder={placeholders[placeholderIndex]}
+            autoComplete="off"
+            className="max-h-[120px] w-full resize-none bg-transparent px-2 pb-0.5 pt-1 text-base leading-relaxed text-zinc-950 outline-none placeholder:text-zinc-400 dark:text-zinc-50 dark:placeholder:text-zinc-500 sm:text-[17px]"
+          />
+          <div className="mt-2 flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="grid h-10 w-10 flex-none place-items-center rounded-full border border-black/10 bg-black/[0.04] text-zinc-500 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-400"
+            >
+              <Plus className="h-[18px] w-[18px]" />
+            </span>
+            <span className="flex min-h-10 flex-none items-center gap-2 rounded-full border border-black/10 bg-black/[0.04] px-3 py-2 text-xs font-semibold text-zinc-600 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-300 sm:text-[12.5px]">
+              <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-emerald-400" />
+              {t('askPricingChecked')}
+            </span>
+            <span className="flex-1" />
+            <button
+              type="submit"
+              aria-label={t('askSend')}
+              disabled={!ready || ask.status === 'thinking'}
+              className={cn(
+                'grid h-11 w-11 flex-none place-items-center rounded-full transition-colors',
+                ready
+                  ? 'bg-amber-500 text-[#1a1200] hover:bg-amber-400'
+                  : 'bg-black/[0.04] text-zinc-400 dark:bg-white/[0.05] dark:text-zinc-500',
+              )}
+            >
+              <ArrowUp className="h-[18px] w-[18px]" strokeWidth={2.6} />
+            </button>
+          </div>
+        </form>
+        {!docked && <p className="mt-3 text-center text-[12.5px] text-zinc-500 dark:text-zinc-500">{t('askHint')}</p>}
+      </div>
+
+      {!docked && (
+        <div className="mt-4 flex max-w-[700px] flex-wrap justify-center gap-2 sm:mt-5">
+          {INTENTS.map((intent) => (
+            <button
+              key={intent.labelKey}
+              type="button"
+              data-ask-chip
+              aria-pressed={activeIntent === intent.labelKey}
+              onClick={() => void runAsk(t(intent.queryKey), intent.labelKey)}
+              className={cn(
+                'min-h-11 rounded-full border px-4 py-2.5 text-sm font-medium transition-colors',
+                activeIntent === intent.labelKey
+                  ? 'border-amber-500/60 bg-amber-500/15 text-zinc-950 dark:text-zinc-50'
+                  : 'border-black/10 bg-black/[0.04] text-zinc-600 hover:border-amber-500/50 hover:bg-amber-500/10 hover:text-zinc-950 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-300 dark:hover:text-zinc-50',
+              )}
+            >
+              {t(intent.labelKey)}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {ask.status === 'thinking' && (
+        <p role="status" className="mt-7 flex items-center gap-2.5 text-[14.5px] text-zinc-600 dark:text-zinc-400">
+          <img src="/mascot/head.webp" alt="" width={34} height={20} className="h-auto w-[34px] rounded-[9px]" />
+          {t('askThinking')}
+          <span aria-hidden="true" className="flex gap-1">
+            {[0, 1, 2].map((dot) => (
+              <span
+                key={dot}
+                className="h-[7px] w-[7px] animate-bounce rounded-full bg-amber-500 motion-reduce:animate-none"
+                style={{ animationDelay: `${dot * 110}ms` }}
+              />
+            ))}
+          </span>
+        </p>
+      )}
+
+      {ask.status === 'done' && (
+        <div
+          aria-live="polite"
+          className="mt-7 w-[min(700px,100%)] overflow-hidden rounded-[26px] border border-black/10 bg-white text-left shadow-[0_24px_60px_rgba(0,0,0,0.12)] dark:border-white/10 dark:bg-[#171716] dark:shadow-[0_24px_70px_rgba(0,0,0,0.55)]"
+        >
+          <h2 className="px-5 pb-2 pt-4 text-xs font-bold uppercase tracking-[0.09em] text-zinc-500 dark:text-zinc-500">
+            {t('askTop', { query: ask.query })}
+          </h2>
+          {ask.items.length === 0 ? (
+            <p className="px-5 pb-5 pt-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{t('askEmpty')}</p>
+          ) : (
+            <ul>
+              {ask.items.map((item) => (
+                <li key={item.id} data-ask-result className="border-t border-black/[0.06] first:border-t-0 dark:border-white/[0.06]">
+                  <Link
+                    to={item.href}
+                    className="flex items-center gap-3.5 px-4 py-4 transition-colors hover:bg-black/[0.03] dark:hover:bg-white/[0.04] sm:px-5"
+                  >
+                    <ListingLogo
+                      title={item.title}
+                      logoUrl={item.logoUrl}
+                      url={item.externalUrl}
+                      className="h-11 w-11 flex-none rounded-xl text-[17px]"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-center gap-2">
+                        <PricingBadge pricing={item.pricing} className="rounded-full px-2 py-[3px] text-[10.5px]" />
+                        <span className="text-base font-semibold text-zinc-950 dark:text-zinc-50">{item.title}</span>
+                      </span>
+                      <span className="mt-1 line-clamp-2 block text-sm leading-snug text-zinc-600 dark:text-zinc-400">
+                        {item.reason ?? item.subtitle}
+                      </span>
+                    </span>
+                    <span aria-hidden="true" className="flex-none text-lg text-zinc-400">
+                      ›
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="border-t border-black/[0.06] px-5 py-3.5 text-center text-[13.5px] text-zinc-600 dark:border-white/[0.06] dark:text-zinc-400">
+            {t('askFollowUp')}{' '}
+            <a href="#latest" className="font-semibold text-amber-700 hover:text-amber-800 dark:text-amber-400">
+              {t('askBrowseLatest')} ↓
+            </a>
+          </p>
+        </div>
+      )}
+
+      {!docked && (
+        <>
+          <p
+            data-ask-rise
+            className="mt-6 flex max-w-[340px] sm:mt-8 flex-wrap justify-center gap-x-4 gap-y-1.5 text-[12.5px] text-zinc-500 dark:text-zinc-500 sm:max-w-none sm:gap-x-5 sm:text-[13.5px]"
+          >
+            <strong className="font-semibold text-zinc-600 dark:text-zinc-400">{t('askPricingChecked')}</strong>
+            <strong className="font-semibold text-zinc-600 dark:text-zinc-400">{t('askRankEarned')}</strong>
+            <span>English + 中文</span>
+            <span>{t('askAgentsMcp')}</span>
+          </p>
+          <a
+            href="#latest"
+            className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-xs font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-500 [@media(min-height:760px)]:flex"
+          >
+            {t('latestAdditions')}
+            <ChevronDown data-ask-cue aria-hidden="true" className="h-4 w-4 text-amber-500" />
+          </a>
+        </>
+      )}
+    </section>
+  );
+}

@@ -1,0 +1,99 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { SearchHomeHero } from './SearchHomeHero';
+
+const animate = vi.fn(() => ({ pause: vi.fn() }));
+vi.mock('animejs', () => ({
+  animate: (...args: unknown[]) => animate(...(args as [])),
+  stagger: vi.fn(() => 0),
+}));
+
+const fetchMock = vi.mocked(global.fetch);
+const json = (body: unknown, ok = true, status = ok ? 200 : 404) =>
+  ({ ok, status, json: async () => body }) as Response;
+
+function setReducedMotion(matches: boolean) {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: vi.fn().mockImplementation((query: string) => ({
+      matches,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })),
+  });
+}
+
+beforeEach(() => {
+  fetchMock.mockReset();
+  animate.mockClear();
+  setReducedMotion(false);
+});
+
+const renderHero = () =>
+  render(
+    <MemoryRouter>
+      <SearchHomeHero />
+    </MemoryRouter>,
+  );
+
+describe('SearchHomeHero', () => {
+  it('first screen: headline, composer, intent chips, blink-only cat (no Hi/tail)', async () => {
+    const { container } = renderHero();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Find the right AI tool');
+    expect(screen.getByLabelText('What do you want to do?')).toBeInTheDocument();
+    for (const chip of ['Make video', 'Code faster', 'Write', 'Automate', 'Design', 'Voice']) {
+      expect(screen.getByRole('button', { name: chip })).toBeInTheDocument();
+    }
+    expect(container.querySelector('img[src="/mascot/head.webp"]')).not.toBeNull();
+    expect(container.querySelectorAll('[data-ask-lid]')).toHaveLength(2);
+    expect(screen.queryByText(/hi/i)).toBeNull();
+    expect(container.innerHTML).not.toMatch(/tail|wave/i);
+    await waitFor(() => expect(animate).toHaveBeenCalled());
+  });
+
+  it('chip ask posts to /api/recommend, shows pricing badge first, docks composer', async () => {
+    fetchMock.mockResolvedValue(
+      json({
+        data: [
+          { _id: 'v1', name: 'MakeFacelessVideo', description: 'Script to video.', pricing: [{ name: 'Freemium' }] },
+        ],
+      }),
+    );
+    const { container } = renderHero();
+    await userEvent.click(screen.getByRole('button', { name: 'Make video' }));
+    expect(await screen.findByText('MakeFacelessVideo')).toBeInTheDocument();
+    expect(screen.getByText('Freemium')).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith('/api/recommend', expect.objectContaining({ method: 'POST' }));
+    const docked = container.querySelector('form')?.parentElement;
+    expect(docked?.className).toContain('fixed');
+    expect(screen.getByText(/Ask a follow-up below/)).toBeInTheDocument();
+  });
+
+  it('typed ask falls back to search when recommend is not live (404)', async () => {
+    fetchMock.mockImplementation(async (url) => {
+      const u = String(url);
+      if (u === '/api/recommend') return json({}, false, 404);
+      return json({
+        data: [
+          { _id: 'w1', name: 'Wisho', description: 'Free voiceovers.', url: 'https://x', tags: [], pricing: [{ _id: 'p', name: 'Free', slug: 'free' }] },
+        ],
+      });
+    });
+    renderHero();
+    await userEvent.type(screen.getByLabelText('What do you want to do?'), 'I want a realistic AI voice{Enter}');
+    expect(await screen.findByText('Wisho')).toBeInTheDocument();
+    expect(screen.getByText('Free')).toBeInTheDocument();
+  });
+
+  it('prefers-reduced-motion: no anime.js animation runs', async () => {
+    setReducedMotion(true);
+    fetchMock.mockResolvedValue(json({ data: [] }));
+    renderHero();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(animate).not.toHaveBeenCalled();
+  });
+});

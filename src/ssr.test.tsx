@@ -27,9 +27,11 @@ describe('shared public React rendering', () => {
     const html = await renderApp('/', {
       '/api/ai-tools?limit=12&sort=popular': { data: [tool] },
     });
-    expect(html).toContain('Search tools, MCP servers, prompts, skills, repos');
+    expect(html).toContain('Find the right AI tool');
+    expect(html).toContain('I want to make faceless videos');
+    expect(html).toContain('Make video');
     expect(html).toContain('Hydration test tool');
-    expect(html).toContain('actually worth');
+    expect(html).toContain('30 seconds');
     expect(html).not.toContain('public-ssr');
     expect(html).not.toContain('animate-pulse');
   });
@@ -63,7 +65,7 @@ describe('shared public React rendering', () => {
   });
   it('renders query-driven controls with the same URL state as the browser', async () => {
     const html = await renderApp('/?q=example', {});
-    expect(html).toContain('value="example"');
+    expect(html).toContain('>example</textarea>');
   });
   it.each([
     [
