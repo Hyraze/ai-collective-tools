@@ -66,7 +66,11 @@ export default function AdminOverview() {
         />
       </div>
 
-      {/* Recent Activity or Charts could go here */}
+      <Card><CardContent className="p-6">
+        <h2 className="text-lg font-bold text-zinc-950 dark:text-zinc-50">Search analytics (PostHog, cookieless)</h2>
+        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">Funnel: search_submitted → results_shown → result_clicked. Also chip_clicked and copy_prompt_clicked. Raw queries are never sent — only source, intent, locale, query length, result count and clicked listing.</p>
+        <a className="mt-3 inline-block font-semibold text-amber-700 dark:text-amber-400" href="https://us.posthog.com" target="_blank" rel="noreferrer">Open PostHog ↗</a>
+      </CardContent></Card>
     </div>
   );
 }

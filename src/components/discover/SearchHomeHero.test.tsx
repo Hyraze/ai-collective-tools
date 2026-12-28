@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { SearchHomeHero } from './SearchHomeHero';
 
+const captureEvent = vi.fn();
+vi.mock('@/lib/analytics', () => ({ captureEvent: (...a: unknown[]) => captureEvent(...a) }));
 const animate = vi.fn(() => ({ pause: vi.fn() }));
 vi.mock('animejs', () => ({
   animate: (...args: unknown[]) => animate(...(args as [])),
@@ -29,7 +31,7 @@ function setReducedMotion(matches: boolean) {
 
 beforeEach(() => {
   fetchMock.mockReset();
-  animate.mockClear();
+  animate.mockClear(); captureEvent.mockClear();
   setReducedMotion(false);
 });
 
@@ -74,6 +76,9 @@ describe('SearchHomeHero', () => {
     const docked = container.querySelector('form')?.parentElement;
     expect(docked?.className).toContain('fixed');
     expect(screen.getByText(/Ask a follow-up below/)).toBeInTheDocument();
+    expect(captureEvent).toHaveBeenCalledWith('chip_clicked', expect.objectContaining({ intent: 'intentVideo' }));
+    expect(captureEvent).toHaveBeenCalledWith('search_submitted', expect.not.objectContaining({ query: expect.anything() }));
+    expect(captureEvent).toHaveBeenCalledWith('results_shown', expect.objectContaining({ result_count: 1 }));
   });
 
   it('typed ask falls back to search when recommend is not live (404)', async () => {

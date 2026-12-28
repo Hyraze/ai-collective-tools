@@ -6,6 +6,7 @@ import { useLocale } from '@/lib/i18n';
 import { ListingLogo } from '@/components/listing/ListingLogo';
 import { PricingBadge } from '@/components/listing/PricingBadge';
 import { fetchRecommendations, type Recommendation } from './recommend';
+import { captureEvent } from '@/lib/analytics';
 
 /**
  * V5 search-first homepage hero (per approved mock): first screen is the
@@ -175,6 +176,8 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
       if (!query) return;
       setValue(query);
       setActiveIntent(intentKey ?? null);
+      // Cookieless funnel; never send the raw query.
+      void captureEvent('search_submitted', { source: intentKey ? 'chip' : 'typed', intent: intentKey ?? null, locale, query_length: query.length });
       setAsk({ status: 'thinking', query });
       requestRef.current?.abort();
       const controller = new AbortController();
@@ -183,8 +186,9 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
         const items = await fetchRecommendations(query, locale, 3, controller.signal);
         if (controller.signal.aborted) return;
         setAsk({ status: 'done', query, items });
+        void captureEvent('results_shown', { source: intentKey ? 'chip' : 'typed', intent: intentKey ?? null, locale, result_count: items.length, categories: [...new Set(items.map(i=>i.category).filter(Boolean))] });
       } catch {
-        if (!controller.signal.aborted) setAsk({ status: 'done', query, items: [] });
+        if (!controller.signal.aborted) { setAsk({ status: 'done', query, items: [] }); void captureEvent('results_shown', { source: intentKey ? 'chip' : 'typed', intent: intentKey ?? null, locale, result_count: 0, error: true }); }
       }
     },
     [locale],
@@ -352,7 +356,7 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
               data-ask-chip
               aria-pressed={activeIntent === intent.labelKey}
               disabled={thinking}
-              onClick={() => void runAsk(t(intent.queryKey), intent.labelKey)}
+              onClick={() => { void captureEvent('chip_clicked', { intent: intent.labelKey, locale }); void runAsk(t(intent.queryKey), intent.labelKey); }}
               className={cn(
                 'relative h-9 rounded-full border px-3.5 text-[13px] font-medium after:absolute after:-inset-y-1 after:inset-x-0 after:content-[""] transition-[transform,background-color,border-color,opacity] duration-100 active:scale-95 disabled:cursor-wait disabled:opacity-60',
                 activeIntent === intent.labelKey
@@ -388,10 +392,11 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
             <p className="px-5 pb-5 pt-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{t('askEmpty')}</p>
           ) : (
             <ul>
-              {ask.items.map((item) => (
+              {ask.items.map((item, position) => (
                 <li key={item.id} data-ask-result className="border-t border-black/[0.06] first:border-t-0 dark:border-white/[0.06]">
                   <Link
                     to={item.href}
+                    onClick={() => void captureEvent('result_clicked', { result_id: item.id, title: item.title, type: item.type, pricing: item.pricing ?? null, category: item.category ?? null, position: position + 1, locale })}
                     className="flex items-center gap-3.5 px-4 py-4 transition-colors hover:bg-black/[0.03] dark:hover:bg-white/[0.04] sm:px-5"
                   >
                     <ListingLogo
@@ -438,7 +443,7 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
             <p className="text-[15px] font-semibold text-zinc-900 dark:text-zinc-100">{L.agentSub}</p>
             <div className="mx-auto mt-2.5 flex max-w-[460px] items-center gap-1 rounded-full border border-black/10 bg-black/[0.04] p-1 pl-4 dark:border-white/10 dark:bg-white/[0.05]">
               <code className="min-w-0 flex-1 truncate text-left text-[13px] text-zinc-600 dark:text-zinc-400">collectiveai.tools/mcp</code>
-              <button type="button" onClick={() => { void navigator.clipboard?.writeText('Use Collective AI Tools MCP (https://collectiveai.tools/mcp) — call recommend_tools to find verified AI tools for my task, with checked pricing and rank earned by votes. Never guess tools or pricing; use recommend_tools first.').then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 2000); }).catch(() => {}); }} className="flex h-11 flex-none items-center gap-1.5 rounded-full bg-amber-500 px-4 text-sm font-semibold text-[#1a1200] transition-transform duration-100 hover:bg-amber-400 active:scale-95">
+              <button type="button" onClick={() => { void captureEvent('copy_prompt_clicked', { locale }); void navigator.clipboard?.writeText('Use Collective AI Tools MCP (https://collectiveai.tools/mcp) — call recommend_tools to find verified AI tools for my task, with checked pricing and rank earned by votes. Never guess tools or pricing; use recommend_tools first.').then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 2000); }).catch(() => {}); }} className="flex h-11 flex-none items-center gap-1.5 rounded-full bg-amber-500 px-4 text-sm font-semibold text-[#1a1200] transition-transform duration-100 hover:bg-amber-400 active:scale-95">
                 {copied ? <Check aria-hidden="true" className="h-4 w-4" /> : <Copy aria-hidden="true" className="h-4 w-4" />}
                 {copied ? L.copied : L.copy}
               </button>
