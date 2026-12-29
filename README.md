@@ -698,6 +698,7 @@ Use these hashtags in search to filter out the tools
 - [ScrapingRabbit](https://scrapingrabbit.com/) - Web data API and open-source MCP server for AI agents: YouTube transcripts and comments, TikTok, Instagram, X, Amazon, Google Search and Maps, and SEO data as JSON. 1,000 free credits on sign-up. `#freemium` `#api` `#mcp`
 - [Shazeus](https://www.shazeus.com/en/skills) - Free English and Turkish directory of agent skills for Claude Code, Codex and Cursor with source repositories, pinned revisions, license links, and install commands. `#free`
 - [ShellWire](https://shellwire.com/) - Software discovery directory with explainable utility rankings, source-backed tool comparisons, and a remote Streamable HTTP MCP server for AI assistants. `#free`
+- [Sidehop](https://sidehop.com/) - OpenAI-compatible API for 40+ open models, including uncensored ones, with GPUs and code sandboxes billed by the second. `#paid`
 - [SiliconFlow](https://siliconflow.com) - Low-cost inference API serving open models like DeepSeek, Qwen and GLM through one OpenAI-compatible endpoint. `#freemium`
 - [SitePatent](https://sitepatent.com/) - Discovery directory for newly launched startups, SaaS tools and online products, with a free read-only remote MCP server (https://sitepatent.com/api/mcp) that lets AI assistants search listings, read full profiles and find alternatives, no API key. `#free` `#mcp`
 - [Sizzle AI](https://web.szl.ai/) - AI-powered tutor for math and coding problems. `#free`
