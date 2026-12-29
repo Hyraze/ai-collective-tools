@@ -702,6 +702,7 @@ Use these hashtags in search to filter out the tools
 - [SiliconFlow](https://siliconflow.com) - Low-cost inference API serving open models like DeepSeek, Qwen and GLM through one OpenAI-compatible endpoint. `#freemium`
 - [SitePatent](https://sitepatent.com/) - Discovery directory for newly launched startups, SaaS tools and online products, with a free read-only remote MCP server (https://sitepatent.com/api/mcp) that lets AI assistants search listings, read full profiles and find alternatives, no API key. `#free` `#mcp`
 - [Sizzle AI](https://web.szl.ai/) - AI-powered tutor for math and coding problems. `#free`
+- [SkillsMP](https://skillsmp.com/) - Searchable directory of 4.5M+ SKILL.md agent workflows from public GitHub repositories, with a REST search API and remote MCP server (`https://skillsmp.com/mcp`). `#freemium` `#mcp`
 - [Solo](https://soloist.ai/) - Free AI website creation and domain hosting. `#free`
 - [Sourcegraph Cody](https://sourcegraph.com/cody) - AI coding assistant with deep codebase context, for VS Code, JetBrains and web. `#freemium`
 - [sqlite-graph-memory](https://github.com/tonydzi/sqlite-graph-memory) - MCP server and CLI that gives coding agents recall over a folder of markdown notes, following `[[wikilinks]]` as a graph in one SQLite file. `#opensource` `#free` `#mcp`
