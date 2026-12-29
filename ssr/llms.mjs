@@ -84,6 +84,7 @@ const browseSection = () =>
     PAGES.map(page => link(page.name, SITE + page.path, page.description))
   );
 
+const freeToolsSection = () => section('Free tools', [link('MCP endpoint tester', `${SITE}/mcp-tester`, 'Test MCP endpoints, generate Claude/Cursor configs.'), link('llms.txt validator', `${SITE}/llms-validator`, 'Validate llms.txt structure.'), link('Starter stacks', `${SITE}/stacks`, 'Curated $0 OSS and Claude MCP packs.')]);
 const guidesSection = () => section('Guides', [link('AI tool guides', `${SITE}/guides`, 'Best AI tools by job.'), ...GUIDES.map(g=>link(g.title, `${SITE}/guides/${g.slug}`, g.description))]);
 const blogSection = () =>
   section('Blog', [
@@ -169,6 +170,7 @@ export function buildLlmsTxt(stats) {
     ...agentSection(),
     ...browseSection(),
     ...guidesSection(),
+    ...freeToolsSection(),
     ...blogSection(),
     ...aboutSection(),
     ...contributeSection(),
@@ -228,6 +230,7 @@ export function buildLlmsFullTxt(tools, total = tools.length, stats) {
     ...featuresSection(),
     ...browseSection(),
     ...guidesSection(),
+    ...freeToolsSection(),
     ...blogSection(),
     ...aboutSection(),
     ...contributeSection(),

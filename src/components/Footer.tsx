@@ -72,6 +72,9 @@ const Footer: React.FC = () => {
             <li><Link className={link} to="/blog">{t('blog')}</Link></li>
             <li><Link className={link} to="/submit">{t('submitATool')}</Link></li>
             <li><Link className={link} to="/badge">{t('getBadge')}</Link></li>
+            <li><Link className={link} to="/mcp-tester">MCP tester</Link></li>
+            <li><Link className={link} to="/llms-validator">llms.txt validator</Link></li>
+            <li><Link className={link} to="/stacks">Starter stacks</Link></li>
             <li><Link className={link} to="/agents">{t('forAgents')}</Link></li>
             <li><Link className={link} to="/sponsor">{t('sponsor')}</Link></li>
           </ul>

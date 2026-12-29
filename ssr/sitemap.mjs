@@ -16,6 +16,11 @@ export const SITEMAP_STATIC_PATHS = [
   '/faq',
   '/agents',
   '/submit',
+  '/mcp-tester',
+  '/llms-validator',
+  '/stacks',
+  '/stacks/zero-dollar-oss-coding',
+  '/stacks/claude-mcp-starter-pack',
 ];
 
 const escapeXml = value =>

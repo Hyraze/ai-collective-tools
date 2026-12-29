@@ -61,6 +61,10 @@ const BlogPostPage = lazy(() => import('./components/BlogPage').then(m => ({ def
 const TermsPage = lazy(() => import('./components/InfoPages').then(m => ({ default: m.TermsPage })));
 const PrivacyPage = lazy(() => import('./components/InfoPages').then(m => ({ default: m.PrivacyPage })));
 const SponsorPage = lazy(() => import('./components/InfoPages').then(m => ({ default: m.SponsorPage })));
+const McpTesterPage = lazy(() => import('./components/GrowthToolsPage').then(m => ({ default: m.McpTesterPage })));
+const LlmsValidatorPage = lazy(() => import('./components/GrowthToolsPage').then(m => ({ default: m.LlmsValidatorPage })));
+const StacksPage = lazy(() => import('./components/GrowthToolsPage').then(m => ({ default: m.StacksPage })));
+const StackPage = lazy(() => import('./components/GrowthToolsPage').then(m => ({ default: m.StackPage })));
 
 
 function RouteFallback() {
@@ -189,6 +193,10 @@ function App() {
             <Route path="terms" element={<TermsPage />} />
             <Route path="privacy" element={<PrivacyPage />} />
             <Route path="sponsor" element={<SponsorPage />} />
+            <Route path="mcp-tester" element={<McpTesterPage />} />
+            <Route path="llms-validator" element={<LlmsValidatorPage />} />
+            <Route path="stacks" element={<StacksPage />} />
+            <Route path="stacks/:slug" element={<StackPage />} />
             <Route path="feedback/stack" element={<StackFeedbackPage />} />
             
             {/* Admin Routes */}

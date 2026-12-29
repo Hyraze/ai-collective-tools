@@ -15,6 +15,9 @@
     },
     "api/mcp-server.mjs": {
       "maxDuration": 15
+    },
+    "api/tester.mjs": {
+      "maxDuration": 15
     }
   },
   "rewrites": [
@@ -193,6 +196,26 @@
     {
       "source": "/widget/top-tools.html",
       "destination": "/api/badge?kind=widget"
+    },
+    {
+      "source": "/stacks/:slug",
+      "destination": "/api/render-public?pagePath=/stacks/:slug"
+    },
+    {
+      "source": "/stacks",
+      "destination": "/api/render-public?pagePath=/stacks"
+    },
+    {
+      "source": "/llms-validator",
+      "destination": "/api/render-public?pagePath=/llms-validator"
+    },
+    {
+      "source": "/mcp-tester",
+      "destination": "/api/render-public?pagePath=/mcp-tester"
+    },
+    {
+      "source": "/api/tester",
+      "destination": "/api/tester"
     },
     {
       "source": "/api/(.*)",

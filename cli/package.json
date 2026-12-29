@@ -1,0 +1,1 @@
+{"name":"collective-ai","version":"0.1.0","description":"Find verified AI tools from your terminal — pricing checked, rank earned.","type":"module","bin":{"collective-ai":"bin/collective-ai.mjs"},"files":["bin"],"license":"MIT","homepage":"https://collectiveai.tools","repository":{"type":"git","url":"https://github.com/hanishrao/collective-ai-tools","directory":"cli"}}

@@ -50,6 +50,11 @@ export const PUBLIC_PATHS = [
   '/terms',
   '/privacy',
   '/sponsor',
+  '/mcp-tester',
+  '/llms-validator',
+  '/stacks',
+  '/stacks/zero-dollar-oss-coding',
+  '/stacks/claude-mcp-starter-pack',
 ];
 const escape = value =>
   String(value ?? '').replace(
@@ -405,6 +410,10 @@ async function loadBasePublicPage(path, getJson, query = {}, locale = 'en') {
     }
     if (path === '/guides') return page(path, 'AI Tool Guides | Collective AI Tools', 'Best AI tools by job, ranked by the community with pricing checked.', '<h1>AI tool guides</h1><p>Tell me the job. I’ll find the tool.</p>' + GUIDES.map(g=>`<article><h2><a href="/guides/${g.slug}">${escape(guideTitle(g,locale))}</a></h2><p>${escape(guideDescription(g,locale))}</p></article>`).join(''), listStructuredData(locale==='zh'?'AI 工具指南':'AI Tool Guides', path, GUIDES.map(g=>({name:guideTitle(g,locale),path:`/guides/${g.slug}`}))));
     if (path.startsWith('/guides/')) { const guide=guideBySlug(path.split('/')[2]); if(!guide) return failure(path,404); const result=await getJson(withAiToolsLang(guideEndpoint(guide),locale)); const tools=array(result.data); const title=guideTitle(guide,locale); return page(path, `${title} | Collective AI Tools`, guideDescription(guide,locale), `<p><a href="/guides">← ${locale==='zh'?'全部指南':'All guides'}</a></p><h1>${escape(title)}</h1><p>${escape(guideDescription(guide,locale))}</p><ol>${tools.map((tool,i)=>`<li><h2>${i+1}. <a href="${escape(toolLink(tool))}">${escape(tool.name)}</a></h2><p>${escape(clean(tool.description))}</p><p>${escape(names(tool.pricing,locale,translatePricing))}</p></li>`).join('')}</ol>` + heading(locale==='zh'?'更多指南':'More guides', GUIDES.filter(g=>g.slug!==guide.slug).map(g=>`<p><a href="/guides/${g.slug}">${escape(guideTitle(g,locale))}</a></p>`).join('')), listStructuredData(title,path,tools.map(tool=>({name:tool.name,path:guideItemLink(guide,tool)})))); }
+    if (path === '/mcp-tester') return page(path, 'MCP Endpoint Tester | Collective AI Tools', 'Test a Streamable HTTP MCP endpoint and generate Claude Desktop and Cursor configs.', '<h1>MCP endpoint tester</h1><p>Paste a Streamable HTTP MCP URL. We run initialize + tools/list, then generate Claude Desktop and Cursor configs.</p>');
+    if (path === '/llms-validator') return page(path, 'llms.txt Validator | Collective AI Tools', 'Validate llms.txt structure: H1, summary, sections and markdown links.', '<h1>llms.txt validator</h1><p>Check your llms.txt the way agents read it.</p>');
+    if (path === '/stacks') return page(path, 'Starter Stacks | Collective AI Tools', 'Curated AI starter stacks with pricing checked.', '<h1>Starter stacks</h1><p><a href="/stacks/zero-dollar-oss-coding">The $0 open-source coding stack</a></p><p><a href="/stacks/claude-mcp-starter-pack">Claude Desktop MCP starter pack</a></p>');
+    if (path.startsWith('/stacks/')) { const slug=path.split('/')[2]; const stacks={'zero-dollar-oss-coding':['The $0 open-source coding stack','Ollama, Continue, Keploy, LangChain and ComfyUI — no card, no trial clock.'],'claude-mcp-starter-pack':['Claude Desktop MCP starter pack','Collective MCP first, then GitHub, filesystem, PostgreSQL and browser automation MCP servers.']}; const st=stacks[slug]; if(!st) return failure(path,404); return page(path, `${st[0]} | Collective AI Tools`, st[1], `<h1>${st[0]}</h1><p>${st[1]}</p>`); }
     if (path === '/blog') return blogIndexPage();
     if (path.startsWith('/blog/')) return blogPostPage(path.split('/')[2]);
     if (path === '/about') return aboutPage();
