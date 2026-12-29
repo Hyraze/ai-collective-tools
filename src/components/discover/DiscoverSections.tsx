@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { DiscoverCard } from './DiscoverCard';
 import { adaptTool } from './sources';
 import type { DiscoverItem } from './types';
-import { fetchLeaderboard } from '@/lib/leaderboard';
 import { aiToolsEndpoint } from '@/lib/api';
 import { useLocale } from '@/lib/i18n';
 // @ts-ignore shared plain-JS module
@@ -18,7 +17,7 @@ function SectionShell({ title, href, children }: { title: string; href: string; 
     <section aria-label={title} className="min-w-0">
       <div className="mb-3 flex items-end justify-between gap-3">
         <h2 className="text-xl font-black tracking-tight text-zinc-950 dark:text-zinc-50">{title}</h2>
-        <Link to={href} className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-amber-700 hover:text-amber-800 dark:text-amber-300">
+        <Link to={href} className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-amber-800 hover:text-amber-900 dark:text-amber-300">
           {t('seeAll')} <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
         </Link>
       </div>
@@ -29,7 +28,7 @@ function SectionShell({ title, href, children }: { title: string; href: string; 
 
 function Rows({ items }: { items: DiscoverItem[] }) {
   const { t } = useLocale();
-  if (!items.length) return <p className="px-4 py-8 text-center text-sm text-zinc-500 dark:text-zinc-400">{t('loading')}</p>;
+  if (!items.length) return <div aria-label={t('loading')}>{Array.from({length:5}).map((_,i)=><div key={i} aria-hidden="true" className="h-[76px] border-b border-black/5 bg-black/[0.03] last:border-b-0 dark:border-white/5 dark:bg-white/[0.04]" />)}</div>;
   return (
     <>
       {items.slice(0, 5).map((item, index) => (
@@ -39,70 +38,27 @@ function Rows({ items }: { items: DiscoverItem[] }) {
   );
 }
 
-/** Below-feed discovery sections, lazy-loaded when scrolled near. */
+/** Below-feed discovery: categories + free tools, fetched on mount (no loading text). */
 export function DiscoverSections() {
   const { locale, t } = useLocale();
-  const rootRef = useRef<HTMLDivElement>(null);
-  const [near, setNear] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [leaders, setLeaders] = useState<DiscoverItem[]>([]);
   const [free, setFree] = useState<DiscoverItem[]>([]);
-
   useEffect(() => {
-    const node = rootRef.current;
-    if (!node || typeof IntersectionObserver === 'undefined') {
-      setNear(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setNear(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '900px 0px' },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!near) return;
     const controller = new AbortController();
     const { signal } = controller;
     fetch('/api/filters', { signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((j) => setCategories((j.categories ?? []).slice(0, 18)))
       .catch(() => undefined);
-    fetchLeaderboard(signal)
-      .then((rows) =>
-        setLeaders(
-          rows.slice(0, 5).map((tool) =>
-            adaptTool({
-              _id: tool._id,
-              name: tool.name,
-              description: tool.description,
-              url: tool.url ?? tool.website ?? '',
-              website: tool.website,
-              tags: [],
-              categories: tool.categories?.map((c) => ({ ...c, slug: c.name.toLowerCase() })),
-              pricing: tool.pricing?.map((p) => ({ _id: p._id ?? p.name, name: p.name, slug: p.slug ?? p.name.toLowerCase() })),
-              logoUrl: tool.logoUrl,
-            }),
-          ),
-        ),
-      )
-      .catch(() => undefined);
     fetch(aiToolsEndpoint('/api/ai-tools?limit=5&page=1&sort=popular&pricing=free'), { signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((j) => setFree((j.data ?? []).map(adaptTool)))
       .catch(() => undefined);
     return () => controller.abort();
-  }, [near]);
+  }, []);
 
   return (
-    <div ref={rootRef} className="mt-14 space-y-12">
+    <div className="mt-12 grid gap-10 lg:grid-cols-2">
       <section aria-labelledby="browse-categories">
         <h2 id="browse-categories" className="text-xl font-black tracking-tight text-zinc-950 dark:text-zinc-50">{t('browseCategories')}</h2>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -115,14 +71,11 @@ export function DiscoverSections() {
               {translateCategory(locale, category.name)}
             </Link>
           ))}
-          {!categories.length && <p className="text-sm text-zinc-500 dark:text-zinc-400">{t('loadingCategories')}</p>}
+          {!categories.length && Array.from({length:12}).map((_,i)=><span key={i} aria-hidden="true" className="h-8 w-24 rounded-full bg-black/[0.06] dark:bg-white/[0.07]" />)}
         </div>
       </section>
 
-      <div className="grid gap-10 lg:grid-cols-2">
-        <SectionShell title={t('leaderboardTop5')} href="/leaderboard"><Rows items={leaders} /></SectionShell>
-        <SectionShell title={t('freeOpen')} href="/tools?pricing=free"><Rows items={free} /></SectionShell>
-      </div>
+      <SectionShell title={t('freeOpen')} href="/tools?pricing=free"><Rows items={free} /></SectionShell>
     </div>
   );
 }

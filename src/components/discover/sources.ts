@@ -33,7 +33,8 @@ export function adaptPrompt(p: PromptRaw): DiscoverItem {
   // Carry full content: /prompts modal opens from router state instantly
   // instead of waiting for the limit=500 list fetch.
   const prompt = { _id: p._id, title: p.title, description: p.description, content: p.content ?? '', tags: p.tags ?? [], source: p.source ?? 'user', rating: p.rating ?? 0, createdAt: p.createdAt, userId: p.userId };
-  return { id: p._id, type: 'prompt', title: p.title, subtitle: clean(p.description ?? p.content?.slice(0, 120)), tags: p.tags ?? [], href: `/prompts?prompt=${encodeURIComponent(p._id)}`, external: false, meta: p.source, createdAt: p.createdAt, prompt, ...(curated ? { verified: true } : {}) };
+  const tags = (p.tags ?? []).filter((tag) => !/^(fabric|ai|system|anthropic|prompt)$/i.test(tag.trim()));
+  return { id: p._id, type: 'prompt', title: p.title, subtitle: clean(p.description ?? p.content?.slice(0, 120)), tags, href: `/prompts?prompt=${encodeURIComponent(p._id)}`, external: false, meta: tags[0], createdAt: p.createdAt, prompt, ...(curated ? { verified: true } : {}) };
 }
 
 export function adaptSkill(s: SkillRaw): DiscoverItem {
@@ -51,15 +52,24 @@ export function adaptHuggingFace(item: HuggingFaceItem, kind: HuggingFaceKind): 
     .filter(Boolean)
     .join(' · ');
   const stats = huggingFaceStats(item);
-  const usefulTags = (item.tags ?? []).filter((tag) =>
-    /^(format|modality|library|size_categories):/.test(tag),
-  );
+  const human = (tag: string): string | undefined => {
+    const [key, ...rest] = tag.split(':'); const v = rest.join(':');
+    if (key === 'size_categories') return `${v.replace('<n<', '–').replace(/^n</, '<').replace(/>n$/, '+')} rows`;
+    if (key === 'format') return v === 'parquet' ? 'Parquet' : v.toUpperCase();
+    if (key === 'modality') return v.toUpperCase();
+    if (key === 'library') return v;
+    return undefined;
+  };
+  const usefulTags = (item.tags ?? []).map(human).filter((tag): tag is string => Boolean(tag));
+  const compact = (n?: number) => n === undefined ? undefined : Intl.NumberFormat('en', { notation: 'compact' }).format(n);
+  const statPills = [formatParameters(item.parameters), compact(item.downloads_30d) && `${compact(item.downloads_30d)} dl`, license, ...usefulTags].filter((x): x is string => Boolean(x));
   return {
     id: item.id,
     type: kind === 'models' ? 'model' : 'dataset',
     title: item.id,
     subtitle: [detail, stats].filter(Boolean).join(' · '),
     tags: usefulTags,
+    stats: statPills.slice(0, 4),
     href: item.url,
     external: true,
     meta: task ?? (kind === 'models' ? 'Hugging Face model' : 'Hugging Face dataset'),
@@ -78,7 +88,7 @@ async function getJson(url: string, signal: AbortSignal): Promise<any> {
 }
 
 const SEARCH_LIMIT = 5;
-const BROWSE_LIMIT = 12;
+const BROWSE_LIMIT = 6;
 const enc = encodeURIComponent;
 
 export type SortKey = 'popular' | 'newest';

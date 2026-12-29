@@ -30,11 +30,11 @@ const INTENTS = [
 
 
 const ASK_LOCAL: Record<string, Record<string,string>> = {
-  en:{sub:'Ask like you’d ask your geeky friend.',aA:'Your agent is smart.',aB:'Make it',aC:'accurate.',agentSub:'Connect Collective MCP to your agent.',copy:'Copy prompt',copied:'Copied',stack:'Your stack, step by step'},
-  es:{sub:'Pregunta como a tu amigo geek.',aA:'Tu agente es listo.',aB:'Hazlo',aC:'preciso.',agentSub:'Conecta Collective MCP a tu agente.',copy:'Copiar prompt',copied:'Copiado',stack:'Tu stack, paso a paso'},
-  hi:{sub:'अपने गीकी दोस्त से पूछने जैसा पूछें।',aA:'आपका एजेंट स्मार्ट है।',aB:'उसे',aC:'सटीक बनाएं।',agentSub:'Collective MCP को अपने एजेंट से जोड़ें।',copy:'प्रॉम्प्ट कॉपी करें',copied:'कॉपी हो गया',stack:'आपका स्टैक, चरण दर चरण'},
-  zh:{sub:'像问你的极客朋友一样问。',aA:'你的智能体很聪明。',aB:'让它',aC:'更准确。',agentSub:'将 Collective MCP 连接到你的智能体。',copy:'复制提示词',copied:'已复制',stack:'你的工具栈，一步一步来'},
-  ja:{sub:'ギークな友だちに聞くように聞いてください。',aA:'あなたのエージェントは賢い。',aB:'正確に',aC:'しましょう。',agentSub:'Collective MCPをエージェントに接続。',copy:'プロンプトをコピー',copied:'コピーしました',stack:'あなたのスタックを順番に'},
+  en:{sub:'Ask like you’d ask your geeky friend.',aA:'Your agent is smart.',aB:'Make it',aC:'accurate.',agentSub:'Connect Collective MCP to your agent.',copy:'Copy MCP prompt',copied:'Copied',stack:'Your stack, step by step'},
+  es:{sub:'Pregunta como a tu amigo geek.',aA:'Tu agente es listo.',aB:'Hazlo',aC:'preciso.',agentSub:'Conecta Collective MCP a tu agente.',copy:'Copiar prompt MCP',copied:'Copiado',stack:'Tu stack, paso a paso'},
+  hi:{sub:'अपने गीकी दोस्त से पूछने जैसा पूछें।',aA:'आपका एजेंट स्मार्ट है।',aB:'उसे',aC:'सटीक बनाएं।',agentSub:'Collective MCP को अपने एजेंट से जोड़ें।',copy:'MCP प्रॉम्प्ट कॉपी करें',copied:'कॉपी हो गया',stack:'आपका स्टैक, चरण दर चरण'},
+  zh:{sub:'像问你的极客朋友一样问。',aA:'你的智能体很聪明。',aB:'让它',aC:'更准确。',agentSub:'将 Collective MCP 连接到你的智能体。',copy:'复制 MCP 提示词',copied:'已复制',stack:'你的工具栈，一步一步来'},
+  ja:{sub:'ギークな友だちに聞くように聞いてください。',aA:'あなたのエージェントは賢い。',aB:'正確に',aC:'しましょう。',agentSub:'Collective MCPをエージェントに接続。',copy:'MCPプロンプトをコピー',copied:'コピーしました',stack:'あなたのスタックを順番に'},
 };
 
 type AskState =
@@ -229,14 +229,14 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
         'bg-[radial-gradient(560px_360px_at_50%_16%,rgba(245,166,35,0.20),transparent_65%)]',
         docked
           ? 'justify-start px-5 pb-44 pt-8 sm:pt-10'
-          : 'min-h-[calc(100svh-4rem)] justify-center px-5 pb-16 pt-6 sm:pb-24 sm:pt-10',
+          : 'justify-center px-5 pb-10 pt-4 sm:min-h-[calc(100svh-10rem)] sm:pb-12 sm:pt-6',
       )}
     >
       {/* Cat: blink only. No tail, no wave, no Hi bubble on this screen. */}
       <div
         data-ask-rise
         aria-hidden="true"
-        className={cn('relative grid place-items-end', docked ? 'w-32' : 'w-36 sm:w-48')}
+        className={cn('relative grid place-items-end', docked ? 'w-32' : 'w-32 sm:w-40')}
       >
         <img
           src="/mascot/head.webp"
@@ -262,8 +262,8 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
         id="ask-title"
         data-ask-rise
         className={cn(
-          'mt-5 max-w-3xl sm:mt-6 font-bold leading-[1.04] tracking-[-0.035em] text-zinc-950 dark:text-zinc-50',
-          docked ? 'text-3xl sm:text-[2.6rem]' : 'text-[2.05rem] sm:text-6xl lg:text-[4.25rem]',
+          'mt-3 max-w-3xl sm:mt-4 font-bold leading-[1.04] tracking-[-0.035em] text-zinc-950 dark:text-zinc-50',
+          docked ? 'text-3xl sm:text-[2.6rem]' : 'text-[2.05rem] sm:text-5xl lg:text-[3.6rem]',
         )}
       >
         <span key={headline} className="block animate-[askFade_.55s_ease] motion-reduce:animate-none">
@@ -277,7 +277,7 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
       {!docked && (
         <p
           data-ask-rise
-          className="mt-4 max-w-xl text-[17px] leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-xl"
+          className="mt-3 max-w-xl text-[17px] leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-xl"
         >
           {L.sub}
         </p>
@@ -287,7 +287,7 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
         className={cn(
           docked
             ? 'fixed inset-x-0 bottom-[calc(0.875rem+env(safe-area-inset-bottom))] z-40 mx-auto w-[min(700px,calc(100%-1.75rem))]'
-            : 'mt-9 w-[min(700px,100%)]',
+            : 'mt-6 w-[min(700px,100%)]',
         )}
       >
         <form
@@ -327,7 +327,7 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
             className="max-h-[120px] w-full resize-none border-0 bg-transparent px-2 pb-0.5 pt-1 text-base leading-relaxed text-zinc-950 shadow-none outline-none placeholder:text-zinc-400 focus:outline-none focus:ring-0 focus-visible:outline-none dark:text-zinc-50 dark:placeholder:text-zinc-500 sm:text-[17px]"
           />
           <div className="mt-2 flex items-center gap-2">
-            <span className="flex-1" />
+            <span className="flex-1 px-2 text-xs font-medium text-zinc-500 dark:text-zinc-400">Enter ↵</span>
             <button
               type="submit"
               aria-label={t('askSend')}
@@ -339,7 +339,7 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
                   ? 'bg-amber-500 text-[#1a1200] opacity-90'
                   : ready
                     ? 'bg-amber-500 text-[#1a1200] hover:bg-amber-400'
-                    : 'bg-black/[0.04] text-zinc-400 opacity-60 dark:bg-white/[0.05] dark:text-zinc-500',
+                    : 'bg-zinc-950 text-amber-300 opacity-70 dark:bg-amber-400 dark:text-zinc-950',
               )}
             >
               {thinking ? <Loader2 aria-hidden="true" className="h-[18px] w-[18px] animate-spin motion-reduce:animate-none" strokeWidth={2.6} /> : <ArrowUp className="h-[18px] w-[18px]" strokeWidth={2.6} />}
@@ -467,11 +467,11 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
         <>
           <p
             data-ask-rise
-            className="mt-6 flex max-w-[340px] sm:mt-8 flex-wrap justify-center gap-x-4 gap-y-1.5 text-[12.5px] text-zinc-500 dark:text-zinc-500 sm:max-w-none sm:gap-x-5 sm:text-[13.5px]"
+            className="mt-4 flex max-w-[340px] sm:mt-5 flex-wrap justify-center gap-x-4 gap-y-1.5 text-[12.5px] text-zinc-500 dark:text-zinc-500 sm:max-w-none sm:gap-x-5 sm:text-[13.5px]"
           >
             <span>{t('askPricingChecked')} · {t('askRankEarned')}</span>
           </p>
-          <div data-ask-rise className="mt-5 w-[min(560px,100%)]">
+          <div data-ask-rise className="mt-4 w-[min(560px,100%)]">
             <p className="text-[15px] font-semibold text-zinc-900 dark:text-zinc-100">{L.agentSub}</p>
             <div className="mx-auto mt-2.5 flex max-w-[460px] items-center gap-1 rounded-full border border-black/10 bg-black/[0.04] p-1 pl-4 dark:border-white/10 dark:bg-white/[0.05]">
               <code className="min-w-0 flex-1 truncate text-left text-[13px] text-zinc-600 dark:text-zinc-400">collectiveai.tools/mcp</code>
@@ -484,7 +484,7 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
           <a
             href="#latest"
             aria-label={t('latestAdditions')}
-            className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-zinc-500 dark:text-zinc-500 [@media(min-height:760px)]:flex"
+            className="absolute bottom-3 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-zinc-500 dark:text-zinc-500 [@media(min-height:760px)]:flex"
           >
             <ChevronDown data-ask-cue aria-hidden="true" className="h-4 w-4 text-amber-500" />
           </a>

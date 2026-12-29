@@ -1,6 +1,6 @@
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, BadgeCheck, Bookmark, Star } from 'lucide-react';
+import { ArrowUpRight, BadgeCheck, Bookmark, Check, Copy, Star } from 'lucide-react';
 import { withUtm } from '@/lib/outbound';
 import { captureEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
@@ -28,6 +28,7 @@ export function DiscoverCard({
   const saveable = item.type !== 'model' && item.type !== 'dataset';
   const { isFavorite, toggleFavorite, canSave } = useFavorites(saveable ? (item.type as FavoriteType) : 'repo');
   const favorited = isFavorite(item.title);
+  const [copied, setCopied] = useState(false);
   const onClick = () => captureEvent('discover_click', { type: item.type, id: item.id, title: item.title });
   const tags = item.tags.filter(
     (tag) => tag.toLowerCase() !== item.meta?.toLowerCase() && tag.toLowerCase() !== item.pricing?.toLowerCase(),
@@ -81,7 +82,7 @@ export function DiscoverCard({
           </h3>
         </div>
         <p className="col-span-3 row-start-2 line-clamp-3 text-[15px] leading-snug text-zinc-700 dark:text-zinc-300 sm:mt-0.5 sm:line-clamp-1 sm:text-sm sm:text-zinc-600 sm:dark:text-zinc-400">{item.subtitle}</p>
-        <div className="col-span-3 row-start-3 flex min-w-0 flex-nowrap items-center gap-x-2 overflow-hidden font-mono text-xs sm:mt-1 sm:flex-wrap sm:text-[11px] text-zinc-500 dark:text-zinc-500">
+        <div className="col-span-3 row-start-3 flex min-w-0 flex-nowrap items-center gap-x-2 overflow-hidden font-mono text-xs sm:mt-1 sm:flex-wrap sm:text-[11px] text-zinc-600 dark:text-zinc-400">
           {item.meta && <span className="truncate">{translateCategory(locale, item.meta)}</span>}
           {item.meta && item.pricing && <span aria-hidden="true">·</span>}
           <PricingBadge pricing={item.pricing} className="shrink-0 px-1.5 py-px text-[11px] sm:text-[10px]" />
@@ -121,9 +122,16 @@ export function DiscoverCard({
           <Bookmark className={cn('h-4 w-4', favorited && 'fill-current')} />
         </button>
         )}
-        <span aria-hidden="true" className="hidden items-center gap-1 text-sm font-semibold text-zinc-500 transition-colors group-hover:text-amber-700 dark:group-hover:text-amber-300 sm:inline-flex">
+        {item.stats?.length ? (
+          <span className="hidden flex-wrap justify-end gap-1 lg:flex">{item.stats.map((s)=><span key={s} className="rounded-full border border-black/10 px-2 py-0.5 text-[11px] font-semibold text-zinc-700 dark:border-white/10 dark:text-zinc-300">{s}</span>)}</span>
+        ) : item.type === 'prompt' && item.prompt ? (
+          <button type="button" onClick={(e)=>{e.preventDefault();e.stopPropagation();void navigator.clipboard?.writeText(item.prompt!.content).then(()=>{setCopied(true);window.setTimeout(()=>setCopied(false),1800);}).catch(()=>{});}} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/10 px-3 text-[13px] font-bold text-zinc-800 transition-transform duration-100 hover:border-amber-500 active:scale-95 dark:border-white/10 dark:text-zinc-100">
+            {copied ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : <Copy aria-hidden="true" className="h-3.5 w-3.5" />}{copied ? 'Copied' : t('copy')}
+          </button>
+        ) : (
+        <span aria-hidden="true" className="hidden items-center gap-1 text-sm font-semibold text-zinc-600 transition-colors group-hover:text-amber-800 dark:text-zinc-400 dark:group-hover:text-amber-300 sm:inline-flex">
           {t('visit')} <ArrowUpRight className="h-4 w-4" />
-        </span>
+        </span>)}
       </div>
     </article>
   );

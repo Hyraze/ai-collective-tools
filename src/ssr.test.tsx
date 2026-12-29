@@ -25,7 +25,7 @@ afterEach(() => vi.restoreAllMocks());
 describe('shared public React rendering', () => {
   it('renders the real discovery controls and preloaded cards instead of a separate layout', async () => {
     const html = await renderApp('/', {
-      '/api/ai-tools?limit=12&sort=popular': { data: [tool] },
+      '/api/ai-tools?limit=6&sort=popular': { data: [tool] },
     });
     expect(html).toContain('Tell me the job.');
     expect(html).toContain('I want to make faceless videos');

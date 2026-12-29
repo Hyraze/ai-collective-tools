@@ -422,9 +422,9 @@ async function loadBasePublicPage(path, getJson, query = {}, locale = 'en') {
       );
     if (path === '/') {
       const [tools, mcp, prompts, skills, repos, stats] = await Promise.all([
-        getJson(withAiToolsLang('/api/ai-tools?limit=12&sort=popular', locale)),
-        getJson(withAiToolsLang('/api/mcp?limit=12&sort=popular', locale)).catch(() => null),
-        getJson('/api/prompts?limit=12&sort=rating').catch(() => null),
+        getJson(withAiToolsLang('/api/ai-tools?limit=6&sort=popular', locale)),
+        getJson(withAiToolsLang('/api/mcp?limit=6&sort=popular', locale)).catch(() => null),
+        getJson('/api/prompts?limit=6&sort=rating').catch(() => null),
         getJson('/api/skills').catch(() => null),
         getJson('/api/trending-repos').catch(() => null),
         getJson('/api/stats').catch(() => null),

@@ -8,7 +8,6 @@ import { SearchHomeHero } from './SearchHomeHero';
 import { SearchResults } from './SearchResults';
 import { DiscoverBrowse } from './DiscoverBrowse';
 import { DiscoverSections } from './DiscoverSections';
-import { MascotLeaderboard } from './MascotLeaderboard';
 import { HOME_DESCRIPTION } from '../../../ssr/site-content.mjs';
 import SavedFavorites from '../SavedFavorites';
 import { useLocale } from '@/lib/i18n';
@@ -47,7 +46,7 @@ export default function DiscoverPage() {
 
       <div className="relative mx-auto max-w-[1440px] px-4 pb-20 sm:px-6 lg:px-8">
         {browsing ? (
-          <section id="latest" aria-label={t('latestAdditions')} className="scroll-mt-20 pt-14 sm:pt-20">
+          <section id="latest" aria-label={t('latestAdditions')} className="scroll-mt-20 pt-8 sm:pt-10">
             <DiscoverBrowse showFavorites={false} />
           </section>
         ) : (
@@ -57,12 +56,6 @@ export default function DiscoverPage() {
             ) : (
               <SavedFavorites />
             )}
-          </div>
-        )}
-
-        {browsing && (
-          <div className="mx-auto mt-14 max-w-[420px]">
-            <MascotLeaderboard />
           </div>
         )}
 
@@ -76,7 +69,7 @@ export default function DiscoverPage() {
           </Link>
         </aside>
 
-        {browsing && <nav aria-label="AI tool guides" className="mt-10 flex flex-wrap gap-2">{[['Video','best-ai-video-tools'],['Coding','best-ai-coding-tools'],['Writing','best-ai-writing-tools'],['Automation','best-ai-automation-tools'],['Design','best-ai-design-tools'],['Voice','best-ai-voice-tools']].map(([label,slug])=><Link key={slug} to={`/guides/${slug}`} className="rounded-full border border-black/10 px-4 py-2 text-sm font-bold hover:border-amber-500 dark:border-white/10">{locale==='zh'?'指南：':''}Best AI tools for {label}</Link>)}</nav>}
+        {browsing && <nav aria-label="AI tool guides" className="mt-10 flex flex-wrap gap-2">{[['Video','best-ai-video-tools'],['Coding','best-ai-coding-tools'],['Writing','best-ai-writing-tools'],['Automation','best-ai-automation-tools'],['Design','best-ai-design-tools'],['Voice','best-ai-voice-tools']].map(([label,slug])=><Link key={slug} to={`/guides/${slug}`} className="rounded-full border border-black/10 bg-white px-4 py-2 text-sm font-bold text-zinc-700 transition-colors hover:border-amber-500 hover:text-zinc-950 dark:border-white/10 dark:bg-[#14120e] dark:text-zinc-200 dark:hover:text-zinc-50">{locale==='zh'?'指南：':''}Best AI tools for {label}</Link>)}</nav>}
         {browsing && <DiscoverSections />}
 
         <section aria-labelledby="what-is-collective" className="mt-16 grid gap-6 border-t border-black/10 pt-10 dark:border-white/10 md:grid-cols-3">

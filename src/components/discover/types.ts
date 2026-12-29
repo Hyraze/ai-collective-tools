@@ -30,6 +30,7 @@ export interface DiscoverItem {
   stars?: number;
   createdAt?: string;
   prompt?: PromptPayload;
+  stats?: string[];
 }
 
 export type GroupStatus = 'idle' | 'loading' | 'success' | 'empty' | 'error';

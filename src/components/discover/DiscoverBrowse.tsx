@@ -24,7 +24,7 @@ const TABS: { key: SortKey; labelKey: string }[] = [
   { key: 'popular', labelKey: 'popular' },
 ];
 
-const SECTION_SIZE = 12;
+const SECTION_SIZE = 6;
 
 interface SourceState {
   items: DiscoverItem[];
@@ -48,7 +48,7 @@ function Skeletons({ count }: { count: number }) {
 
 /**
  * Homepage browse: one stacked section per type (Latest Tools, MCP,
- * Prompts, Skills, Repos, Models, Datasets), 12 rows each with a
+ * Prompts, Skills, Repos, Models, Datasets), 6 rows each with a
  * See-all link and optional in-section "Show more". No mixed feed.
  * Chips jump to their section.
  */
@@ -57,9 +57,9 @@ export function DiscoverBrowse({ showFavorites }: { showFavorites?: boolean }) {
   const chip = (type: DiscoverType) => t(CHIP_KEYS[type]);
   const sectionTitle = (type: DiscoverType, sortKey: SortKey) =>
     t(type === 'model' || type === 'dataset' ? 'sectionTrending' : sortKey === 'newest' ? 'sectionLatest' : 'sectionPopular', { noun: t(NOUN_KEYS[type]) });
-  const tools = usePublicData<{ data: Parameters<typeof adaptTool>[0][]; pagination?: { total: number } }>('/api/ai-tools?limit=12&sort=popular');
-  const mcp = usePublicData<{ data: Parameters<typeof adaptMcp>[0][]; pagination?: { total: number } }>('/api/mcp?limit=12&sort=popular');
-  const prompts = usePublicData<{ prompts: Parameters<typeof adaptPrompt>[0][]; total?: number }>('/api/prompts?limit=12&sort=rating');
+  const tools = usePublicData<{ data: Parameters<typeof adaptTool>[0][]; pagination?: { total: number } }>('/api/ai-tools?limit=6&sort=popular');
+  const mcp = usePublicData<{ data: Parameters<typeof adaptMcp>[0][]; pagination?: { total: number } }>('/api/mcp?limit=6&sort=popular');
+  const prompts = usePublicData<{ prompts: Parameters<typeof adaptPrompt>[0][]; total?: number }>('/api/prompts?limit=6&sort=rating');
   const skills = usePublicData<{ data: Parameters<typeof adaptSkill>[0][] }>('/api/skills');
   const repos = usePublicData<{ data: Parameters<typeof adaptRepo>[0][] }>('/api/trending-repos');
 
@@ -118,7 +118,7 @@ export function DiscoverBrowse({ showFavorites }: { showFavorites?: boolean }) {
     [],
   );
 
-  // (Re)load every section's first 12 whenever the sort changes.
+  // (Re)load every section's first 6 whenever the sort changes.
   useEffect(() => {
     const generation = ++generationRef.current;
     void Promise.all(SOURCES.map((s) => fetchPage(s.type, 1, sort, generation)));
@@ -207,8 +207,8 @@ export function DiscoverBrowse({ showFavorites }: { showFavorites?: boolean }) {
               className={cn(
                 'inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors max-sm:gap-1.5 max-sm:px-2.5 max-sm:py-1 max-sm:text-[13px]',
                 active
-                  ? 'border-zinc-950 bg-zinc-950 text-white dark:border-amber-400 dark:bg-amber-400 dark:text-zinc-950'
-                  : 'border-black/10 bg-white text-zinc-600 hover:border-amber-500/50 hover:text-zinc-950 dark:border-white/10 dark:bg-[#14120e] dark:text-zinc-300 dark:hover:text-zinc-50',
+                  ? 'border-amber-500 bg-amber-500/15 text-zinc-950 dark:border-amber-400 dark:bg-amber-400/15 dark:text-zinc-50'
+                  : 'border-black/10 bg-white text-zinc-700 hover:border-amber-500/50 hover:text-zinc-950 dark:border-white/10 dark:bg-[#14120e] dark:text-zinc-200 dark:hover:text-zinc-50',
               )}
             >
               {chip(source.type)}
@@ -220,7 +220,7 @@ export function DiscoverBrowse({ showFavorites }: { showFavorites?: boolean }) {
         })}
       </div>
 
-      <div className="space-y-12">
+      <div className="space-y-9">
         {SOURCES.map((source) => {
           const section = state[source.type];
           const allItems = section?.items ?? [];
@@ -235,7 +235,7 @@ export function DiscoverBrowse({ showFavorites }: { showFavorites?: boolean }) {
                 </h3>
                 <Link
                   to={source.seeAllHref}
-                  className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-amber-700 hover:text-amber-800 dark:text-amber-300 dark:hover:text-amber-200"
+                  className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-amber-800 hover:text-amber-900 dark:text-amber-300 dark:hover:text-amber-200"
                 >
                   {t('seeAll')} {chip(source.type)} <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
                 </Link>
@@ -267,7 +267,7 @@ export function DiscoverBrowse({ showFavorites }: { showFavorites?: boolean }) {
                   <button
                     type="button"
                     onClick={() => void showMore(source.type)}
-                    className="w-full border-t border-black/5 px-4 py-3.5 text-sm font-bold text-amber-700 transition-colors hover:bg-amber-50 dark:border-white/5 dark:text-amber-300 dark:hover:bg-white/5"
+                    className="w-full border-t border-black/5 px-4 py-3.5 text-sm font-bold text-amber-800 transition-colors hover:bg-amber-50 dark:border-white/5 dark:text-amber-300 dark:hover:bg-white/5"
                   >
                     {t('showMore')} {chip(source.type)} ↓
                   </button>
