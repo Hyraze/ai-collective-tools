@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUp, Check, ChevronDown, Copy, Loader2 } from 'lucide-react';
+import { ArrowUp, Check, ChevronDown, Copy, Loader2, Share2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useLocale } from '@/lib/i18n';
 import { ListingLogo } from '@/components/listing/ListingLogo';
@@ -30,11 +30,11 @@ const INTENTS = [
 
 
 const ASK_LOCAL: Record<string, Record<string,string>> = {
-  en:{sub:'Ask like you’d ask your geeky friend.',aA:'Your agent is smart.',aB:'Make it',aC:'accurate.',agentSub:'Connect Collective MCP to your agent.',copy:'Copy MCP prompt',copied:'Copied',stack:'Your stack, step by step'},
-  es:{sub:'Pregunta como a tu amigo geek.',aA:'Tu agente es listo.',aB:'Hazlo',aC:'preciso.',agentSub:'Conecta Collective MCP a tu agente.',copy:'Copiar prompt MCP',copied:'Copiado',stack:'Tu stack, paso a paso'},
-  hi:{sub:'अपने गीकी दोस्त से पूछने जैसा पूछें।',aA:'आपका एजेंट स्मार्ट है।',aB:'उसे',aC:'सटीक बनाएं।',agentSub:'Collective MCP को अपने एजेंट से जोड़ें।',copy:'MCP प्रॉम्प्ट कॉपी करें',copied:'कॉपी हो गया',stack:'आपका स्टैक, चरण दर चरण'},
-  zh:{sub:'像问你的极客朋友一样问。',aA:'你的智能体很聪明。',aB:'让它',aC:'更准确。',agentSub:'将 Collective MCP 连接到你的智能体。',copy:'复制 MCP 提示词',copied:'已复制',stack:'你的工具栈，一步一步来'},
-  ja:{sub:'ギークな友だちに聞くように聞いてください。',aA:'あなたのエージェントは賢い。',aB:'正確に',aC:'しましょう。',agentSub:'Collective MCPをエージェントに接続。',copy:'MCPプロンプトをコピー',copied:'コピーしました',stack:'あなたのスタックを順番に'},
+  en:{sub:'Ask like you’d ask your geeky friend.',aA:'Your agent is smart.',aB:'Make it',aC:'accurate.',agentSub:'Connect Collective MCP to your agent.',copy:'Copy MCP prompt',copied:'Copied',share:'Share answer',linkCopied:'Link copied',stack:'Your stack, step by step'},
+  es:{sub:'Pregunta como a tu amigo geek.',aA:'Tu agente es listo.',aB:'Hazlo',aC:'preciso.',agentSub:'Conecta Collective MCP a tu agente.',copy:'Copiar prompt MCP',copied:'Copiado',share:'Compartir respuesta',linkCopied:'Enlace copiado',stack:'Tu stack, paso a paso'},
+  hi:{sub:'अपने गीकी दोस्त से पूछने जैसा पूछें।',aA:'आपका एजेंट स्मार्ट है।',aB:'उसे',aC:'सटीक बनाएं।',agentSub:'Collective MCP को अपने एजेंट से जोड़ें।',copy:'MCP प्रॉम्प्ट कॉपी करें',copied:'कॉपी हो गया',share:'जवाब साझा करें',linkCopied:'लिंक कॉपी हो गया',stack:'आपका स्टैक, चरण दर चरण'},
+  zh:{sub:'像问你的极客朋友一样问。',aA:'你的智能体很聪明。',aB:'让它',aC:'更准确。',agentSub:'将 Collective MCP 连接到你的智能体。',copy:'复制 MCP 提示词',copied:'已复制',share:'分享答案',linkCopied:'链接已复制',stack:'你的工具栈，一步一步来'},
+  ja:{sub:'ギークな友だちに聞くように聞いてください。',aA:'あなたのエージェントは賢い。',aB:'正確に',aC:'しましょう。',agentSub:'Collective MCPをエージェントに接続。',copy:'MCPプロンプトをコピー',copied:'コピーしました',share:'回答を共有',linkCopied:'リンクをコピーしました',stack:'あなたのスタックを順番に'},
 };
 
 type AskState =
@@ -59,6 +59,8 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
   const [headline, setHeadline] = useState(0);
   const [focused, setFocused] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
+  const shareTimerRef = useRef<number | undefined>(undefined);
   const rootRef = useRef<HTMLElement>(null);
   const composerRef = useRef<HTMLFormElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -176,6 +178,7 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
       if (!query) return;
       setValue(query); if(typeof window!=='undefined'){const u=new URL(window.location.href);u.searchParams.set('q',query);window.history.replaceState(null,'',u)}
       setActiveIntent(intentKey ?? null);
+      setShareCopied(false);
       // Cookieless funnel; never send the raw query.
       void captureEvent('search_submitted', { source: intentKey ? 'chip' : 'typed', intent: intentKey ?? null, locale, query_length: query.length });
       setAsk({ status: 'thinking', query });
@@ -194,6 +197,34 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
     },
     [locale],
   );
+
+  // Share copies a ?q= link and must say so on the button itself —
+  // silently setting the Copy-MCP-prompt state looked like a dead click.
+  const shareAnswer = useCallback(async (query: string) => {
+    const url = `${window.location.origin}${window.location.pathname}?q=${encodeURIComponent(query)}`;
+    void captureEvent('share_answer_clicked', { locale });
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(url);
+      ok = true;
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = url;
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
+      area.remove();
+    }
+    if (!ok) {
+      window.prompt('Copy link', url);
+      return;
+    }
+    setShareCopied(true);
+    window.clearTimeout(shareTimerRef.current);
+    shareTimerRef.current = window.setTimeout(() => setShareCopied(false), 2400);
+  }, [locale]);
 
   const onSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -386,7 +417,7 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
           aria-live="polite"
           className="mt-7 w-[min(700px,100%)] overflow-hidden rounded-[26px] border border-black/10 bg-white text-left shadow-[0_24px_60px_rgba(0,0,0,0.12)] dark:border-white/10 dark:bg-[#171716] dark:shadow-[0_24px_70px_rgba(0,0,0,0.55)]"
         >
-          <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-4"><h2 className="text-xs font-bold uppercase tracking-[0.09em] text-zinc-500">{ask.mode === 'stack' ? L.stack : t('askTop', { query: ask.query })}</h2><button type="button" className="min-h-11 shrink-0 rounded-full border border-black/10 px-3 text-xs font-bold hover:border-amber-500 dark:border-white/15" onClick={async()=>{const url=`${window.location.origin}${window.location.pathname}?q=${encodeURIComponent(ask.query)}`;try{await navigator.clipboard.writeText(url);setCopied(true)}catch{window.prompt('Copy link',url)}}}>Share answer</button></div>
+          <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-4"><h2 className="text-xs font-bold uppercase tracking-[0.09em] text-zinc-500">{ask.mode === 'stack' ? L.stack : t('askTop', { query: ask.query })}</h2><button type="button" aria-live="polite" onClick={() => void shareAnswer(ask.query)} className={cn('flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-bold transition duration-100 hover:border-amber-500 active:scale-95', shareCopied ? 'border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300' : 'border-black/10 dark:border-white/15')}>{shareCopied ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : <Share2 aria-hidden="true" className="h-3.5 w-3.5" />}{shareCopied ? L.linkCopied : L.share}</button></div>
           {ask.mode === 'stack' && ask.stack.length >= 2 ? (
             <ol data-ask-stack className="relative px-4 pb-2 pt-1 sm:px-5">
               {ask.stack.map(({ step, category, item }, index) => (

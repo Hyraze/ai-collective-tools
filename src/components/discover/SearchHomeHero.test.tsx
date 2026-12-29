@@ -118,6 +118,23 @@ describe('SearchHomeHero', () => {
     expect(screen.getByText('Free')).toBeInTheDocument();
   });
 
+  it('Share answer copies the ?q= link and shows Link copied on the button itself', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    fetchMock.mockResolvedValue(json({
+      data: [{ _id: 'v1', name: 'MakeFacelessVideo', description: 'Script to video.', pricing: [{ name: 'Freemium' }] }],
+    }));
+    renderHero();
+    await userEvent.click(screen.getByRole('button', { name: 'Make video' }));
+    expect(await screen.findByText('MakeFacelessVideo')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Share answer/ }));
+    expect(await screen.findByRole('button', { name: /Link copied/ })).toBeInTheDocument();
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('?q='));
+    // Separate state: the Copy MCP prompt button must not flip to Copied.
+    expect(screen.queryByRole('button', { name: /^Copied$/ })).toBeNull();
+    expect(captureEvent).toHaveBeenCalledWith('share_answer_clicked', expect.not.objectContaining({ query: expect.anything() }));
+  });
+
   it('prefers-reduced-motion: no anime.js animation runs', async () => {
     setReducedMotion(true);
     fetchMock.mockResolvedValue(json({ data: [] }));
