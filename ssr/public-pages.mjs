@@ -29,7 +29,7 @@ import {
 } from './i18n.mjs';
 import { BLOG_DESCRIPTION, blogIndexJsonLd, blogPostingJsonLd } from './blog.mjs';
 import { loadBlogPosts } from './blog-loader.mjs';
-import { GUIDES, guideBySlug, guideEndpoint, guideTitle, guideDescription } from './guides.mjs';
+import { GUIDES, guideBySlug, guideEndpoint, guideTitle, guideDescription, guideItemLink } from './guides.mjs';
 import { INFO_PAGES, INFO_UPDATED, SPONSOR_PAGE } from './info-pages.mjs';
 
 export { SITE, clean };
@@ -404,7 +404,7 @@ async function loadBasePublicPage(path, getJson, query = {}, locale = 'en') {
       );
     }
     if (path === '/guides') return page(path, 'AI Tool Guides | Collective AI Tools', 'Best AI tools by job, ranked by the community with pricing checked.', '<h1>AI tool guides</h1><p>Tell me the job. I’ll find the tool.</p>' + GUIDES.map(g=>`<article><h2><a href="/guides/${g.slug}">${escape(guideTitle(g,locale))}</a></h2><p>${escape(guideDescription(g,locale))}</p></article>`).join(''), listStructuredData(locale==='zh'?'AI 工具指南':'AI Tool Guides', path, GUIDES.map(g=>({name:guideTitle(g,locale),path:`/guides/${g.slug}`}))));
-    if (path.startsWith('/guides/')) { const guide=guideBySlug(path.split('/')[2]); if(!guide) return failure(path,404); const result=await getJson(withAiToolsLang(guideEndpoint(guide),locale)); const tools=array(result.data); const title=guideTitle(guide,locale); return page(path, `${title} | Collective AI Tools`, guideDescription(guide,locale), `<p><a href="/guides">← ${locale==='zh'?'全部指南':'All guides'}</a></p><h1>${escape(title)}</h1><p>${escape(guideDescription(guide,locale))}</p><ol>${tools.map((tool,i)=>`<li><h2>${i+1}. <a href="${escape(toolLink(tool))}">${escape(tool.name)}</a></h2><p>${escape(clean(tool.description))}</p><p>${escape(names(tool.pricing,locale,translatePricing))}</p></li>`).join('')}</ol>` + heading(locale==='zh'?'更多指南':'More guides', GUIDES.filter(g=>g.slug!==guide.slug).map(g=>`<p><a href="/guides/${g.slug}">${escape(guideTitle(g,locale))}</a></p>`).join('')), listStructuredData(title,path,tools.map(tool=>({name:tool.name,path:toolLink(tool)})))); }
+    if (path.startsWith('/guides/')) { const guide=guideBySlug(path.split('/')[2]); if(!guide) return failure(path,404); const result=await getJson(withAiToolsLang(guideEndpoint(guide),locale)); const tools=array(result.data); const title=guideTitle(guide,locale); return page(path, `${title} | Collective AI Tools`, guideDescription(guide,locale), `<p><a href="/guides">← ${locale==='zh'?'全部指南':'All guides'}</a></p><h1>${escape(title)}</h1><p>${escape(guideDescription(guide,locale))}</p><ol>${tools.map((tool,i)=>`<li><h2>${i+1}. <a href="${escape(toolLink(tool))}">${escape(tool.name)}</a></h2><p>${escape(clean(tool.description))}</p><p>${escape(names(tool.pricing,locale,translatePricing))}</p></li>`).join('')}</ol>` + heading(locale==='zh'?'更多指南':'More guides', GUIDES.filter(g=>g.slug!==guide.slug).map(g=>`<p><a href="/guides/${g.slug}">${escape(guideTitle(g,locale))}</a></p>`).join('')), listStructuredData(title,path,tools.map(tool=>({name:tool.name,path:guideItemLink(guide,tool)})))); }
     if (path === '/blog') return blogIndexPage();
     if (path.startsWith('/blog/')) return blogPostPage(path.split('/')[2]);
     if (path === '/about') return aboutPage();

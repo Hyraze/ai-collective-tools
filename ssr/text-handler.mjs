@@ -16,6 +16,8 @@ const CANONICAL_PATHS = {
   'ai-data': '/ai-data.json',
   'ai-manifest': '/ai-manifest.json',
   'blog-rss': '/blog/rss.xml',
+  'mcp-rss': '/feed/mcp.xml',
+  'oss-rss': '/feed/oss.xml',
 };
 const CONTENT_TYPES = {
   llms: 'text/plain; charset=utf-8',
@@ -24,6 +26,8 @@ const CONTENT_TYPES = {
   'ai-data': 'application/json; charset=utf-8',
   'ai-manifest': 'application/json; charset=utf-8',
   'blog-rss': 'application/rss+xml; charset=utf-8',
+  'mcp-rss': 'application/rss+xml; charset=utf-8',
+  'oss-rss': 'application/rss+xml; charset=utf-8',
 };
 
 const identity = tool => tool._id ?? tool.url ?? tool.name;
@@ -80,6 +84,10 @@ async function loadAllTools(getJson) {
   };
 }
 
+
+const escXml=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+export function buildListingRssXml({title,path,items,link}){return ['<?xml version="1.0" encoding="UTF-8"?>','<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">','<channel>',`<title>${escXml(title)}</title>`,`<link>${SITE}${path}</link>`,`<description>${escXml(title)} — pricing checked, rank earned.</description>`,`<atom:link href="${SITE}${path}" rel="self" type="application/rss+xml"/>`,...items.map(i=>`<item><title>${escXml(i.name)}</title><link>${SITE}${link(i)}</link><guid>${SITE}${link(i)}</guid><description>${escXml(i.description||'')}</description>${i.addedDate||i.createdAt?`<pubDate>${new Date(i.addedDate||i.createdAt).toUTCString()}</pubDate>`:''}</item>`),'</channel>','</rss>'].join('\n')}
+
 const builders = {
   llms: async getJson => buildLlmsTxt(await loadStats(getJson)),
   'llms-full': async getJson => {
@@ -99,6 +107,8 @@ const builders = {
     return buildSitemapXml({ tools: toolsResult.data, mcpServers: mcpResult.data, blogPosts: loadBlogPosts() });
   },
   'blog-rss': async () => buildBlogRssXml(loadBlogPosts()),
+  'mcp-rss': async getJson => { const r=await getJson('/api/mcp?limit=50&sort=latest'); return buildListingRssXml({title:'Latest MCP Servers | Collective AI Tools',path:'/feed/mcp.xml',items:r.data||[],link:i=>`/mcp-catalog/${encodeURIComponent(i.id||i._id)}`}); },
+  'oss-rss': async getJson => { const r=await getJson('/api/ai-tools?limit=50&sort=latest&pricing=open-source'); return buildListingRssXml({title:'Latest Open Source AI Tools | Collective AI Tools',path:'/feed/oss.xml',items:r.data||[],link:i=>`/tools/${encodeURIComponent(i._id)}`}); },
   'ai-data': async getJson => {
     const stats = await loadStats(getJson);
     return JSON.stringify(

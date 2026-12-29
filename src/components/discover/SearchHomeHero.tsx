@@ -174,7 +174,7 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
     async (rawQuery: string, intentKey?: string) => {
       const query = rawQuery.trim();
       if (!query) return;
-      setValue(query);
+      setValue(query); if(typeof window!=='undefined'){const u=new URL(window.location.href);u.searchParams.set('q',query);window.history.replaceState(null,'',u)}
       setActiveIntent(intentKey ?? null);
       // Cookieless funnel; never send the raw query.
       void captureEvent('search_submitted', { source: intentKey ? 'chip' : 'typed', intent: intentKey ?? null, locale, query_length: query.length });
@@ -386,9 +386,7 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
           aria-live="polite"
           className="mt-7 w-[min(700px,100%)] overflow-hidden rounded-[26px] border border-black/10 bg-white text-left shadow-[0_24px_60px_rgba(0,0,0,0.12)] dark:border-white/10 dark:bg-[#171716] dark:shadow-[0_24px_70px_rgba(0,0,0,0.55)]"
         >
-          <h2 className="px-5 pb-2 pt-4 text-xs font-bold uppercase tracking-[0.09em] text-zinc-500 dark:text-zinc-500">
-            {ask.mode === 'stack' ? L.stack : t('askTop', { query: ask.query })}
-          </h2>
+          <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-4"><h2 className="text-xs font-bold uppercase tracking-[0.09em] text-zinc-500">{ask.mode === 'stack' ? L.stack : t('askTop', { query: ask.query })}</h2><button type="button" className="min-h-11 shrink-0 rounded-full border border-black/10 px-3 text-xs font-bold hover:border-amber-500 dark:border-white/15" onClick={async()=>{const url=`${window.location.origin}${window.location.pathname}?q=${encodeURIComponent(ask.query)}`;try{await navigator.clipboard.writeText(url);setCopied(true)}catch{window.prompt('Copy link',url)}}}>Share answer</button></div>
           {ask.mode === 'stack' && ask.stack.length >= 2 ? (
             <ol data-ask-stack className="relative px-4 pb-2 pt-1 sm:px-5">
               {ask.stack.map(({ step, category, item }, index) => (

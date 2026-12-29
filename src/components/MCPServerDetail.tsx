@@ -17,6 +17,7 @@ import { useLocale } from '@/lib/i18n';
 import { translateCategory } from '../../ssr/i18n.mjs';
 
 import { BadgeEmbed } from './badge/BadgeEmbed';
+import { mcpConfig } from '@/lib/mcpConfig';
 import {
   ArrowLeft,
   BadgeCheck,
@@ -190,6 +191,18 @@ const MCPServerSidebar: React.FC<{
     </Card>
   </div>
   );
+};
+
+
+const McpInstallConfig: React.FC<{server:MCPServer}> = ({server}) => {
+ const [client,setClient]=useState<'claude'|'cursor'>('claude'); const [msg,setMsg]=useState('');
+ const config=mcpConfig(server as any);
+ return <Card className={cardClass}><CardHeader><CardTitle className={cardTitleClass}><Copy aria-hidden="true" className={titleIconClass}/>Install in {client==='claude'?'Claude Desktop':'Cursor'}</CardTitle></CardHeader><CardContent className="space-y-3">
+ <div className="flex gap-2">{(['claude','cursor'] as const).map(c=><button key={c} type="button" aria-pressed={client===c} onClick={()=>setClient(c)} className={`min-h-11 rounded-md border px-4 font-bold ${client===c?'bg-zinc-950 text-amber-300 dark:bg-amber-400 dark:text-zinc-950':'border-black/15 dark:border-white/15'}`}>{c==='claude'?'Claude':'Cursor'}</button>)}</div>
+ <p className="text-sm text-zinc-600 dark:text-zinc-300">Paste into {client==='claude'?<code>claude_desktop_config.json</code>:<code>.cursor/mcp.json</code>}. Starter config — check the README for required API keys / env vars.</p>
+ <pre className="overflow-x-auto rounded-lg bg-zinc-950 p-4 font-mono text-xs text-zinc-50">{config}</pre>
+ <Button className={primaryButton} onClick={async()=>{try{await navigator.clipboard.writeText(config);setMsg('Copied config')}catch{setMsg('Select the config to copy')}}}><Copy aria-hidden="true" className="mr-2 h-4 w-4"/>Copy {client==='claude'?'Claude':'Cursor'} config</Button>
+ <p role="status" className="text-sm">{msg}</p></CardContent></Card>;
 };
 
 const ContributorCTA: React.FC<{ serverName: string; githubUrl?: string }> = ({ serverName, githubUrl }) => {
@@ -639,6 +652,7 @@ const MCPServerDetail: React.FC = () => {
             </Card>
         </div>
 
+        <div className="mt-8"><McpInstallConfig server={server} /></div>
         {/* Badge Section */}
         <Card className={`${cardClass} mt-8`}>
           <CardHeader><CardTitle className={cardTitleClass}>{t('addBadge')}</CardTitle></CardHeader>

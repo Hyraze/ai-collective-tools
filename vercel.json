@@ -19,6 +19,14 @@
   },
   "rewrites": [
     {
+      "source": "/feed/oss.xml",
+      "destination": "/api/render-text?kind=oss-rss"
+    },
+    {
+      "source": "/feed/mcp.xml",
+      "destination": "/api/render-text?kind=mcp-rss"
+    },
+    {
       "source": "/",
       "destination": "/api/render-public?pagePath=/"
     },

@@ -91,6 +91,8 @@ const blogSection = () =>
       link(post.title, `${SITE}/blog/${post.slug}`, `${post.date} — ${post.description}`)
     ),
     link('Blog RSS feed', `${SITE}/blog/rss.xml`),
+    link('Latest MCP RSS', `${SITE}/feed/mcp.xml`),
+    link('Latest open source RSS', `${SITE}/feed/oss.xml`),
   ]);
 
 const aboutSection = () =>
