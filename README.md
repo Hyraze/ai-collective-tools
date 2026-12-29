@@ -1537,6 +1537,7 @@ Use these hashtags in search to filter out the tools
 ## Search Engine
 
 - [AI Compare](https://www.aicompare.ninja/en/) - Free editorial AI-tool search and comparison with sourced pricing, limits, and an LLM API cost calculator. `#free` `#research`
+- [AIHuntList](https://aihuntlist.com/) - AI product discovery platform for browsing AI tools by category, tag and use case, with free public access and every listing reviewed by an editor for accuracy, category fit and pricing. `#freemium` `#research`
 - [AITrustList](https://aitrustlist.com/) - Directory of AI software ranked by estimated monthly visits and growth rather than upvotes, with named-editor reviews, pros and cons, and a last-verified date on every listing. `#freemium` `#research`
 - [Andi](https://andisearch.com/) - Andi is a generative AI-powered search engine `#free`
 - [Anse](https://anse.app/) - Your Elegant AI Answer Companion `#paid`
