@@ -572,6 +572,7 @@ Use these hashtags in search to filter out the tools
 - [CodeSnippets](https://codesnippets.ai/) - Secure chat library for team user management. `#free`
 - [CodeTrendy](https://codetrendy.com/) - Curated directory of newly launched startups, SaaS and AI tools, with a free read-only remote MCP server (https://codetrendy.com/api/mcp) that lets AI assistants search listings, read profiles and find alternatives, no API key. `#free` `#mcp`
 - [Codiga](https://www.codiga.io/) - Customizable real-time static code analysis. `#free`
+- [Ofox AI API](https://ofox.ai/) - Hosted AI API gateway with OpenAI-compatible, Anthropic and Gemini interfaces, model-specific pricing, and integrations for developer tools. `#paid` `#api` `#llm`
 - [Qodo](https://www.qodo.ai) - An AI code-review platform whose agents review pull requests against codebase context, rules and tickets. `#paid`
 - [Computer Use Mini](https://github.com/joenayer/computer-use-mini) - Lightweight Rust MCP server and Chrome extension for signed-in background tab automation, OS desktop accessibility, persistent PTYs, and filesystem control. `#free` `#opensource` `#mcp`
 - [Continua](https://continua-nu.vercel.app/) - Experimental macOS 13+ companion designed to resume interrupted Codex Desktop coding tasks after supported usage resets, with local task history; unsigned/not notarized, manual updates, and genuine unattended recovery unverified. `#free`
@@ -734,7 +735,6 @@ Use these hashtags in search to filter out the tools
 - [Outrun](https://outrun.to) - Prepaid OpenAI-compatible AI API with one key for 100+ text, image and video models, billed at published per-model prices. `#paid` `#api`
 
 **[⬆️ Back to Top](#table-of-contents)**
-
 
 ## Document Processing
 
