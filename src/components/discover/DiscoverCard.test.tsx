@@ -51,6 +51,20 @@ describe('DiscoverCard', () => {
     expect(screen.getByText('#image')).toBeInTheDocument();
   });
 
+  it('hides bottom tags duplicated by stat pills on large screens only', () => {
+    renderCard({
+      ...base, type: 'dataset', href: 'https://huggingface.co/datasets/x', external: true,
+      meta: 'text-generation', tags: ['10K–100K rows', 'Parquet'],
+      stats: ['10K–100K rows', 'Parquet'],
+    });
+    // Pills carry the info at lg+, so the #tag copies hide there but
+    // remain below lg where the pills themselves are hidden.
+    expect(screen.getByText('#10K–100K rows').className).toContain('lg:hidden');
+    expect(screen.getByText('#Parquet').className).toContain('lg:hidden');
+    expect(screen.getByText('10K–100K rows')).toBeInTheDocument();
+    expect(screen.getByText('Parquet')).toBeInTheDocument();
+  });
+
   it('hides the type badge when the section already names the type', () => {
     renderCard({ ...base, type: 'tool', href: '/x', external: false }, { showType: false });
     expect(screen.queryByText('Tools')).toBeNull();

@@ -98,7 +98,10 @@ export function DiscoverCard({
             </span>
           ) : null}
           {tags.slice(0, 2).map((tag) => (
-            <span key={tag} className="hidden truncate sm:inline">#{tag}</span>
+            // Stat pills (lg+) already show e.g. "10K–100K rows" / "Parquet";
+            // don't repeat them in the bottom tag line there. Below lg the
+            // pills are hidden, so the tag stays as the only copy.
+            <span key={tag} className={cn('hidden truncate sm:inline', item.stats?.includes(tag) && 'lg:hidden')}>#{tag}</span>
           ))}
         </div>
       </div>
