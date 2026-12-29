@@ -4,7 +4,6 @@ import { toolPath } from '@/lib/toolDetails';
 import {
   fetchHuggingFaceTrending,
   formatParameters,
-  huggingFaceStats,
   huggingFaceTask,
   type HuggingFaceItem,
   type HuggingFaceKind,
@@ -48,10 +47,11 @@ export function adaptRepo(r: RepoRaw): DiscoverItem {
 export function adaptHuggingFace(item: HuggingFaceItem, kind: HuggingFaceKind): DiscoverItem {
   const task = huggingFaceTask(item);
   const license = item.licenses?.[0];
-  const detail = [task, item.library, formatParameters(item.parameters), license ? `license ${license}` : undefined]
+  // Subtitle carries only what the stat pills don't: task, library, likes.
+  // Params/downloads/license live in the pills, never repeated left.
+  const detail = [task, item.library, item.likes ? `${item.likes.toLocaleString()} likes` : undefined]
     .filter(Boolean)
     .join(' · ');
-  const stats = huggingFaceStats(item);
   const human = (tag: string): string | undefined => {
     const [key, ...rest] = tag.split(':'); const v = rest.join(':');
     if (key === 'size_categories') return `${v.replace('<n<', '–').replace(/^n</, '<').replace(/>n$/, '+')} rows`;
@@ -62,12 +62,12 @@ export function adaptHuggingFace(item: HuggingFaceItem, kind: HuggingFaceKind): 
   };
   const usefulTags = (item.tags ?? []).map(human).filter((tag): tag is string => Boolean(tag));
   const compact = (n?: number) => n === undefined ? undefined : Intl.NumberFormat('en', { notation: 'compact' }).format(n);
-  const statPills = [formatParameters(item.parameters), compact(item.downloads_30d) && `${compact(item.downloads_30d)} dl`, license, ...usefulTags].filter((x): x is string => Boolean(x));
+  const statPills = [formatParameters(item.parameters), item.downloads_30d ? `${compact(item.downloads_30d)} dl` : undefined, license, ...usefulTags].filter((x): x is string => Boolean(x));
   return {
     id: item.id,
     type: kind === 'models' ? 'model' : 'dataset',
     title: item.id,
-    subtitle: [detail, stats].filter(Boolean).join(' · '),
+    subtitle: detail,
     tags: usefulTags,
     stats: statPills.slice(0, 4),
     href: item.url,

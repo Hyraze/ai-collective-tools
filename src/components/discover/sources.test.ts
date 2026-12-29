@@ -71,7 +71,7 @@ describe('discover adapters', () => {
     expect(adaptPrompt({ _id: 'p', title: 'T', content: 'c', tags: [], source: 'user' } as any).verified).toBeUndefined();
   });
 
-  it('adaptHuggingFace exposes task, license, downloads, likes, and trending score', () => {
+  it('adaptHuggingFace dedupes subtitle vs stat pills and hides 0 downloads', () => {
     const item = adaptHuggingFace({
       rank: 1, id: 'mistralai/example', url: 'https://huggingface.co/mistralai/example',
       downloads_30d: 29753, likes: 2439, trending_score: 2117,
@@ -81,9 +81,17 @@ describe('discover adapters', () => {
       type: 'model', title: 'mistralai/example', href: 'https://huggingface.co/mistralai/example',
       external: true, meta: 'image-text-to-text',
     });
-    expect(item.subtitle).toContain('license other');
-    expect(item.subtitle).toContain('29,753 downloads (30d)');
-    expect(item.subtitle).toContain('2,439 likes');
-    expect(item.subtitle).toContain('trending 2,117');
+    // No duplication: params/downloads/license are pills, subtitle is task+likes.
+    expect(item.subtitle).toBe('image-text-to-text · 2,439 likes');
+    expect(item.stats).toContain('30K dl');
+    expect(item.stats).toContain('other');
+  });
+});
+
+describe('adaptHuggingFace zero stats', () => {
+  it('hides 0 dl pill and 0 likes', () => {
+    const item = adaptHuggingFace({ rank: 1, id: 'x/tiny', url: 'https://huggingface.co/x/tiny', downloads_30d: 0, likes: 0, task: 'automatic-speech-recognition', tags: [] } as any, 'models');
+    expect(item.stats?.join(' ')).not.toContain('dl');
+    expect(item.subtitle).toBe('automatic-speech-recognition');
   });
 });

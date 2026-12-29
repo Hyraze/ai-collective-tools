@@ -9,7 +9,20 @@ import { useLocale } from '@/lib/i18n';
 // @ts-ignore shared plain-JS module
 import { translateCategory } from '../../../ssr/i18n.mjs';
 
-interface Category { _id: string; name: string; slug: string }
+interface Category { _id: string; name: string; slug: string; type?: string }
+
+// /api/filters carries no tool counts, so popularity order is curated
+// (same high-demand set as the footer), then alphabetical for the rest.
+const POPULAR_CATEGORIES = [
+  'Developer Tools', 'Image Generator', 'Video', 'Writing', 'Productivity',
+  'Image Editing', 'Marketing', 'Chatbots', 'Design', 'Research',
+  'Audio & Speech', 'Finance', 'Education', 'Social Media', 'SEO',
+  'Music', 'Business', 'Data & BI',
+];
+const byPopularity = (a: Category, b: Category) => {
+  const rank = (c: Category) => { const i = POPULAR_CATEGORIES.indexOf(c.name); return i === -1 ? POPULAR_CATEGORIES.length : i; };
+  return rank(a) - rank(b) || a.name.localeCompare(b.name);
+};
 
 function SectionShell({ title, href, children }: { title: string; href: string; children: React.ReactNode }) {
   const { t } = useLocale();
@@ -48,19 +61,38 @@ export function DiscoverSections() {
     const { signal } = controller;
     fetch('/api/filters', { signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((j) => setCategories((j.categories ?? []).slice(0, 18)))
+      .then((j) => setCategories((j.categories ?? []).filter((c: Category) => !c.type || c.type === 'ai_tool').sort(byPopularity).slice(0, 18)))
       .catch(() => undefined);
-    fetch(aiToolsEndpoint('/api/ai-tools?limit=5&page=1&sort=popular&pricing=free'), { signal })
+    // Top free & OSS: interleave popular Open Source with popular Free so
+    // OSS entries carry their OPEN SOURCE badge instead of hiding as FREE.
+    const load = (pricing: string) => fetch(aiToolsEndpoint(`/api/ai-tools?limit=5&page=1&sort=popular&pricing=${pricing}`), { signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((j) => setFree((j.data ?? []).map(adaptTool)))
-      .catch(() => undefined);
+      .then((j) => (j.data ?? []).map(adaptTool) as DiscoverItem[])
+      .catch(() => [] as DiscoverItem[]);
+    Promise.all([load('open-source'), load('free')]).then(([oss, freeItems]) => {
+      const seen = new Set<string>(); const merged: DiscoverItem[] = [];
+      for (let i = 0; i < 5 && merged.length < 5; i++) {
+        for (const item of [oss[i], freeItems[i]]) {
+          if (!item || seen.has(item.id) || merged.length >= 5) continue;
+          seen.add(item.id);
+          // Tagged opensource but priced Free (Ollama, LangChain): badge the truth.
+          merged.push(item.tags.some((tag) => /^(opensource|open-source)$/i.test(tag)) ? { ...item, pricing: 'Open Source' } : item);
+        }
+      }
+      setFree(merged);
+    });
     return () => controller.abort();
   }, []);
 
   return (
     <div className="mt-12 grid gap-10 lg:grid-cols-2">
       <section aria-labelledby="browse-categories">
-        <h2 id="browse-categories" className="text-xl font-black tracking-tight text-zinc-950 dark:text-zinc-50">{t('browseCategories')}</h2>
+        <div className="flex items-end justify-between gap-3">
+          <h2 id="browse-categories" className="text-xl font-black tracking-tight text-zinc-950 dark:text-zinc-50">{t('browseCategories')}</h2>
+          <Link to="/tools" className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-amber-800 hover:text-amber-900 dark:text-amber-300">
+            {t('seeAll')} <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+          </Link>
+        </div>
         <div className="mt-3 flex flex-wrap gap-2">
           {(categories.length ? categories : []).map((category) => (
             <Link
