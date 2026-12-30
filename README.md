@@ -1588,6 +1588,7 @@ Use these hashtags in search to filter out the tools
 - [Piggy Magic](https://piggy.to/magic) - Piggy Magic - Social Story Maker `#free`
 - [Postgale](https://postgale.com/) - Social media API and hosted MCP server for AI agents to publish and schedule posts to Instagram, Facebook Pages, Threads, TikTok, LinkedIn, Bluesky, Mastodon, Telegram, Discord and WhatsApp Business, with optional human approval. `#paid` `#mcp`
 - [PostInstantly](https://postinstantly.com/) - Writes LinkedIn, X, Threads and Instagram posts in the author's own voice with AI, turns blogs, videos and newsletters into posts, and schedules them. `#paid`
+- [Publora](https://publora.com/) - Draft, schedule and publish posts to LinkedIn, X, Instagram, Threads, TikTok, YouTube, Facebook, Bluesky, Mastodon and Telegram from one calendar, the API or a hosted MCP server for AI agents. Free Starter plan; posting to X needs a paid plan. `#freemium` `#mcp`
 - [Rizamo](https://rizamo.com/) - Let AI agents run your social media: they publish, read results and answer your audience through one MCP server and API, and you see it all in one place. `#freemium` `#mcp`
 - [Spreadcast](https://spreadcast.app/) - Makes branded social media posts from an App Store or Google Play link, then schedules and publishes them to 11 networks from one calendar, in the app or through its hosted MCP server. `#freemium` `#mcp`
 - [StoriAI](https://storiai.com/) - Elevate Your Brand's Social Presence with StoriAI `#paid`
