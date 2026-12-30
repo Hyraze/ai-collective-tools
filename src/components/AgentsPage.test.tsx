@@ -32,6 +32,8 @@ describe('AgentsPage', () => {
     expect(document.body.textContent).toContain('$0 free public API');
     expect(document.body.textContent).toContain('no Origin header needed');
     expect(document.body.textContent).toContain('curl -s https://collectiveai.tools/api/recommend');
+    expect(document.body.textContent).toContain('Opened a PR first?');
+    expect(document.body.textContent).toContain('same GitHub account that authored the PR');
   });
 
   it('shows the official registry name and Glama link with badge fallback', () => {

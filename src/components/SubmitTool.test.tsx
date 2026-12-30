@@ -68,6 +68,8 @@ describe('SubmitTool', () => {
     mockedUseAuth.mockReturnValue(authValue(signedInUser));
     await renderSubmit();
     expect(screen.getByText('Submit a Resource')).toBeInTheDocument();
+    expect(document.body.textContent).toContain('Opened a PR first?');
+    expect(document.body.textContent).toContain('same GitHub account that authored the PR');
     expect(
       screen.getByRole('button', { name: 'Submit Resource' })
     ).toBeInTheDocument();

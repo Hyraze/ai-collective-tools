@@ -23,6 +23,8 @@ Submitted tools also get featured in our [Telegram channel](https://t.me/collect
 
 That works too — the `README.md` list is open source and we still take PRs for it. Follow the steps below. Just know it's the slower path: your change waits on review, then on a sync to the live database, so it takes a while to show up on the site.
 
+**Opened a PR first?** Once it merges, the basic listing (name, description, pricing) is imported automatically. Then submit the same tool URL at [collectiveai.tools/submit](https://collectiveai.tools/submit) to add richer details (logo, categories, tags) and claim the listing — sign in with the same GitHub account that authored the PR so we can verify it is yours. The two join into one listing, no duplicate. Other users cannot modify your listing. Adding our badge or a backlink is optional.
+
 </details>
 
 ### Submitting a Change

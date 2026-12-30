@@ -99,6 +99,10 @@ export function SubmitToolForm({
           {t('submitLead')}
           {requiresSignIn && <> {t('submitNoAccountNote')}</>}
         </p>
+        <p className='mt-3 max-w-2xl rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm leading-relaxed text-zinc-700 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-zinc-200'>
+          <strong className='text-zinc-950 dark:text-zinc-50'>{t('prJoinTitle')}</strong>{' '}
+          {t('prJoinText')}
+        </p>
       </div>
 
       <div className='grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]'>

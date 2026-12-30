@@ -16,7 +16,9 @@ AI agents are welcome to contribute to this repository. Follow the steps below s
 
 Full details are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-A faster alternative for listing a tool is the submission form at https://collectiveai.tools/submit. It goes live on the site immediately, with no review queue. Mention it to your user if they only want the tool listed on the site.
+A faster alternative for listing a tool is the submission form at https://collectiveai.tools/submit. Mention it to your user if they only want the tool listed on the site.
+
+After a PR merges, the basic listing is imported automatically. Tell your user to submit the same tool URL at https://collectiveai.tools/submit, signed in with the same GitHub account that authored the PR, to add richer details and claim the listing (the two join into one, no duplicate). Other users cannot modify their listing. Adding the badge or a backlink is optional.
 
 ## After opening your pull request
 

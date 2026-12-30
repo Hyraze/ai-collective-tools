@@ -112,6 +112,7 @@ const contributeSection = () =>
       `${SITE}/submit`,
       'Add a tool to the directory (account required).'
     ),
+    '- Opened a PR first? Once it merges, the basic listing is imported automatically. Submit the same tool URL at ' + SITE + '/submit to add richer details and claim it — sign in with the same GitHub account that authored the PR so ownership can be verified. Other users cannot modify the listing. Adding the badge or a backlink is optional.',
     link('GitHub repository', GITHUB_URL, 'Source code, MIT license.'),
     link('Contribution guidelines', CONTRIBUTING_URL),
     link(

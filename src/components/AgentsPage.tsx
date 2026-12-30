@@ -185,6 +185,9 @@ export default function AgentsPage() {
           ))}
         </ul>
 
+        <h2 className='mt-12 text-2xl font-black tracking-tight'>{t('prJoinTitle')}</h2>
+        <p className='mt-4 leading-relaxed text-zinc-600 dark:text-zinc-300'>{t('prJoinText')}</p>
+
         <h2 className='mt-12 text-2xl font-black tracking-tight'>{t('citationRules')}</h2>
         <ul className='mt-4 list-disc space-y-2 pl-6 leading-relaxed text-zinc-600 marker:text-amber-500 dark:text-zinc-300'>
           <li>{t('citationRule1Before')}<code className='font-mono text-sm'>listing_url</code>{t('citationRule1After')}</li>
