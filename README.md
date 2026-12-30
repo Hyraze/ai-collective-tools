@@ -1690,6 +1690,7 @@ Use these hashtags in search to filter out the tools
 - [EveryGen AI (everygen-ai.co)](https://everygen-ai.co/) - Browser-based creative studio for generating AI videos from images or text, comparing multiple models and credit quotes, using video templates, and trimming or reframing clips with a free local editor. `#freemium` `#video`
 - [FabDream AI](https://www.fabdream.art/) - Discover the world of Ai digital art through the lens of Swiss-based artist Fabio Comparelli aka fabdream. Immerse yourself in visually stunning Quality videos. `#freemium`
 - [Faceless Reels](https://facelessreels.video/) - Turns a topic into a voiced, captioned faceless video for TikTok and Shorts. `#freemium`
+- [FastFaceSwap](https://fastfaceswap.live/) - Real-time webcam face swap, anime/3D restyle and live outfit try-on on cloud GPUs, in the browser or as a Windows virtual camera for Zoom, Discord and OBS; 60-second free trial. `#paid`
 - [Filmora](https://filmora.wondershare.com/) - Wondershare AI enhancement and short videos. `#free`
 - [FineShare FineCam](https://www.fineshare.com/finecam/) - Transform your video calls and recordings with FineShare FineCam's advanced capabilities `#paid`
 - [Fliki.ai](https://fliki.ai/) - Your AI partner for video creation. Create a video from text, voice or image. `#freemium`
