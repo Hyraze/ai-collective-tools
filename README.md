@@ -551,6 +551,7 @@ Use these hashtags in search to filter out the tools
 - [Blackbox AI](https://www.blackbox.ai/) - AI-powered code completion and generation that works in over 20 languages. `#freemium`
 - [BLACKBOX AI](https://www.blackbox.ai/) - Trusted code auto-completion for enterprises. `#freemium`
 - [Bolt.new](https://bolt.new/) - AI-powered full-stack web development platform `#freemium`
+- [Bowmark](https://bowmark.ai) - MCP server and API that lets AI agents run typed tasks on live websites. Your first 300 runs are free, then you pay per run. `#freemium` `#mcp` `#api`
 - [Browser Agent Blueprint](https://github.com/LydiaTools/browser-agent-blueprint) - Open-source browser agent prompt modules and synthetic recovery examples for uncertain actions. `#free` `#opensource`
 - [Bugasura](https://bugasura.io/) - Bug tracker designed to streamline the reporting, tracking, and closing of bugs for modern technology teams. `#freemium`
 - [Carbium AI SDK tools](https://carbium.sh/sdk/ai-sdk) - Solana tools for Vercel's AI SDK: live router quotes, token lookup, wallet and RPC reads, and unsigned transactions for the user's own wallet. `#freemium` `#opensource`
