@@ -12,6 +12,10 @@ export interface Tool {
   isFavorite?: boolean;
   pricing?: string;
   logoUrl?: string;
+  tagline?: string;
+  verified?: boolean;
+  badgeVerified?: boolean;
+  verifiedAt?: string;
 }
 
 export interface Category {

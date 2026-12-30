@@ -12,7 +12,7 @@ export function badgeSvg({ title, subtitle, meta = '', theme = 'dark' }) {
   const bg = dark ? '#100e0a' : '#fff8e6';
   const fg = dark ? '#fff8e6' : '#17130a';
   const sub = dark ? '#d6c9a8' : '#6b5b2e';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="280" height="64" viewBox="0 0 280 64" role="img" aria-label="${esc(title)} on Collective AI Tools">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="280" height="64" viewBox="0 0 280 64" role="img" aria-label="${esc(title)} — ${esc(subtitle)}">
 <rect width="280" height="64" rx="10" fill="${bg}"/>
 <rect x="1" y="1" width="278" height="62" rx="9" fill="none" stroke="#ffb020" stroke-width="2"/>
 <rect x="8" y="8" width="48" height="48" rx="8" fill="#ffb020"/>
@@ -63,6 +63,14 @@ export function createBadgeHandler({ fetchImpl = globalThis.fetch, apiOrigin = '
         const result = await getJson('/api/ai-tools/leaderboard');
         body = widgetHtml(Array.isArray(result.data) ? result.data : [], safeTheme);
         type = 'text/html; charset=utf-8';
+      } else if (kind === 'featured') {
+        // Generic pre-listing badge used by /submit badge verification.
+        body = badgeSvg({
+          title: 'Featured on',
+          subtitle: 'Collective AI Tools',
+          meta: 'Pricing checked · Rank earned',
+          theme: safeTheme,
+        });
       } else if (kind === 'tool' && id) {
         const [result, board] = await Promise.all([
           getJson(`/api/ai-tools/${encodeURIComponent(id)}`),

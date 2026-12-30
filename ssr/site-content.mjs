@@ -111,7 +111,7 @@ export const FAQ_ITEMS = [
   {
     question: 'Can a tool pay for a higher rank?',
     answer:
-      'No. Collective AI Tools does not sell rank, votes, or verified status. Leaderboard order comes from signed-in community votes, and any future sponsorship would be labelled and kept separate from ranking.',
+      'No. Collective AI Tools does not sell rank, votes, or verified status. Leaderboard order comes from signed-in community votes. Sponsored cards are labelled and kept separate from ranking; the blue verified tick is earned by placing the Collective badge live on the product site, never bought.',
   },
   {
     question: 'How are tools curated?',
@@ -121,7 +121,7 @@ export const FAQ_ITEMS = [
   {
     question: 'How do I submit a tool?',
     answer:
-      'Use the submit page at https://collectiveai.tools/submit, which requires an account. You can also open a pull request that adds the tool to the README list on GitHub; the contribution guidelines describe the format.',
+      'Use the submit page at https://collectiveai.tools/submit (free; sign in to submit). Choose manual review, or badge verify: paste the Collective badge on your site and the listing publishes instantly with a blue verified tick. Homepage and pinned sponsor placements are inquiry-only and always labelled. You can also open a pull request that adds the tool to the README list on GitHub; after it merges, submit the same URL at /submit signed in with the PR author account to claim and enrich the listing.',
   },
   {
     question: 'Is Collective AI Tools open source?',

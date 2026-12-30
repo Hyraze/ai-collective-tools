@@ -62,6 +62,11 @@ export interface MCPServer {
   downloads?: number;
   stars?: number;
   isOfficial?: boolean;
+  /** Blue tick: badge found live on the maker's site. */
+  verified?: boolean;
+  badgeVerified?: boolean;
+  verifiedAt?: string;
+  tagline?: string;
   addedDate?: string;
   lastUpdated?: string;
   location?: 'Local' | 'Remote';
@@ -94,6 +99,11 @@ export interface AITool {
   pricingCheckedAt?: string;
   logoUrl?: string;
   ogImageUrl?: string;
+  tagline?: string;
+  /** Blue tick: badge found live on the maker's site. */
+  verified?: boolean;
+  badgeVerified?: boolean;
+  verifiedAt?: string;
   recordedViews?: number;
   websiteClicks?: number;
 }

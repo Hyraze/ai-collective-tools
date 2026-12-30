@@ -17,7 +17,7 @@ import {
 const fetchMock = vi.mocked(global.fetch);
 
 function form(overrides: Partial<ReturnType<typeof createEmptyForm>> = {}) {
-  return { ...createEmptyForm(), ...overrides };
+  return { ...createEmptyForm(), contactEmail: 'maker@example.com', ...overrides };
 }
 
 describe('submit form helpers', () => {
@@ -102,6 +102,7 @@ describe('submit form helpers', () => {
 
       expect(buildSkillPayload(data)).toEqual({
         name: 'Skill',
+        tagline: '',
         description: 'Does X',
         author: 'Ada',
         repo: 'https://github.com/ada/skill',
@@ -109,6 +110,12 @@ describe('submit form helpers', () => {
         category: 'security',
         compatibleAgents: ['Cursor'],
         tags: ['cli', 'agent'],
+        logo: '',
+        logoUrl: '',
+        contactName: '',
+        contactEmail: 'maker@example.com',
+        listingPlan: 'free',
+        publishPath: 'manual',
       });
     });
 
@@ -116,7 +123,13 @@ describe('submit form helpers', () => {
       const data = form({ name: 'Tool', tags: 'free' });
       expect(buildResourcePayload(data, 'mcp', 'client')).toEqual({
         type: 'client',
-        data: { ...data, tags: ['free'], useCases: [], limitations: [], examples: [], alternatives: [] },
+        data: {
+          ...data,
+          logoUrl: '',
+          contactName: '',
+          contactEmail: 'maker@example.com',
+          tags: ['free'], useCases: [], limitations: [], examples: [], alternatives: [],
+        },
       });
     });
   });
@@ -193,6 +206,36 @@ describe('submit form helpers', () => {
           body: JSON.stringify(buildResourcePayload(data, 'tool', 'server')),
         })
       );
+    });
+
+    it('sends tagline, logo, flat contact, listing plan and badge path (backend enums)', async () => {
+      fetchMock.mockResolvedValue({
+        ok: true,
+        json: async () => ({ verified: true, verificationMethod: 'badge', publishedResource: 'abc', badgeCheck: { found: true } }),
+      } as Response);
+      const data = form({
+        name: 'Tool', categories: ['dev'], pricing: 'Free',
+        tagline: 'Does one job well', logo: 'https://example.com/logo.png',
+        contactName: 'Ada', listingPlan: 'pinned', publishPath: 'badge',
+      });
+      await expect(submitResource(data, 'tool', 'server')).resolves.toMatchObject({ verified: true, publishedResource: 'abc' });
+      const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
+      expect(body.data).toMatchObject({
+        tagline: 'Does one job well',
+        logo: 'https://example.com/logo.png',
+        logoUrl: 'https://example.com/logo.png',
+        contactName: 'Ada',
+        contactEmail: 'maker@example.com',
+        listingPlan: 'pinned',
+        publishPath: 'badge',
+      });
+    });
+
+    it('requires a contact email without sending a request', async () => {
+      await expect(
+        submitResource(form({ categories: ['dev'], pricing: 'Free', contactEmail: 'nope' }), 'tool', 'server')
+      ).rejects.toThrow('contact email');
+      expect(fetchMock).not.toHaveBeenCalled();
     });
 
     it('surfaces API error messages', async () => {

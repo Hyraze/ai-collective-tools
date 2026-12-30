@@ -3,9 +3,14 @@ import { ToolDetailsFields } from './ToolDetailsFields';
 import { CatMark, ListingPreview } from './views';
 import {
   CompatibleAgentsSection,
+  ContactFields,
   CoreFields,
   DetailsGrid,
   ErrorBanner,
+  FormSection,
+  HouseRules,
+  ListingPlanSection,
+  LogoField,
   McpSubtypeSection,
   ResourceTypeTabs,
   SubmitButton,
@@ -119,31 +124,58 @@ export function SubmitToolForm({
         <div className='overflow-hidden rounded-xl border border-black/10 bg-white shadow-[4px_4px_0_rgb(23_19_10/0.08)] dark:border-white/10 dark:bg-[#14120e] dark:shadow-[4px_4px_0_rgb(255_176_32/0.16)] lg:order-1'>
           <ResourceTypeTabs activeTab={activeTab} onChange={onTabChange} />
 
-          <form onSubmit={onSubmit} className={`space-y-6 p-4 sm:p-6 ${FORM_SKIN}`}>
+          <form onSubmit={onSubmit} className={`space-y-10 p-4 sm:p-6 ${FORM_SKIN}`}>
             <ErrorBanner message={error} />
-            <McpSubtypeSection
-              isMcp={flags.isMcp}
-              value={mcpSubtype}
-              onChange={onMcpSubtypeChange}
-            />
-            <CoreFields data={data} flags={flags} onChange={onChange} />
-            <DetailsGrid
-              data={data}
-              flags={flags}
-              availableCategories={availableCategories}
-              pricingTiers={pricingTiers}
-              onChange={onChange}
-            />
-            <CompatibleAgentsSection
-              isSkill={flags.isSkill}
-              selected={data.compatibleAgents}
-              onToggle={onToggleAgent}
-            />
-            <TagsField
-              value={data.tags}
-              onChange={tags => onChange('tags', tags)}
-            />
-            {flags.isTool && <ToolDetailsFields data={data} onChange={onChange} />}
+
+            <FormSection number='01' title={t('submitSectionTool')}>
+              <McpSubtypeSection
+                isMcp={flags.isMcp}
+                value={mcpSubtype}
+                onChange={onMcpSubtypeChange}
+              />
+              <CoreFields data={data} flags={flags} onChange={onChange} />
+            </FormSection>
+
+            <FormSection number='02' title={t('submitSectionClass')}>
+              <DetailsGrid
+                data={data}
+                flags={flags}
+                availableCategories={availableCategories}
+                pricingTiers={pricingTiers}
+                onChange={onChange}
+              />
+              <CompatibleAgentsSection
+                isSkill={flags.isSkill}
+                selected={data.compatibleAgents}
+                onToggle={onToggleAgent}
+              />
+              <TagsField
+                value={data.tags}
+                onChange={tags => onChange('tags', tags)}
+              />
+              <LogoField value={data.logo} onChange={onChange} />
+              {flags.isTool && (
+                <details className='rounded-lg border border-black/10 p-4 dark:border-white/10'>
+                  <summary className='cursor-pointer font-bold text-zinc-950 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-zinc-50'>
+                    {t('optionalDetails')}
+                  </summary>
+                  <div className='mt-4'>
+                    <ToolDetailsFields data={data} onChange={onChange} />
+                  </div>
+                </details>
+              )}
+            </FormSection>
+
+            <FormSection number='03' title={t('submitSectionContact')}>
+              <ContactFields data={data} onChange={onChange} />
+            </FormSection>
+
+            {!flags.isSkill && (
+              <FormSection number='04' title={t('submitSectionPlan')}>
+                <ListingPlanSection data={data} onChange={onChange} />
+                <HouseRules />
+              </FormSection>
+            )}
 
             {requiresSignIn && (
               <div className='flex gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 dark:border-amber-400/30 dark:bg-amber-400/10'>

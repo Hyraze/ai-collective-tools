@@ -22,7 +22,10 @@ export interface DiscoverItem {
   href: string;
   external: boolean;
   meta?: string;
+  /** Amber official/curated mark. */
   verified?: boolean;
+  /** Blue tick: badge verified live on the maker's site. */
+  badgeVerified?: boolean;
   pricing?: string;
   category?: string;
   logoUrl?: string;

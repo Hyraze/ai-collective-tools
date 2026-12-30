@@ -19,6 +19,7 @@ import { translateCategory } from '../../ssr/i18n.mjs';
 
 import { ListingLogo } from './listing/ListingLogo';
 import { PricingBadge } from './listing/PricingBadge';
+import { VerifiedTick, isBadgeVerified } from './listing/VerifiedTick';
 import { listStructuredData } from '../../ssr/structured-data.mjs';
 import { SponsorCard } from './SponsorCard';
 
@@ -216,8 +217,9 @@ function Rankings({ onRetry }: { onRetry: () => void }) {
             <ListingLogo title={tool.name} logoUrl={tool.logoUrl} url={tool.website ?? tool.url} className="h-11 w-11 text-sm sm:text-[13px]" />
             <div className='contents sm:block sm:min-w-0 sm:flex-1'>
               <div className='col-start-3 row-start-1 flex items-center gap-2 self-center sm:self-auto'>
-                <h2 className='min-w-0 break-words text-base font-bold group-hover:text-amber-700 dark:group-hover:text-amber-300'>
+                <h2 className='flex min-w-0 items-center gap-1.5 break-words text-base font-bold group-hover:text-amber-700 dark:group-hover:text-amber-300'>
                   {tool.name}
+                  {isBadgeVerified(tool) && <VerifiedTick />}
                 </h2>
                 <ArrowUpRight
                   aria-hidden='true'

@@ -41,6 +41,14 @@ describe('llms.txt', () => {
       expect(text).toContain(`](${url})`);
   });
 
+  it('explains badge verify, blue tick and sponsor inquiries accurately', () => {
+    expect(text).toContain('badge verify');
+    expect(text).toContain('blue verified tick');
+    expect(text).toContain('never bought');
+    expect(text).toContain('inquiry-only');
+    expect(text).not.toContain('any future sponsorship');
+  });
+
   it('contains no emoji and ends with a newline', () => {
     expect(text).not.toMatch(/\p{Extended_Pictographic}/u);
     expect(text.endsWith('\n')).toBe(true);

@@ -5,6 +5,7 @@ import { withUtm } from '@/lib/outbound';
 import { toolPath } from '@/lib/toolDetails';
 import { ListingLogo } from '@/components/listing/ListingLogo';
 import { PricingBadge } from '@/components/listing/PricingBadge';
+import { VerifiedTick, isBadgeVerified } from '@/components/listing/VerifiedTick';
 import { cn } from '@/lib/utils';
 import { useLocale } from '@/lib/i18n';
 // @ts-ignore shared plain-JS module
@@ -43,7 +44,7 @@ const ToolCard: React.FC<ToolCardProps> = ({
     <ListingLogo title={tool.name} logoUrl={tool.logoUrl} url={tool.url} className="h-11 w-11 text-sm sm:text-[13px]" />
     <div className="contents sm:block sm:min-w-0 sm:flex-1">
       <div className="col-start-2 row-start-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 self-center sm:self-auto">
-        <h3 className="min-w-0 text-base font-bold leading-tight sm:text-[15px] text-zinc-950 dark:text-zinc-50">
+        <h3 className="flex min-w-0 items-center gap-1.5 text-base font-bold leading-tight sm:text-[15px] text-zinc-950 dark:text-zinc-50">
           <a
             href={tool._id ? toolPath(tool._id) : withUtm(tool.url)}
             target={tool._id ? undefined : '_blank'}
@@ -53,6 +54,7 @@ const ToolCard: React.FC<ToolCardProps> = ({
           >
             {tool.name}
           </a>
+          {isBadgeVerified(tool) && <VerifiedTick />}
         </h3>
       </div>
       <p className="col-span-3 row-start-2 line-clamp-3 text-[15px] leading-snug text-zinc-700 dark:text-zinc-300 sm:mt-0.5 sm:line-clamp-1 sm:text-sm sm:text-zinc-600 sm:dark:text-zinc-400">{tool.description}</p>

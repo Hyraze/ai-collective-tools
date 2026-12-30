@@ -8,6 +8,8 @@ import {
   type SubmitFormData,
 } from './form';
 import { useLocale } from '@/lib/i18n';
+import { VerifiedTick } from '../listing/VerifiedTick';
+import type { SubmitResult } from './form';
 // @ts-ignore shared plain-JS module
 import { translateCategory, translatePricing } from '../../../ssr/i18n.mjs';
 
@@ -51,21 +53,44 @@ export function SignInPrompt({ onSignIn }: { onSignIn: () => void }) {
 
 export function SubmissionSuccess({
   onSubmitAnother,
+  result,
+  submittedPlan,
 }: {
   onSubmitAnother: () => void;
+  result?: SubmitResult | null;
+  submittedPlan?: { listingPlan: string; publishPath: string } | null;
 }) {
   const { t } = useLocale();
+  const published =
+    result?.verified === true || Boolean(result?.publishedResource);
+  const badgeNote =
+    !published && submittedPlan?.publishPath === 'badge'
+      ? result?.badgeCheck?.message
+      : undefined;
+  const sponsorInquiry =
+    submittedPlan?.listingPlan === 'homepage' || submittedPlan?.listingPlan === 'pinned';
   return (
     <div className='mx-auto max-w-2xl px-4 py-16 text-center'>
       <div className='mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-[5px] bg-zinc-950 shadow-[3px_3px_0_#ffb020] dark:bg-amber-400 dark:shadow-[3px_3px_0_rgb(255_255_255/0.35)]'>
         <Check className='h-8 w-8 text-amber-300 dark:text-zinc-950' aria-hidden='true' />
       </div>
-      <h2 className='mb-4 text-3xl font-black tracking-tight text-zinc-950 dark:text-zinc-50'>
-        {t('submissionReceived')}
+      <h2 className='mb-4 flex flex-wrap items-center justify-center gap-2 text-3xl font-black tracking-tight text-zinc-950 dark:text-zinc-50'>
+        {published ? t('submissionPublishedTitle') : t('submissionReceived')}
+        {published && <VerifiedTick className='h-8 w-8' />}
       </h2>
-      <p className='mb-8 text-lg leading-relaxed text-zinc-600 dark:text-zinc-300'>
-        {t('submissionReceivedText')}
+      <p className='mb-4 text-lg leading-relaxed text-zinc-600 dark:text-zinc-300'>
+        {published ? t('submissionPublishedText') : t('submissionReceivedText')}
       </p>
+      {badgeNote && (
+        <p className='mx-auto mb-8 max-w-xl rounded-lg border border-sky-300 bg-sky-50 p-3 text-sm leading-relaxed text-zinc-700 dark:border-sky-400/30 dark:bg-sky-400/10 dark:text-zinc-200'>
+          {badgeNote}
+        </p>
+      )}
+      {sponsorInquiry && (
+        <p className='mx-auto mb-8 max-w-xl rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm leading-relaxed text-zinc-700 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-zinc-200'>
+          {t('submissionSponsorNote')}
+        </p>
+      )}
       <button onClick={onSubmitAnother} className={PRIMARY_BUTTON}>
         {t('submitAnother')}
       </button>
@@ -106,7 +131,7 @@ export function ListingPreview({
 }) {
   const { locale, t } = useLocale();
   const name = data.name.trim();
-  const description = data.description.trim();
+  const description = data.tagline.trim() || data.description.trim();
   const categories = availableCategories
     .filter(cat => data.categories.includes(cat._id))
     .map(cat => translateCategory(locale, cat.name));
@@ -132,12 +157,23 @@ export function ListingPreview({
         <CatMark className='h-7 w-7' />
       </div>
       <article className='flex min-h-[76px] items-center gap-3 px-3 py-3 sm:gap-4 sm:px-4'>
-        <span
-          aria-hidden='true'
-          className='flex h-11 w-11 shrink-0 items-center justify-center rounded-[5px] bg-zinc-950 font-mono text-base font-black text-amber-300 dark:bg-amber-400 dark:text-zinc-950'
-        >
-          {(name || '?').charAt(0).toUpperCase()}
-        </span>
+        {data.logo.trim() ? (
+          <img
+            src={data.logo.trim()}
+            alt=''
+            width={44}
+            height={44}
+            className='h-11 w-11 shrink-0 rounded-[5px] object-cover'
+            onError={e => { e.currentTarget.style.display = 'none'; }}
+          />
+        ) : (
+          <span
+            aria-hidden='true'
+            className='flex h-11 w-11 shrink-0 items-center justify-center rounded-[5px] bg-zinc-950 font-mono text-base font-black text-amber-300 dark:bg-amber-400 dark:text-zinc-950'
+          >
+            {(name || '?').charAt(0).toUpperCase()}
+          </span>
+        )}
         <div className='min-w-0 flex-1'>
           <div className='flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1'>
             <h2
@@ -149,6 +185,7 @@ export function ListingPreview({
             >
               {name || t('yourListingName')}
             </h2>
+            {data.publishPath === 'badge' && <VerifiedTick />}
             {activeTab === 'tool' && data.pricing && (
               <span className='rounded-[3px] bg-amber-100 px-1.5 py-0.5 font-mono text-[10px] font-black uppercase tracking-wider text-amber-800 dark:bg-amber-400/15 dark:text-amber-200'>
                 {translatePricing(locale, data.pricing)}

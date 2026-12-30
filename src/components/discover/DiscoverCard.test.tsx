@@ -75,6 +75,14 @@ describe('DiscoverCard', () => {
     expect(screen.getByTitle('Verified').className).not.toMatch(/rose/);
   });
 
+  it('renders the blue tick for badge-verified listings', () => {
+    renderCard({ ...base, type: 'tool', href: '/tools/x', external: false, badgeVerified: true, verified: true });
+    const tick = screen.getByTestId('verified-tick');
+    expect(tick).toBeInTheDocument();
+    expect(tick.querySelector('svg')?.getAttribute('class')).toContain('fill-sky-500');
+    expect(screen.queryByTitle('Verified')).toBeNull();
+  });
+
   it('shows the type badge and meta', () => {
     renderCard({ ...base, type: 'tool', href: 'https://x', external: true });
     expect(screen.getByText('Tools')).toBeInTheDocument();

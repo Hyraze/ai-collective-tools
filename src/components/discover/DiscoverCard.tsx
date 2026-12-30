@@ -8,6 +8,7 @@ import { useFavorites } from '@/hooks/useFavorites';
 import type { FavoriteType } from '@/lib/favoritesStore';
 import { ListingLogo } from '@/components/listing/ListingLogo';
 import { PricingBadge } from '@/components/listing/PricingBadge';
+import { VerifiedTick } from '@/components/listing/VerifiedTick';
 import { useLocale } from '@/lib/i18n';
 // @ts-ignore shared plain-JS module
 import { translateCategory } from '../../../ssr/i18n.mjs';
@@ -73,7 +74,9 @@ export function DiscoverCard({
         <div className="col-start-2 row-start-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 self-center sm:self-auto">
           <h3 className="flex min-w-0 items-center gap-1.5 text-base font-bold leading-tight sm:text-[15px] text-zinc-950 dark:text-zinc-50">
             {link}
-            {item.verified && (
+            {item.badgeVerified ? (
+              <VerifiedTick />
+            ) : item.verified && (
               <span className="inline-flex shrink-0 items-center text-amber-600 dark:text-amber-300" title={t('verified')}>
                 <BadgeCheck aria-hidden="true" className="h-4 w-4" />
                 <span className="sr-only">{t('verified')}</span>

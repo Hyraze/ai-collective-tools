@@ -21,6 +21,23 @@ describe('badge v2', () => {
     expect(html).toContain('Free');
   });
 
+  it('handler serves the generic featured badge without an API call', async () => {
+    const fetchImpl = vi.fn(async () => { throw new Error('must not fetch'); });
+    const handler = createBadgeHandler({ fetchImpl });
+    const res = {
+      headers: {},
+      setHeader(k, v) { this.headers[k] = v; },
+      status(c) { this.code = c; return this; },
+      send(b) { this.body = b; return this; },
+      end() { return this; },
+    };
+    await handler({ method: 'GET', query: { kind: 'featured', id: 'collective-ai-tools' } }, res);
+    expect(res.code).toBe(200);
+    expect(res.body).toContain('Featured on');
+    expect(res.body).toContain('Collective AI Tools');
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
   it('handler serves dynamic tool badge with rank and pricing', async () => {
     const fetchImpl = vi.fn(async url => ({
       ok: true,

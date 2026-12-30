@@ -1,5 +1,9 @@
 export type ActiveTab = 'mcp' | 'tool' | 'skill';
 export type McpSubtype = 'server' | 'client';
+/** Free listing, or a sponsor inquiry for a labeled placement (never rank). */
+export type ListingPlan = 'free' | 'homepage' | 'pinned';
+/** Human review queue, or instant publish after the badge is found live. */
+export type PublishPath = 'manual' | 'badge';
 
 export interface SubmitFormData {
   name: string;
@@ -20,6 +24,12 @@ export interface SubmitFormData {
   pricingDetails: string;
   pricingUrl: string;
   pricingCheckedAt: string;
+  tagline: string;
+  logo: string;
+  contactName: string;
+  contactEmail: string;
+  listingPlan: ListingPlan;
+  publishPath: PublishPath;
 }
 
 export interface CategoryOption {
@@ -109,6 +119,8 @@ export function createEmptyForm(): SubmitFormData {
     skillCategory: 'coding',
     useCases: '', limitations: '', examples: '', alternatives: '',
     pricingDetails: '', pricingUrl: '', pricingCheckedAt: '',
+    tagline: '', logo: '', contactName: '', contactEmail: '',
+    listingPlan: 'free', publishPath: 'manual',
   };
 }
 
@@ -185,6 +197,7 @@ export class SubmitValidationError extends Error {
 export function buildSkillPayload(data: SubmitFormData) {
   return {
     name: data.name,
+    tagline: data.tagline.trim(),
     description: data.description,
     author: data.author,
     repo: data.url,
@@ -192,6 +205,12 @@ export function buildSkillPayload(data: SubmitFormData) {
     category: data.skillCategory,
     compatibleAgents: data.compatibleAgents,
     tags: parseTags(data.tags),
+    logo: data.logo.trim(),
+    logoUrl: data.logo.trim(),
+    contactName: data.contactName.trim(),
+    contactEmail: data.contactEmail.trim(),
+    listingPlan: data.listingPlan,
+    publishPath: data.publishPath,
   };
 }
 
@@ -204,6 +223,13 @@ export function buildResourcePayload(
     type: getResourceType(activeTab, mcpSubtype),
     data: {
       ...data,
+      tagline: data.tagline.trim(),
+      logo: data.logo.trim(),
+      logoUrl: data.logo.trim(),
+      contactName: data.contactName.trim(),
+      contactEmail: data.contactEmail.trim(),
+      listingPlan: data.listingPlan,
+      publishPath: data.publishPath,
       tags: parseTags(data.tags),
       useCases: parseLines(data.useCases),
       limitations: parseLines(data.limitations),
@@ -232,11 +258,30 @@ function postJson(url: string, body: unknown): Promise<Response> {
   });
 }
 
+export interface SubmitResult {
+  message?: string;
+  /** Backend badge path: true only when the badge was found live and
+   * the listing published immediately (with publishedResource). */
+  verified?: boolean;
+  verificationMethod?: string;
+  publishedResource?: string;
+  badgeCheck?: { found?: boolean; reason?: string; message?: string };
+  sponsorInquiry?: { plan?: string; emailSent?: boolean };
+  sponsorEmailSent?: boolean;
+  listingPlan?: string;
+  [key: string]: unknown;
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export async function submitResource(
   data: SubmitFormData,
   activeTab: ActiveTab,
   mcpSubtype: McpSubtype
-): Promise<void> {
+): Promise<SubmitResult> {
+  if (!EMAIL_RE.test(data.contactEmail.trim())) {
+    throw new SubmitValidationError('Add a contact email so we can reply about your listing.');
+  }
   let res: Response;
 
   if (activeTab === 'skill') {
@@ -260,4 +305,5 @@ export async function submitResource(
   if (!res.ok) {
     throw new Error(await parseErrorMessage(res));
   }
+  return (await res.json().catch(() => ({}))) as SubmitResult;
 }

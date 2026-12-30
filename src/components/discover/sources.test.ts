@@ -61,6 +61,13 @@ describe('discover adapters', () => {
     expect(item.subtitle).toBe('Fast image templates.');
   });
 
+  it('marks badge-verified tools for the blue tick and prefers tagline', () => {
+    const item = adaptTool({ _id: 'v', name: 'V', description: 'long', tagline: 'short line', url: 'https://v', tags: [], verified: true } as any);
+    expect(item.badgeVerified).toBe(true);
+    expect(item.subtitle).toBe('short line');
+    expect(adaptTool({ _id: 'u', name: 'U', description: 'd', url: 'https://u', tags: [] } as any).badgeVerified).toBeUndefined();
+  });
+
   it('marks official MCP servers and skills as verified', () => {
     expect(adaptMcp({ _id: 'm', id: 'm', name: 'N', description: 'd', tags: [], isOfficial: true } as any).verified).toBe(true);
     expect(adaptSkill({ id: 's', name: 'N', description: 'd', repo: 'https://github.com/x/y', tags: [], isOfficial: true } as any).verified).toBe(true);

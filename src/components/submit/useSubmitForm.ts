@@ -10,6 +10,7 @@ import {
   type McpSubtype,
   type PricingTier,
   type SubmitFormData,
+  type SubmitResult,
 } from './form';
 
 export function useSubmitForm() {
@@ -22,6 +23,8 @@ export function useSubmitForm() {
   const [data, setData] = useState<SubmitFormData>(createEmptyForm);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [result, setResult] = useState<SubmitResult | null>(null);
+  const [submittedPlan, setSubmittedPlan] = useState<{ listingPlan: string; publishPath: string } | null>(null);
   const [error, setError] = useState('');
   const [availableCategories, setAvailableCategories] = useState<
     CategoryOption[]
@@ -60,7 +63,11 @@ export function useSubmitForm() {
     setError('');
 
     try {
-      await submitResource(data, activeTab, mcpSubtype);
+      const outcome = await submitResource(data, activeTab, mcpSubtype);
+      setResult(outcome);
+      setSubmittedPlan(activeTab === 'skill'
+        ? { listingPlan: 'free', publishPath: 'manual' }
+        : { listingPlan: data.listingPlan, publishPath: data.publishPath });
       setSuccess(true);
       setData(createEmptyForm());
     } catch (err) {
@@ -85,7 +92,9 @@ export function useSubmitForm() {
     user,
     goToLogin,
     success,
-    resetSuccess: () => setSuccess(false),
+    result,
+    submittedPlan,
+    resetSuccess: () => { setSuccess(false); setResult(null); setSubmittedPlan(null); },
     activeTab,
     setActiveTab,
     mcpSubtype,

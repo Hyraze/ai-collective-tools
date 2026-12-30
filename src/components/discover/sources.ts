@@ -1,4 +1,5 @@
 import { aiToolsEndpoint, type AITool, type MCPServer } from '@/lib/api';
+import { isBadgeVerified } from '@/components/listing/VerifiedTick';
 import type { DiscoverItem, DiscoverType } from './types';
 import { toolPath } from '@/lib/toolDetails';
 import {
@@ -19,12 +20,12 @@ function clean(text?: string): string {
 }
 
 export function adaptTool(t: AITool): DiscoverItem {
-  return { id: t._id, type: 'tool', title: t.name, subtitle: clean(t.description), tags: t.tags ?? [], href: toolPath(t._id), external: false, meta: t.categories?.[0]?.name, pricing: t.pricing?.[0]?.name, category: t.categories?.[0]?.name, logoUrl: t.logoUrl, externalUrl: t.website ?? t.url, createdAt: t.addedDate };
+  return { id: t._id, type: 'tool', title: t.name, subtitle: clean(t.tagline || t.description), ...(isBadgeVerified(t) ? { badgeVerified: true } : {}), tags: t.tags ?? [], href: toolPath(t._id), external: false, meta: t.categories?.[0]?.name, pricing: t.pricing?.[0]?.name, category: t.categories?.[0]?.name, logoUrl: t.logoUrl, externalUrl: t.website ?? t.url, createdAt: t.addedDate };
 }
 
 export function adaptMcp(m: McpRaw): DiscoverItem {
   const slug = m.id ?? m._id;
-  return { id: slug, type: 'mcp', title: m.name, subtitle: clean(m.description), tags: m.tags ?? [], href: `/mcp-catalog/${slug}`, external: false, meta: m.categories?.[0]?.name, category: m.categories?.[0]?.name, logoUrl: m.logoUrl, externalUrl: m.githubUrl ?? m.url, stars: m.stars, createdAt: m.addedDate, ...(m.isOfficial ? { verified: true } : {}) };
+  return { id: slug, type: 'mcp', title: m.name, subtitle: clean(m.description), tags: m.tags ?? [], href: `/mcp-catalog/${slug}`, external: false, meta: m.categories?.[0]?.name, category: m.categories?.[0]?.name, logoUrl: m.logoUrl, externalUrl: m.githubUrl ?? m.url, stars: m.stars, createdAt: m.addedDate, ...(m.isOfficial ? { verified: true } : {}), ...(isBadgeVerified(m) ? { badgeVerified: true } : {}) };
 }
 
 export function adaptPrompt(p: PromptRaw): DiscoverItem {

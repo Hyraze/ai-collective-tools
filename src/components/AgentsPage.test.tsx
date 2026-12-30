@@ -32,7 +32,10 @@ describe('AgentsPage', () => {
     expect(document.body.textContent).toContain('$0 free public API');
     expect(document.body.textContent).toContain('no Origin header needed');
     expect(document.body.textContent).toContain('curl -s https://collectiveai.tools/api/recommend');
-    expect(document.body.textContent).toContain('Opened a PR first?');
+    expect(document.body.textContent).toContain('Opened a GitHub PR first?');
+    expect(document.body.textContent).toContain('badge verify');
+    expect(document.body.textContent).toContain('blue verified tick');
+    expect(document.body.textContent).toContain('never for sale');
     expect(document.body.textContent).toContain('same GitHub account that authored the PR');
   });
 

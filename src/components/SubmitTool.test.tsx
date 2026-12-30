@@ -102,6 +102,8 @@ describe('SubmitTool', () => {
       screen.getByPlaceholderText('https://...'),
       'https://example.com'
     );
+    await user.type(screen.getByPlaceholderText(/One short line/), 'Does things well');
+    await user.type(screen.getByPlaceholderText('you@example.com'), 'maker@example.com');
     await user.click(screen.getByPlaceholderText('Search and select categories...'));
     await user.click(screen.getByRole('button', { name: 'Developer Tools' }));
     await user.click(screen.getByRole('button', { name: /Select pricing/ }));
@@ -121,5 +123,18 @@ describe('SubmitTool', () => {
     expect(screen.getByRole('option', { name: 'Free' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'Open Source' })).toBeInTheDocument();
     expect(screen.queryByRole('option', { name: 'Enterprise' })).not.toBeInTheDocument();
+  });
+  it('shows numbered sections, plans, house rules and badge copy panel', async () => {
+    mockedUseAuth.mockReturnValue(authValue(signedInUser));
+    await renderSubmit();
+    for (const label of ['01', '02', '03', '04', 'The tool', 'Classification', 'Contact', 'Listing plan & publishing', 'House rules']) {
+      expect(screen.getByText(label)).toBeInTheDocument();
+    }
+    expect(screen.getByText(/Rank, votes, pricing tiers, and the blue tick are never for sale/)).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /Free listing/ })).toBeChecked();
+    await userEvent.setup().click(screen.getByRole('radio', { name: /Badge verify/ }));
+    expect(screen.getByRole('button', { name: 'Copy HTML' })).toBeInTheDocument();
+    expect(screen.getByDisplayValue(/badge-v2\/featured\/collective-ai-tools\.svg/)).toBeInTheDocument();
+    expect(screen.getByTestId('verified-tick')).toBeInTheDocument();
   });
 });

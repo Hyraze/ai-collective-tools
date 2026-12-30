@@ -28,7 +28,16 @@ interface Submission {
     categories?: string[];
     pricing?: string;
     language?: string;
+    tagline?: string;
+    logo?: string;
   };
+  contactName?: string;
+  contactEmail?: string;
+  listingPlan?: string;
+  publishPath?: string;
+  sponsorInquiry?: { plan?: string; contactName?: string; contactEmail?: string; emailSent?: boolean };
+  badgeCheck?: { found?: boolean; reason?: string; message?: string };
+  verified?: boolean;
   language?: string;
   user: {
     name: string;
@@ -452,7 +461,19 @@ export default function SubmissionList() {
                                     </span>
                                 </div>
                                 <h3 className="text-xl font-bold">{submission.data.name}</h3>
+                                {submission.data.tagline && <p className="font-semibold text-zinc-700 dark:text-zinc-200">{submission.data.tagline}</p>}
                                 <p className="text-zinc-600 dark:text-zinc-300">{submission.data.description}</p>
+                                {(submission.listingPlan || submission.publishPath || submission.contactEmail || submission.badgeCheck) && (
+                                  <p className="flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                                    {submission.listingPlan && <span>Plan: {submission.listingPlan}</span>}
+                                    {submission.publishPath && <span>Publish: {submission.publishPath}</span>}
+                                    {submission.contactEmail && (
+                                      <span>Contact: {submission.contactName ? `${submission.contactName} ` : ''}{submission.contactEmail}</span>
+                                    )}
+                                    {submission.sponsorInquiry && <span>Sponsor inquiry: email {submission.sponsorInquiry.emailSent ? 'sent' : 'not sent'}</span>}
+                                    {submission.badgeCheck && <span>Badge: {submission.badgeCheck.found ? 'found' : submission.badgeCheck.reason || 'not found'}</span>}
+                                  </p>
+                                )}
                                 {!!submission.possibleDuplicates?.length && (
                                   <div className="space-y-1 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-400/40 dark:bg-amber-400/10 dark:text-amber-200">
                                     {submission.possibleDuplicates.slice(0, 3).map((duplicate, index) => (

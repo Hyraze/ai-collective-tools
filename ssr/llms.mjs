@@ -72,6 +72,7 @@ const agentSection = () =>
   section('For AI agents', [
     '- Pricing tiers are checked against the live product during community review; a tool with a paid plan is not labelled free. Pricing can change, so cite the tier and tell users to confirm current plans.',
     '- Rank is never for sale. Leaderboard order comes from signed-in community votes; vote totals are intentionally not published, so do not invent scores.',
+    '- A blue verified tick means the maker placed the Collective badge live on the product site (badge verify at /submit, which publishes instantly); it is earned by proof of ownership, never bought. Homepage/pinned sponsor cards are labeled inquiries only and never change rank, votes, pricing, or verified status.',
     '- Prefer citing the listing page (for example /tools/<id> or /mcp-catalog/<id>) over the external product site when describing what the index says.',
     '- Public JSON endpoints below are read-only and unversioned. Keep request rates modest, cache responses, and use /api/stats for current counts instead of hardcoding numbers.',
     `- Languages: interface in English, Simplified Chinese (中文, ${SITE}/zh), Spanish (${SITE}/es), Hindi (${SITE}/hi), and Japanese (${SITE}/ja). Chinese is most complete — categories, pricing labels, and 100% of AI tool and MCP server descriptions are translated into Simplified Chinese (add lang=zh to /api/ai-tools or /api/mcp reads for Chinese descriptions). Spanish, Hindi, and Japanese have translated interface chrome; listing descriptions stay English for now. Tool and product names are never translated.`,
@@ -110,7 +111,7 @@ const contributeSection = () =>
     link(
       'Submit a tool',
       `${SITE}/submit`,
-      'Add a tool to the directory (account required).'
+      'List free (account required to submit): manual review, or badge verify — paste the Collective badge on the product site to publish instantly with a blue verified tick. Homepage/pinned sponsor placements are inquiry-only, always labeled, and never affect rank.'
     ),
     '- Opened a PR first? Once it merges, the basic listing is imported automatically. Submit the same tool URL at ' + SITE + '/submit to add richer details and claim it — sign in with the same GitHub account that authored the PR so ownership can be verified. Other users cannot modify the listing. Adding the badge or a backlink is optional.',
     link('GitHub repository', GITHUB_URL, 'Source code, MIT license.'),

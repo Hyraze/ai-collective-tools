@@ -37,6 +37,12 @@ const STRING_FIELDS: (keyof SubmitFormData)[] = [
   'pricingDetails',
   'pricingUrl',
   'pricingCheckedAt',
+  'tagline',
+  'logo',
+  'contactName',
+  'contactEmail',
+  'listingPlan',
+  'publishPath',
 ];
 
 function readDraft(): Draft | null {
@@ -70,7 +76,15 @@ export default function SubmitTool() {
     }
     for (const key of STRING_FIELDS) {
       const value = draft.data[key];
-      if (typeof value === 'string' && value) form.updateField(key, value);
+      if (typeof value !== 'string' || !value) continue;
+      if (key === 'listingPlan' && !['free', 'homepage', 'pinned'].includes(value)) continue;
+      if (key === 'publishPath') {
+        const path = value === 'manual-review' ? 'manual' : value === 'badge-verify' ? 'badge' : value;
+        if (!['manual', 'badge'].includes(path)) continue;
+        form.updateField(key, path as never);
+        continue;
+      }
+      form.updateField(key, value as never);
     }
     if (Array.isArray(draft.data.categories)) {
       form.updateField(
@@ -111,7 +125,7 @@ export default function SubmitTool() {
   }, [form.activeTab, form.mcpSubtype, form.data, form.success]);
 
   if (form.success) {
-    return <SubmissionSuccess onSubmitAnother={form.resetSuccess} />;
+    return <SubmissionSuccess onSubmitAnother={form.resetSuccess} result={form.result} submittedPlan={form.submittedPlan} />;
   }
 
   const handleSubmit = (event: FormEvent) => {

@@ -23,6 +23,7 @@ import { toolStructuredData } from '../../ssr/structured-data.mjs';
 import ReviewSection from './ReviewSection';
 import { ListingLogo } from './listing/ListingLogo';
 import { PricingBadge } from './listing/PricingBadge';
+import { VerifiedTick, isBadgeVerified } from './listing/VerifiedTick';
 import { BadgeEmbed } from './badge/BadgeEmbed';
 import { Button } from './ui/button';
 import { useLocale } from '@/lib/i18n';
@@ -145,9 +146,13 @@ function LoadedTool({ tool, related }: { tool: AITool; related: AITool[] }) {
             className='h-16 w-16 text-xl sm:h-20 sm:w-20 sm:text-2xl'
           />
           <div className='min-w-0 flex-1 space-y-3'>
-            <h1 className='break-words text-3xl font-black tracking-tight text-zinc-950 sm:text-5xl dark:text-zinc-50'>
+            <h1 className='flex flex-wrap items-center gap-x-3 gap-y-1 break-words text-3xl font-black tracking-tight text-zinc-950 sm:text-5xl dark:text-zinc-50'>
               {tool.name}
+              {isBadgeVerified(tool) && <VerifiedTick className='h-7 w-7 sm:h-9 sm:w-9' />}
             </h1>
+            {tool.tagline && (
+              <p className='text-lg font-semibold text-zinc-700 dark:text-zinc-200'>{tool.tagline}</p>
+            )}
             <div className='flex flex-wrap items-center gap-2'>
               {tool.pricing?.map(p => (
                 <PricingBadge key={p._id} pricing={p.name} />

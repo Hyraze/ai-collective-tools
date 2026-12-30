@@ -5,12 +5,14 @@ import { createPublicHandler } from './handler.mjs';
 import { createTextHandler } from './text-handler.mjs';
 import { isPublicPath } from './public-pages.mjs';
 import { renderApp } from '../ssr-build/entry-server.js';
+import { createBadgeHandler } from './badge.mjs';
 
 // Read-only local production preview. Never proxies credentials or mutations.
 export function createPreviewServer({ fetchImpl = globalThis.fetch, dist = resolve('dist') } = {}) {
   const readTemplate = () => readFile(resolve(dist, 'app-shell.html'), 'utf8');
   const render = createPublicHandler({ readTemplate, fetchImpl, renderApp });
   const renderText = createTextHandler({ fetchImpl });
+  const renderBadge = createBadgeHandler({ fetchImpl });
   const textKinds = { '/llms.txt': 'llms', '/llms-full.txt': 'llms-full', '/sitemap.xml': 'sitemap', '/ai-data.json': 'ai-data', '/ai-manifest.json': 'ai-manifest', '/blog/rss.xml': 'blog-rss', '/feed/mcp.xml': 'mcp-rss', '/feed/oss.xml': 'oss-rss' };
   return createServer(async (req, res) => {
     try {
@@ -21,6 +23,8 @@ export function createPreviewServer({ fetchImpl = globalThis.fetch, dist = resol
         send: body => res.end(body),
         end: () => res.end(),
       };
+      const badgeMatch = url.pathname.match(/^\/badge-v2\/([^/]+)\/([^/]+)\.svg$/);
+      if (badgeMatch) return renderBadge({ method: req.method, query: { kind: badgeMatch[1], id: decodeURIComponent(badgeMatch[2]), theme: url.searchParams.get('theme') ?? 'dark' } }, reply);
       if (textKinds[url.pathname]) return renderText({ method: req.method, query: { kind: textKinds[url.pathname] } }, reply);
       if (isPublicPath(url.pathname)) return render({ method: req.method, query: { ...Object.fromEntries(url.searchParams), pagePath: url.pathname } }, reply);
       if (url.pathname.startsWith('/api/')) {

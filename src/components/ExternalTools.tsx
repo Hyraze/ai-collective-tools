@@ -35,7 +35,7 @@ const ExternalTools: React.FC = () => {
   const [tools, setTools] = useState<Tool[]>(() => (initial?.data ?? []).map(t => ({
     _id: t._id, name: t.name, url: t.website || t.url, description: t.description,
     tags: t.tags || [], category: t.categories?.[0]?.name || 'Uncategorized',
-    addedDate: t.addedDate, clickCount: 0, views: t.recordedViews ?? 0, pricing: t.pricing?.[0]?.name, logoUrl: t.logoUrl,
+    addedDate: t.addedDate, clickCount: 0, views: t.recordedViews ?? 0, pricing: t.pricing?.[0]?.name, logoUrl: t.logoUrl, tagline: t.tagline, verified: t.verified, badgeVerified: t.badgeVerified, verifiedAt: t.verifiedAt,
   })));
   const [isLoading, setIsLoading] = useState(!initial);
   const [error, setError] = useState(false);
@@ -99,7 +99,7 @@ const ExternalTools: React.FC = () => {
           clickCount: savedClicks[t.website || t.url]?.count || 0,
           views: t.recordedViews ?? 0,
           pricing: t.pricing?.[0]?.name,
-          logoUrl: t.logoUrl
+          logoUrl: t.logoUrl, tagline: t.tagline, verified: t.verified, badgeVerified: t.badgeVerified, verifiedAt: t.verifiedAt
         }));
 
         setTools(mappedTools);
