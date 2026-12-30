@@ -1020,6 +1020,7 @@ Use these hashtags in search to filter out the tools
 - [Mercor](https://mercor.com/) - Global job seeker and enterprise matching. ``
 - [Multi-faceted Goose](https://www.google.com/) - AI interview skill-building for job seekers. `#paid`
 - [Offerin](https://offerin.cn/) - Voice recognition assistant for interviews. `#paid`
+- [PapaHR](https://papahr.com/) - HR platform for small teams, free for up to 25 employees; its MCP server lets Claude or ChatGPT answer questions about your team. `#freemium` `#hr` `#mcp`
 - [The Jobs API](https://thejobsapi.com/docs/mcp) - Read-only MCP server for searching job postings, retrieving descriptions and comparing hiring activity by region. `#mcp` `#jobs` `#paid`
 - [ZapHire](https://www.zap-hire.com/) - AI-Powered Recruitment for Data-Driven Hiring. `#free`
 - [Zhide Resume](https://zhideresume.com/) - Analyzes JDs to generate matching resumes. `#free`
