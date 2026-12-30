@@ -1271,6 +1271,7 @@ Use these hashtags in search to filter out the tools
 - [BeatMusic](https://beatmusic.ai/) - AI music generator that turns a text idea or your lyrics into full songs with vocals. `#freemium`
 - [Boomy](https://boomy.com/) - Create and share AI-generated music in seconds `#freemium`
 - [Flow Music AI](https://flowmusicai.pro/) - Generate vocal songs and instrumentals from prompts or original lyrics with sign-in required. `#paid`
+- [HookReel](https://hookreel.io/) - Make audio visualizers and synced lyric videos in your browser without uploading your track, with free watermarked 720p exports. `#freemium`
 - [LALAL.AI](https://www.lalal.ai) - Stem-separation service that isolates vocals and instruments and cleans noise from existing recordings. `#freemium`
 - [Mubert](https://mubert.com/) - AI-generated music for content creators and businesses `#freemium`
 - [Mureka](https://www.mureka.ai) - An AI song generator that creates full tracks with vocals from lyrics or a description, with editing and stem tools on paid plans. `#freemium`
