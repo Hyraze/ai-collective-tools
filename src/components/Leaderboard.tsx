@@ -210,9 +210,9 @@ function Rankings({ onRetry }: { onRetry: () => void }) {
           >
             <span
               className={`w-6 shrink-0 text-center font-mono text-xs font-black tabular-nums sm:w-8 sm:text-sm ${tool.rank <= 3 ? 'text-amber-600 dark:text-amber-300' : 'text-zinc-400 dark:text-zinc-500'}`}
-              aria-label={t('rankNumber', { rank: String(tool.rank) })}
             >
-              {String(tool.rank).padStart(2, '0')}
+              <span aria-hidden='true'>{String(tool.rank).padStart(2, '0')}</span>
+              <span className='sr-only'>{t('rankNumber', { rank: String(tool.rank) })}</span>
             </span>
             <ListingLogo title={tool.name} logoUrl={tool.logoUrl} url={tool.website ?? tool.url} className="h-11 w-11 text-sm sm:text-[13px]" />
             <div className='contents sm:block sm:min-w-0 sm:flex-1'>

@@ -39,7 +39,7 @@ const mcp = {
 };
 
 const endpoints: Record<string, unknown> = {
-  '/api/ai-tools?limit=6&sort=popular': { data: [tool] },
+  '/api/ai-tools?limit=6&sort=newest': { data: [tool] },
   [`/api/ai-tools/${id}`]: { data: tool, related: [] },
   '/api/mcp?id=parity-mcp&limit=1': { data: [mcp] },
   '/api/ai-tools?limit=48': { data: [tool] },

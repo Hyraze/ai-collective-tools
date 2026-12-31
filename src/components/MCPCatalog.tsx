@@ -117,8 +117,9 @@ const MCPCatalog: React.FC = () => {
         key={server._id || server.id}
         className="group relative flex min-h-[76px] items-center gap-3 border-b border-black/8 bg-white px-3 py-3 transition-colors last:border-b-0 hover:bg-amber-50/70 dark:border-white/8 dark:bg-[#14120e] dark:hover:bg-amber-400/5 sm:gap-4 sm:px-4"
       >
-        <span aria-label={t('rankLabel', { rank: String(rank) })} className={`w-8 shrink-0 text-center font-mono text-sm font-black tabular-nums ${rank <= 3 ? 'text-amber-600 dark:text-amber-300' : 'text-zinc-400 dark:text-zinc-500'}`}>
-          {String(rank).padStart(2, '0')}
+        <span className={`w-8 shrink-0 text-center font-mono text-sm font-black tabular-nums ${rank <= 3 ? 'text-amber-600 dark:text-amber-300' : 'text-zinc-400 dark:text-zinc-500'}`}>
+          <span aria-hidden="true">{String(rank).padStart(2, '0')}</span>
+          <span className="sr-only">{t('rankLabel', { rank: String(rank) })}</span>
         </span>
         <ListingLogo title={server.name} logoUrl={server.logoUrl} url={server.githubUrl ?? server.url} />
         <div className="min-w-0 flex-1">

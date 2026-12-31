@@ -37,8 +37,9 @@ const ToolCard: React.FC<ToolCardProps> = ({
   return (
   <article className="group relative grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1.5 border-b border-black/8 bg-white px-4 py-4 transition-colors last:border-b-0 hover:bg-amber-50/70 dark:border-white/8 dark:bg-[#14120e] dark:hover:bg-amber-400/5 sm:flex sm:min-h-[76px] sm:items-center sm:gap-4 sm:px-4 sm:py-3">
     {rank !== undefined && (
-      <span aria-label={`Rank ${rank}`} className={cn('hidden w-8 shrink-0 text-center font-mono text-sm font-black tabular-nums sm:block', rank <= 3 ? 'text-amber-600 dark:text-amber-300' : 'text-zinc-400 dark:text-zinc-500')}>
-        {String(rank).padStart(2, '0')}
+      <span className={cn('hidden w-8 shrink-0 text-center font-mono text-sm font-black tabular-nums sm:block', rank <= 3 ? 'text-amber-600 dark:text-amber-300' : 'text-zinc-400 dark:text-zinc-500')}>
+        <span aria-hidden="true">{String(rank).padStart(2, '0')}</span>
+        <span className="sr-only">{`Rank ${rank}`}</span>
       </span>
     )}
     <ListingLogo title={tool.name} logoUrl={tool.logoUrl} url={tool.url} className="h-11 w-11 text-sm sm:text-[13px]" />

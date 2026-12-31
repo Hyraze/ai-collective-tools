@@ -41,7 +41,7 @@ function SectionShell({ title, href, children }: { title: string; href: string; 
 
 function Rows({ items }: { items: DiscoverItem[] }) {
   const { t } = useLocale();
-  if (!items.length) return <div aria-label={t('loading')}>{Array.from({length:5}).map((_,i)=><div key={i} aria-hidden="true" className="h-[76px] border-b border-black/5 bg-black/[0.03] last:border-b-0 dark:border-white/5 dark:bg-white/[0.04]" />)}</div>;
+  if (!items.length) return <div role="status" aria-label={t('loading')}>{Array.from({length:5}).map((_,i)=><div key={i} aria-hidden="true" className="h-[76px] border-b border-black/5 bg-black/[0.03] last:border-b-0 dark:border-white/5 dark:bg-white/[0.04]" />)}</div>;
   return (
     <>
       {items.slice(0, 5).map((item, index) => (

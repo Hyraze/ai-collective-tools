@@ -40,8 +40,9 @@ const CompactToolCard: React.FC<CompactToolCardProps> = ({ tool, rank, onTrackCl
       className="group relative flex min-h-[76px] items-center gap-3 border-b border-black/8 bg-white px-3 py-3 pr-12 no-underline transition-colors last:border-b-0 hover:bg-amber-50/70 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500 dark:border-white/8 dark:bg-[#14120e] dark:hover:bg-amber-400/5 sm:gap-4 sm:px-4 sm:pr-12"
     >
       {rank ? (
-        <span aria-label={`Rank ${rank}`} className={`w-8 shrink-0 text-center font-mono text-sm font-black tabular-nums ${rank <= 3 ? 'text-amber-600 dark:text-amber-300' : 'text-zinc-400 dark:text-zinc-500'}`}>
-          {String(rank).padStart(2, '0')}
+        <span className={`w-8 shrink-0 text-center font-mono text-sm font-black tabular-nums ${rank <= 3 ? 'text-amber-600 dark:text-amber-300' : 'text-zinc-400 dark:text-zinc-500'}`}>
+          <span aria-hidden="true">{String(rank).padStart(2, '0')}</span>
+          <span className="sr-only">{`Rank ${rank}`}</span>
         </span>
       ) : (
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-zinc-950 text-amber-300 shadow-[2px_2px_0_#ffb020] dark:bg-amber-400 dark:text-zinc-950 dark:shadow-[2px_2px_0_rgb(255_255_255/0.35)]">

@@ -53,7 +53,11 @@ describe('SearchHomeHero', () => {
     for (const chip of ['Make video', 'Code faster', 'Write', 'Automate', 'Design', 'Voice']) {
       expect(screen.getByRole('button', { name: chip })).toBeInTheDocument();
     }
-    expect(container.querySelector('img[src="/mascot/head.webp"]')).not.toBeNull();
+    const mascot = container.querySelector('img[src="/mascot/head.webp"]');
+    expect(mascot).not.toBeNull();
+    // LCP image: eager + high priority, never lazy.
+    expect(mascot).toHaveAttribute('loading', 'eager');
+    expect(mascot).toHaveAttribute('fetchpriority', 'high');
     expect(container.querySelectorAll('[data-ask-lid]')).toHaveLength(2);
     expect(screen.queryByText(/hi/i)).toBeNull();
     expect(container.innerHTML).not.toMatch(/tail|wave/i);

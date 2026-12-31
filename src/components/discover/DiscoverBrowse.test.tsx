@@ -3,10 +3,13 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { DiscoverBrowse } from './DiscoverBrowse';
+import { PublicDataContext } from '@/context/PublicDataContext';
 
 const renderBrowse = () => render(<DiscoverBrowse />, { wrapper: MemoryRouter });
 
 const item = (type: string, id: string, title: string) => ({ id, type, title, subtitle: '', tags: [], href: '#', external: true });
+
+const toolBrowse = vi.hoisted(() => vi.fn());
 
 vi.mock('./sources', () => ({
   adaptTool: (x: any) => x,
@@ -18,11 +21,14 @@ vi.mock('./sources', () => ({
     {
       type: 'tool', label: 'Tools', seeAllHref: '/tools',
       searchItems: async () => [],
-      browseItems: async (_signal: AbortSignal, sort: string, page = 1) => ({
-        items: [item('tool', `t${page}`, page > 1 ? 'Tool Page 2' : sort === 'newest' ? 'Tool New' : 'Tool One')],
-        total: 2,
-        hasMore: page < 2,
-      }),
+      browseItems: async (_signal: AbortSignal, sort: string, page = 1) => {
+        toolBrowse(sort, page);
+        return {
+          items: [item('tool', `t${page}`, page > 1 ? 'Tool Page 2' : sort === 'newest' ? 'Tool New' : 'Tool One')],
+          total: 2,
+          hasMore: page < 2,
+        };
+      },
     },
     {
       type: 'repo', label: 'Repos', seeAllHref: '/trending',
@@ -37,6 +43,7 @@ vi.mock('@/lib/analytics', () => ({ captureEvent: vi.fn() }));
 vi.mock('@/components/pwa/CatLoading', () => ({ default: () => <div>cat-loading</div> }));
 
 beforeEach(() => {
+  toolBrowse.mockClear();
   // Sections fetch when they near the viewport: report everything visible.
   vi.stubGlobal('IntersectionObserver', class {
     constructor(private cb: IntersectionObserverCallback) {}
@@ -83,6 +90,27 @@ describe('DiscoverBrowse stacked sections', () => {
     expect(await screen.findByText('card:tool:Tool One')).toBeInTheDocument();
     expect(screen.queryByText('card:tool:Tool New')).toBeNull();
     expect(screen.getByRole('region', { name: /popular tools/i })).toBeInTheDocument();
+  });
+
+  it('does not refetch SSR-seeded sections on hydration', async () => {
+    render(
+      <PublicDataContext.Provider
+        value={{
+          path: '/',
+          data: {
+            '/api/ai-tools?limit=6&sort=newest': {
+              data: [item('tool', 'seeded', 'Seeded Tool')],
+              pagination: { total: 1 },
+            },
+          },
+        }}
+      >
+        <DiscoverBrowse />
+      </PublicDataContext.Provider>,
+      { wrapper: MemoryRouter },
+    );
+    expect(await screen.findByText('card:tool:Seeded Tool')).toBeInTheDocument();
+    expect(toolBrowse).not.toHaveBeenCalled();
   });
 
   it('expands a section in place with Show more, without duplicates', async () => {

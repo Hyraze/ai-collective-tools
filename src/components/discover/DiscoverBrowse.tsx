@@ -57,14 +57,14 @@ export function DiscoverBrowse({ showFavorites }: { showFavorites?: boolean }) {
   const chip = (type: DiscoverType) => t(CHIP_KEYS[type]);
   const sectionTitle = (type: DiscoverType, sortKey: SortKey) =>
     t(type === 'model' || type === 'dataset' ? 'sectionTrending' : sortKey === 'newest' ? 'sectionLatest' : 'sectionPopular', { noun: t(NOUN_KEYS[type]) });
-  const tools = usePublicData<{ data: Parameters<typeof adaptTool>[0][]; pagination?: { total: number } }>('/api/ai-tools?limit=6&sort=popular');
-  const mcp = usePublicData<{ data: Parameters<typeof adaptMcp>[0][]; pagination?: { total: number } }>('/api/mcp?limit=6&sort=popular');
+  const tools = usePublicData<{ data: Parameters<typeof adaptTool>[0][]; pagination?: { total: number } }>('/api/ai-tools?limit=6&sort=newest');
+  const mcp = usePublicData<{ data: Parameters<typeof adaptMcp>[0][]; pagination?: { total: number } }>('/api/mcp?limit=6&sort=newest');
   const prompts = usePublicData<{ prompts: Parameters<typeof adaptPrompt>[0][]; total?: number }>('/api/prompts?limit=6&sort=rating&slim=1');
   const skills = usePublicData<{ data: Parameters<typeof adaptSkill>[0][] }>('/api/skills');
   const repos = usePublicData<{ data: Parameters<typeof adaptRepo>[0][] }>('/api/trending-repos');
 
-  // SSR snapshot seeds the first sections; client fetch replaces them with
-  // the chosen sort and adds Models/Datasets.
+  // SSR snapshot seeds the first sections in the default (newest) sort, so
+  // hydration needs no refetch; changing sort or scrolling fetches the rest.
   const [state, setState] = useState<Partial<Record<DiscoverType, SourceState>>>(() =>
     tools
       ? {
@@ -86,6 +86,13 @@ export function DiscoverBrowse({ showFavorites }: { showFavorites?: boolean }) {
   // Below-fold sections fetch only when they near the viewport (or a chip
   // jumps to them). Tools/MCP peek on the first screen, so they stay eager.
   const requestedRef = useRef<Set<DiscoverType>>(new Set(['tool', 'mcp']));
+  // Sections the SSR snapshot already filled in the default sort: the first
+  // effect run must not refetch them (that was a 2.4s critical-path chain).
+  const seededRef = useRef<Set<DiscoverType>>(new Set([
+    ...(tools?.data.length ? ['tool' as const] : []),
+    ...(mcp?.data.length ? ['mcp' as const] : []),
+  ]));
+  const firstSortRunRef = useRef(true);
   const sortRef = useRef(sort);
   sortRef.current = sort;
 
@@ -140,7 +147,11 @@ export function DiscoverBrowse({ showFavorites }: { showFavorites?: boolean }) {
       ? SOURCES.map((s) => s.type)
       : [...requestedRef.current];
     types.forEach((type) => requestedRef.current.add(type));
-    void Promise.all(types.map((type) => fetchPage(type, 1, sort, generation)));
+    const toFetch = firstSortRunRef.current && sort === 'newest'
+      ? types.filter((type) => !seededRef.current.has(type))
+      : types;
+    firstSortRunRef.current = false;
+    void Promise.all(toFetch.map((type) => fetchPage(type, 1, sort, generation)));
   }, [sort, fetchPage]);
 
   // Fetch each below-fold section as it approaches the viewport.

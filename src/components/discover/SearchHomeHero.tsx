@@ -276,6 +276,8 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
           alt=""
           width={176}
           height={105}
+          loading="eager"
+          {...{ fetchpriority: 'high' }}
           className={cn(
             'block h-auto w-full rounded-[32px] drop-shadow-[0_18px_34px_rgba(0,0,0,0.35)]',
             docked && 'rounded-[22px]',

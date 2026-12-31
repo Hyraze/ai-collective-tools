@@ -50,7 +50,7 @@ it('shows loading then ranked tools linking to their details, not seeded view to
   expect(screen.queryByText('9')).not.toBeInTheDocument();
   expect(screen.queryByText('5,000')).not.toBeInTheDocument();
   expect(screen.queryByText(/views/i)).not.toBeInTheDocument();
-  expect(screen.getByLabelText('Rank 1')).toHaveTextContent('1');
+  expect(screen.getByText('Rank 1')).toBeInTheDocument();
   expect(screen.getByText('Description')).toBeInTheDocument();
 });
 
