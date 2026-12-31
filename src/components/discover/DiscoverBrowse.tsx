@@ -59,7 +59,7 @@ export function DiscoverBrowse({ showFavorites }: { showFavorites?: boolean }) {
     t(type === 'model' || type === 'dataset' ? 'sectionTrending' : sortKey === 'newest' ? 'sectionLatest' : 'sectionPopular', { noun: t(NOUN_KEYS[type]) });
   const tools = usePublicData<{ data: Parameters<typeof adaptTool>[0][]; pagination?: { total: number } }>('/api/ai-tools?limit=6&sort=popular');
   const mcp = usePublicData<{ data: Parameters<typeof adaptMcp>[0][]; pagination?: { total: number } }>('/api/mcp?limit=6&sort=popular');
-  const prompts = usePublicData<{ prompts: Parameters<typeof adaptPrompt>[0][]; total?: number }>('/api/prompts?limit=6&sort=rating');
+  const prompts = usePublicData<{ prompts: Parameters<typeof adaptPrompt>[0][]; total?: number }>('/api/prompts?limit=6&sort=rating&slim=1');
   const skills = usePublicData<{ data: Parameters<typeof adaptSkill>[0][] }>('/api/skills');
   const repos = usePublicData<{ data: Parameters<typeof adaptRepo>[0][] }>('/api/trending-repos');
 
@@ -83,6 +83,11 @@ export function DiscoverBrowse({ showFavorites }: { showFavorites?: boolean }) {
   const stateRef = useRef(state);
   stateRef.current = state;
   const generationRef = useRef(0);
+  // Below-fold sections fetch only when they near the viewport (or a chip
+  // jumps to them). Tools/MCP peek on the first screen, so they stay eager.
+  const requestedRef = useRef<Set<DiscoverType>>(new Set(['tool', 'mcp']));
+  const sortRef = useRef(sort);
+  sortRef.current = sort;
 
   const fetchPage = useCallback(
     async (type: DiscoverType, page: number, sortKey: SortKey, generation: number) => {
@@ -118,11 +123,47 @@ export function DiscoverBrowse({ showFavorites }: { showFavorites?: boolean }) {
     [],
   );
 
-  // (Re)load every section's first 6 whenever the sort changes.
+  const requestSection = useCallback(
+    (type: DiscoverType) => {
+      if (requestedRef.current.has(type)) return;
+      requestedRef.current.add(type);
+      void fetchPage(type, 1, sortRef.current, generationRef.current);
+    },
+    [fetchPage],
+  );
+
+  // (Re)load requested sections' first 6 whenever the sort changes;
+  // unrequested below-fold sections load later with the current sort.
   useEffect(() => {
     const generation = ++generationRef.current;
-    void Promise.all(SOURCES.map((s) => fetchPage(s.type, 1, sort, generation)));
+    const types = typeof IntersectionObserver === 'undefined'
+      ? SOURCES.map((s) => s.type)
+      : [...requestedRef.current];
+    types.forEach((type) => requestedRef.current.add(type));
+    void Promise.all(types.map((type) => fetchPage(type, 1, sort, generation)));
   }, [sort, fetchPage]);
+
+  // Fetch each below-fold section as it approaches the viewport.
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            requestSection(entry.target.id.replace('browse-', '') as DiscoverType);
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { rootMargin: '1000px 0px' },
+    );
+    for (const source of SOURCES) {
+      if (requestedRef.current.has(source.type)) continue;
+      const node = document.getElementById(`browse-${source.type}`);
+      if (node) observer.observe(node);
+    }
+    return () => observer.disconnect();
+  }, [requestSection]);
 
   const showMore = useCallback(
     async (type: DiscoverType) => {
@@ -139,12 +180,13 @@ export function DiscoverBrowse({ showFavorites }: { showFavorites?: boolean }) {
   );
 
   const jumpTo = useCallback((type: DiscoverType) => {
+    requestSection(type);
     setActiveChip(type);
     const node = document.getElementById(`browse-${type}`);
     if (!node) return;
     const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     node.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-  }, []);
+  }, [requestSection]);
 
   // Scrollspy: highlight the chip of the section currently in view.
   useEffect(() => {
@@ -213,7 +255,7 @@ export function DiscoverBrowse({ showFavorites }: { showFavorites?: boolean }) {
             >
               {chip(source.type)}
               {section?.loaded && section.total > 0 && (
-                <span className="font-mono text-[11px] tabular-nums opacity-65 max-sm:text-[10px]">{section.total.toLocaleString(locale === 'zh' ? 'zh-CN' : locale)}</span>
+                <span className="font-mono text-[11px] tabular-nums text-zinc-600 dark:text-zinc-400 max-sm:text-[10px]">{section.total.toLocaleString(locale === 'zh' ? 'zh-CN' : locale)}</span>
               )}
             </button>
           );
@@ -274,7 +316,7 @@ export function DiscoverBrowse({ showFavorites }: { showFavorites?: boolean }) {
                 )}
               </div>
               {(source.type === 'model' || source.type === 'dataset') && (
-                <p className="mt-2 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                <p className="mt-2 font-mono text-[11px] text-zinc-600 dark:text-zinc-400">
                   {t('hfTrendingVia')}
                 </p>
               )}

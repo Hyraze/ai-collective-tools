@@ -9,6 +9,8 @@ vi.mock('posthog-js', () => ({
 
 describe('analytics', () => {
   beforeEach(() => {
+    // Analytics loads on idle; run idle callbacks immediately in tests.
+    vi.stubGlobal('requestIdleCallback', (cb: IdleRequestCallback) => { cb({ didTimeout: false, timeRemaining: () => 50 }); return 1; });
     vi.resetModules();
     initMock.mockClear();
     captureMock.mockClear();
@@ -16,6 +18,7 @@ describe('analytics', () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
   });
 
   it('does not init or throw when no key is configured', async () => {
@@ -51,7 +54,7 @@ describe('analytics', () => {
     expect(initMock).toHaveBeenCalledTimes(1);
     expect(initMock).toHaveBeenCalledWith(
       'phc_test',
-      expect.objectContaining({ persistence: 'memory' }),
+      expect.objectContaining({ persistence: 'memory', disable_surveys: true, advanced_disable_flags: true }),
     );
     expect(captureMock).toHaveBeenCalledWith('tool_click', { tool: 'x' });
   });

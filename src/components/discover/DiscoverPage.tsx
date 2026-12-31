@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import SEO from '@/components/SEO';
@@ -9,7 +9,8 @@ import { SearchResults } from './SearchResults';
 import { DiscoverBrowse } from './DiscoverBrowse';
 import { DiscoverSections } from './DiscoverSections';
 import { HOME_DESCRIPTION } from '../../../ssr/site-content.mjs';
-import SavedFavorites from '../SavedFavorites';
+// Lazy: favorites/collections pull zod — keep it out of the homepage bundle.
+const SavedFavorites = lazy(() => import('../SavedFavorites'));
 import { useLocale } from '@/lib/i18n';
 
 /**
@@ -54,7 +55,7 @@ export default function DiscoverPage() {
             {query.trim() ? (
               <SearchResults query={query} showFavorites={showFavorites} />
             ) : (
-              <SavedFavorites />
+              <Suspense fallback={null}><SavedFavorites /></Suspense>
             )}
           </div>
         )}

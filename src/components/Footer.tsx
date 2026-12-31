@@ -22,7 +22,7 @@ const DigestSignup: React.FC = () => {
   const [email,setEmail]=useState(''); const [msg,setMsg]=useState('');
   return <form className="mt-5" onSubmit={async e=>{e.preventDefault();try{const r=await fetch('/api/digest/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});setMsg(r.ok?'You are in. First digest Friday.':'Check that email and try again.');if(r.ok)setEmail('')}catch{setMsg('Could not save right now.')}}}>
     <label htmlFor="digest-email" className="text-sm font-bold text-zinc-100">5 verified AI tools & MCP servers every Friday</label>
-    <div className="mt-2 flex max-w-sm gap-2"><input id="digest-email" type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@company.com" className="min-h-11 min-w-0 flex-1 rounded-md border border-white/20 bg-white/5 px-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus-visible:outline-2 focus-visible:outline-amber-400"/><button className="min-h-11 shrink-0 rounded-md bg-amber-400 px-4 text-sm font-black text-zinc-950">Join</button></div>
+    <div className="mt-2 flex max-w-sm gap-2"><input id="digest-email" type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@company.com" className="min-h-11 min-w-0 flex-1 rounded-md border border-white/20 bg-white/5 px-3 text-sm text-zinc-100 placeholder:text-zinc-400 focus-visible:outline-2 focus-visible:outline-amber-400"/><button className="min-h-11 shrink-0 rounded-md bg-amber-400 px-4 text-sm font-black text-zinc-950">Join</button></div>
     <p role="status" className="mt-2 text-xs text-zinc-400">{msg||'No sponsored fluff. Unsubscribe anytime.'}</p>
     <p className="mt-2 flex gap-3 text-xs"><a className="text-zinc-400 hover:text-amber-300" href="/feed/mcp.xml">Latest MCP RSS</a><a className="text-zinc-400 hover:text-amber-300" href="/feed/oss.xml">Open source RSS</a></p>
   </form>;
@@ -47,7 +47,7 @@ const Footer: React.FC = () => {
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-zinc-400">
             {t('footerTagline')}
           </p>
-          <p className="mt-4 font-mono text-xs text-zinc-500">{t('footerMeta')}</p>
+          <p className="mt-4 font-mono text-xs text-zinc-400">{t('footerMeta')}</p>
           <SocialLinks className="mt-5" /><DigestSignup />
         </div>
 
@@ -92,7 +92,7 @@ const Footer: React.FC = () => {
         </nav>
       </div>
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-[1440px] flex-col items-start gap-2 px-4 py-4 text-xs text-zinc-500 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-[1440px] flex-col items-start gap-2 px-4 py-4 text-xs text-zinc-400 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-6 lg:px-8">
           <p>© {currentYear} Collective AI Tools. {t('builtOpen')}</p>
           <Link className="inline-flex min-h-10 items-center hover:text-amber-300" to="/privacy">
             {t('yourDataRights')}

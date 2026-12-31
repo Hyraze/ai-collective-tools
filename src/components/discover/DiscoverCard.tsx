@@ -31,6 +31,19 @@ export function DiscoverCard({
   const favorited = isFavorite(item.title);
   const [copied, setCopied] = useState(false);
   const onClick = () => captureEvent('discover_click', { type: item.type, id: item.id, title: item.title });
+  // Slim prompt rows ship without content; fetch the single prompt on copy.
+  const copyPrompt = async () => {
+    let content = item.prompt?.content;
+    if (!content) {
+      const res = await fetch(`/api/prompts?limit=1&id=${encodeURIComponent(item.id)}`);
+      if (!res.ok) return;
+      content = (await res.json())?.prompts?.[0]?.content;
+    }
+    if (!content) return;
+    await navigator.clipboard?.writeText(content);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  };
   const tags = item.tags.filter(
     (tag) => tag.toLowerCase() !== item.meta?.toLowerCase() && tag.toLowerCase() !== item.pricing?.toLowerCase(),
   );
@@ -130,8 +143,8 @@ export function DiscoverCard({
         )}
         {item.stats?.length ? (
           <span className="hidden flex-wrap justify-end gap-1 lg:flex">{item.stats.map((s)=><span key={s} className="rounded-full border border-black/10 px-2 py-0.5 text-[11px] font-semibold text-zinc-700 dark:border-white/10 dark:text-zinc-300">{s}</span>)}</span>
-        ) : item.type === 'prompt' && item.prompt ? (
-          <button type="button" onClick={(e)=>{e.preventDefault();e.stopPropagation();void navigator.clipboard?.writeText(item.prompt!.content).then(()=>{setCopied(true);window.setTimeout(()=>setCopied(false),1800);}).catch(()=>{});}} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/10 px-3 text-[13px] font-bold text-zinc-800 transition-transform duration-100 hover:border-amber-500 active:scale-95 dark:border-white/10 dark:text-zinc-100">
+        ) : item.type === 'prompt' ? (
+          <button type="button" onClick={(e)=>{e.preventDefault();e.stopPropagation();void copyPrompt().catch(()=>{});}} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/10 px-3 text-[13px] font-bold text-zinc-800 transition-transform duration-100 hover:border-amber-500 active:scale-95 dark:border-white/10 dark:text-zinc-100">
             {copied ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : <Copy aria-hidden="true" className="h-3.5 w-3.5" />}{copied ? 'Copied' : t('copy')}
           </button>
         ) : (

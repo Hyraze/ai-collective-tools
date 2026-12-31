@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { DiscoverCard } from './DiscoverCard';
@@ -51,12 +51,25 @@ function Rows({ items }: { items: DiscoverItem[] }) {
   );
 }
 
-/** Below-feed discovery: categories + free tools, fetched on mount (no loading text). */
+/** Below-feed discovery: categories + free tools, fetched near viewport (no loading text). */
 export function DiscoverSections() {
   const { locale, t } = useLocale();
   const [categories, setCategories] = useState<Category[]>([]);
   const [free, setFree] = useState<DiscoverItem[]>([]);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [nearViewport, setNearViewport] = useState(typeof IntersectionObserver === 'undefined');
+  // Below the fold: don't fetch filters/free until the visitor scrolls near.
   useEffect(() => {
+    if (nearViewport || !rootRef.current) return;
+    const observer = new IntersectionObserver(
+      (entries) => { if (entries.some((e) => e.isIntersecting)) setNearViewport(true); },
+      { rootMargin: '1000px 0px' },
+    );
+    observer.observe(rootRef.current);
+    return () => observer.disconnect();
+  }, [nearViewport]);
+  useEffect(() => {
+    if (!nearViewport) return;
     const controller = new AbortController();
     const { signal } = controller;
     fetch('/api/filters', { signal })
@@ -82,10 +95,10 @@ export function DiscoverSections() {
       setFree(merged);
     });
     return () => controller.abort();
-  }, []);
+  }, [nearViewport]);
 
   return (
-    <div className="mt-12 grid gap-10 lg:grid-cols-2">
+    <div ref={rootRef} className="mt-12 grid gap-10 lg:grid-cols-2">
       <section aria-labelledby="browse-categories">
         <div className="flex items-end justify-between gap-3">
           <h2 id="browse-categories" className="text-xl font-black tracking-tight text-zinc-950 dark:text-zinc-50">{t('browseCategories')}</h2>

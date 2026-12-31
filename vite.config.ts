@@ -68,6 +68,9 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
+    // Modern browsers only: skip legacy polyfill transforms (Lighthouse
+    // flagged transpiled Baseline features in our own chunks).
+    target: 'es2022',
     sourcemap: true
   }
 })

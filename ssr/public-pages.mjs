@@ -71,8 +71,16 @@ const array = value => {
 // Hydration snapshot for /prompts: first page of 10 (Fabric-first, sorted
 // server-side) + total. Load more/search/filter fetch further pages.
 export const trimPromptsSnapshot = (endpoint, data) => {
-  if (!endpoint.startsWith('/api/prompts?limit=10') || !Array.isArray(data?.prompts))
-    return data;
+  if (!Array.isArray(data?.prompts)) return data;
+  // Homepage rows never need full prompt content in the hydration snapshot
+  // (56KB for 6 rows); copy/modal fetch the single prompt on demand.
+  if (endpoint.startsWith('/api/prompts?limit=6')) {
+    return {
+      ...data,
+      prompts: data.prompts.map(({ content, externalId, __v, status, isPublic, ...rest }) => rest),
+    };
+  }
+  if (!endpoint.startsWith('/api/prompts?limit=10')) return data;
   return {
     ...data,
     prompts: data.prompts.slice(0, 10),
@@ -433,7 +441,7 @@ async function loadBasePublicPage(path, getJson, query = {}, locale = 'en') {
       const [tools, mcp, prompts, skills, repos, stats] = await Promise.all([
         getJson(withAiToolsLang('/api/ai-tools?limit=6&sort=popular', locale)),
         getJson(withAiToolsLang('/api/mcp?limit=6&sort=popular', locale)).catch(() => null),
-        getJson('/api/prompts?limit=6&sort=rating').catch(() => null),
+        getJson('/api/prompts?limit=6&sort=rating&slim=1').catch(() => null),
         getJson('/api/skills').catch(() => null),
         getJson('/api/trending-repos').catch(() => null),
         getJson('/api/stats').catch(() => null),

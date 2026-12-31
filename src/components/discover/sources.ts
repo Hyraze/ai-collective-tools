@@ -11,7 +11,7 @@ import {
 } from '@/lib/huggingFaceTrending';
 
 type McpRaw = MCPServer;
-interface PromptRaw { _id: string; title: string; description?: string; content: string; tags?: string[]; source?: string; rating?: number; createdAt?: string; userId?: { _id: string; name: string } }
+interface PromptRaw { _id: string; title: string; description?: string; content?: string; tags?: string[]; source?: string; rating?: number; createdAt?: string; userId?: { _id: string; name: string } }
 interface SkillRaw { id: string; name: string; description: string; repo: string; tags?: string[]; category?: string; stars?: number; isOfficial?: boolean; logoUrl?: string }
 interface RepoRaw { title: string; link: string; description: string; language?: string; stars?: string; isoDate?: string }
 
@@ -30,11 +30,14 @@ export function adaptMcp(m: McpRaw): DiscoverItem {
 
 export function adaptPrompt(p: PromptRaw): DiscoverItem {
   const curated = p.source === 'anthropic' || p.source === 'fabric';
-  // Carry full content: /prompts modal opens from router state instantly
-  // instead of waiting for the limit=500 list fetch.
-  const prompt = { _id: p._id, title: p.title, description: p.description, content: p.content ?? '', tags: p.tags ?? [], source: p.source ?? 'user', rating: p.rating ?? 0, createdAt: p.createdAt, userId: p.userId };
+  // Slim list rows carry no content (homepage payload); the prompt object
+  // is only attached when full content is present, so the /prompts modal
+  // opens instantly from state or deep-link fetches the single prompt.
+  const prompt = p.content
+    ? { _id: p._id, title: p.title, description: p.description, content: p.content, tags: p.tags ?? [], source: p.source ?? 'user', rating: p.rating ?? 0, createdAt: p.createdAt, userId: p.userId }
+    : undefined;
   const tags = (p.tags ?? []).filter((tag) => !/^(fabric|ai|system|anthropic|prompt)$/i.test(tag.trim()));
-  return { id: p._id, type: 'prompt', title: p.title, subtitle: clean(p.description ?? p.content?.slice(0, 120)), tags, href: `/prompts?prompt=${encodeURIComponent(p._id)}`, external: false, meta: tags[0], createdAt: p.createdAt, prompt, ...(curated ? { verified: true } : {}) };
+  return { id: p._id, type: 'prompt', title: p.title, subtitle: clean(p.description ?? p.content?.slice(0, 120)), tags, href: `/prompts?prompt=${encodeURIComponent(p._id)}`, external: false, meta: tags[0], createdAt: p.createdAt, ...(prompt ? { prompt } : {}), ...(curated ? { verified: true } : {}) };
 }
 
 export function adaptSkill(s: SkillRaw): DiscoverItem {
@@ -143,12 +146,12 @@ export const SOURCES: Source[] = [
   {
     type: 'prompt', label: 'Prompts', seeAllHref: '/prompts',
     async searchItems(q, signal) {
-      const j = await getJson(`/api/prompts?limit=${SEARCH_LIMIT}&search=${enc(q)}`, signal);
+      const j = await getJson(`/api/prompts?limit=${SEARCH_LIMIT}&search=${enc(q)}&slim=1`, signal);
       return (j.prompts ?? []).map(adaptPrompt);
     },
     async browseItems(signal, sort, page = 1, limit = BROWSE_LIMIT) {
       const s = sort === 'newest' ? 'newest' : 'rating';
-      const j = await getJson(`/api/prompts?limit=${limit}&page=${page}&sort=${s}`, signal);
+      const j = await getJson(`/api/prompts?limit=${limit}&page=${page}&sort=${s}&slim=1`, signal);
       const items = (j.prompts ?? []).map(adaptPrompt);
       const total = j.total ?? items.length;
       return { items, total, hasMore: j.totalPages ? page < j.totalPages : page * limit < total };

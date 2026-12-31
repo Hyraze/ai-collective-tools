@@ -47,7 +47,8 @@ const reducedMotion = () =>
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-type Anime = typeof import('animejs');
+// Only animate/stagger are used — named picks let Rollup tree-shake the rest of anime.js.
+type Anime = Pick<typeof import('animejs'), 'animate' | 'stagger'>;
 
 export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string }) {
   const { locale, t } = useLocale();
@@ -75,7 +76,8 @@ export function SearchHomeHero({ initialQuery = '' }: { initialQuery?: string })
     if (reducedMotion()) return;
     let cancelled = false;
     let blinkTimer: number | undefined;
-    void import('animejs').then((anime) => {
+    void import('animejs').then(({ animate, stagger }) => {
+      const anime: Anime = { animate, stagger };
       if (cancelled || !rootRef.current) return;
       animeRef.current = anime;
       const root = rootRef.current;

@@ -37,8 +37,10 @@ vi.mock('@/lib/analytics', () => ({ captureEvent: vi.fn() }));
 vi.mock('@/components/pwa/CatLoading', () => ({ default: () => <div>cat-loading</div> }));
 
 beforeEach(() => {
+  // Sections fetch when they near the viewport: report everything visible.
   vi.stubGlobal('IntersectionObserver', class {
-    observe() {}
+    constructor(private cb: IntersectionObserverCallback) {}
+    observe(el: Element) { this.cb([{ isIntersecting: true, target: el } as IntersectionObserverEntry], this as unknown as IntersectionObserver); }
     disconnect() {}
     unobserve() {}
   });

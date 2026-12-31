@@ -3,10 +3,11 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Loader2, Github } from 'lucide-react';
 import { GoogleLogin } from '@react-oauth/google';
+import { GoogleAuthProvider } from './auth/GoogleAuthProvider';
 import { useLocale } from '../lib/i18n';
 import { AUTH_REDIRECT_KEY, clearAuthRedirect, resolveAuthTarget, storeAuthRedirect } from '../lib/authRedirect';
 
-export default function Register() {
+function RegisterForm() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -216,5 +217,13 @@ export default function Register() {
         </form>
       </div>
     </div>
+  );
+}
+
+export default function Register() {
+  return (
+    <GoogleAuthProvider>
+      <RegisterForm />
+    </GoogleAuthProvider>
   );
 }
