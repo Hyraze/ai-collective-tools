@@ -488,5 +488,6 @@ User-agent: Bytespider
 # Training crawler: use llms.txt / public pages via search or user retrieval instead.
 Disallow: /
 
+Agentmap: https://collectiveai.tools/.well-known/ard.json
 Sitemap: https://collectiveai.tools/sitemap.xml
 Sitemap: https://collectiveai.tools/sitemap-pages.xml

@@ -13,7 +13,7 @@ export function createPreviewServer({ fetchImpl = globalThis.fetch, dist = resol
   const render = createPublicHandler({ readTemplate, fetchImpl, renderApp });
   const renderText = createTextHandler({ fetchImpl });
   const renderBadge = createBadgeHandler({ fetchImpl });
-  const textKinds = { '/llms.txt': 'llms', '/llms-full.txt': 'llms-full', '/sitemap.xml': 'sitemap', '/ai-data.json': 'ai-data', '/ai-manifest.json': 'ai-manifest', '/blog/rss.xml': 'blog-rss', '/feed/mcp.xml': 'mcp-rss', '/feed/oss.xml': 'oss-rss' };
+  const textKinds = { '/llms.txt': 'llms', '/llms-full.txt': 'llms-full', '/sitemap.xml': 'sitemap', '/ai-data.json': 'ai-data', '/ai-manifest.json': 'ai-manifest', '/.well-known/ai-catalog.json': 'ai-catalog', '/.well-known/ard.json': 'ard', '/.well-known/mcp-server-card.json': 'mcp-server-card', '/blog/rss.xml': 'blog-rss', '/feed/mcp.xml': 'mcp-rss', '/feed/oss.xml': 'oss-rss' };
   return createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost');

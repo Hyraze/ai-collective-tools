@@ -1,6 +1,7 @@
 import { createApiClient } from './api-client.mjs';
 import { buildLlmsFullTxt, buildLlmsTxt } from './llms.mjs';
 import { buildSitemapXml } from './sitemap.mjs';
+import { buildArdManifest, buildMcpServerCard } from './ard.mjs';
 import { buildBlogRssXml } from './blog.mjs';
 import { loadBlogPosts } from './blog-loader.mjs';
 import { SITE, SITE_NAME, SITE_SUMMARY } from './site-content.mjs';
@@ -15,6 +16,9 @@ const CANONICAL_PATHS = {
   sitemap: '/sitemap.xml',
   'ai-data': '/ai-data.json',
   'ai-manifest': '/ai-manifest.json',
+  ard: '/.well-known/ard.json',
+  'ai-catalog': '/.well-known/ai-catalog.json',
+  'mcp-server-card': '/.well-known/mcp-server-card.json',
   'blog-rss': '/blog/rss.xml',
   'mcp-rss': '/feed/mcp.xml',
   'oss-rss': '/feed/oss.xml',
@@ -25,6 +29,9 @@ const CONTENT_TYPES = {
   sitemap: 'application/xml; charset=utf-8',
   'ai-data': 'application/json; charset=utf-8',
   'ai-manifest': 'application/json; charset=utf-8',
+  ard: 'application/ai-catalog+json; charset=utf-8',
+  'ai-catalog': 'application/ai-catalog+json; charset=utf-8',
+  'mcp-server-card': 'application/mcp-server-card+json; charset=utf-8',
   'blog-rss': 'application/rss+xml; charset=utf-8',
   'mcp-rss': 'application/rss+xml; charset=utf-8',
   'oss-rss': 'application/rss+xml; charset=utf-8',
@@ -89,6 +96,9 @@ const escXml=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace
 export function buildListingRssXml({title,path,items,link}){return ['<?xml version="1.0" encoding="UTF-8"?>','<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">','<channel>',`<title>${escXml(title)}</title>`,`<link>${SITE}${path}</link>`,`<description>${escXml(title)} — pricing checked, rank earned.</description>`,`<atom:link href="${SITE}${path}" rel="self" type="application/rss+xml"/>`,...items.map(i=>`<item><title>${escXml(i.name)}</title><link>${SITE}${link(i)}</link><guid>${SITE}${link(i)}</guid><description>${escXml(i.description||'')}</description>${i.addedDate||i.createdAt?`<pubDate>${new Date(i.addedDate||i.createdAt).toUTCString()}</pubDate>`:''}</item>`),'</channel>','</rss>'].join('\n')}
 
 const builders = {
+  ard: async () => buildArdManifest(),
+  'ai-catalog': async () => buildArdManifest(),
+  'mcp-server-card': async () => buildMcpServerCard(),
   llms: async getJson => buildLlmsTxt(await loadStats(getJson)),
   'llms-full': async getJson => {
     const [{ tools, total }, stats] = await Promise.all([

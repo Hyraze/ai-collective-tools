@@ -234,6 +234,18 @@
       "destination": "/api/render-text?kind=ai-manifest"
     },
     {
+      "source": "/.well-known/ai-catalog.json",
+      "destination": "/api/render-text?kind=ai-catalog"
+    },
+    {
+      "source": "/.well-known/ard.json",
+      "destination": "/api/render-text?kind=ard"
+    },
+    {
+      "source": "/.well-known/mcp-server-card.json",
+      "destination": "/api/render-text?kind=mcp-server-card"
+    },
+    {
       "source": "/(.*)",
       "destination": "/app-shell.html"
     }

@@ -154,6 +154,7 @@ const dataSection = () =>
     link('Filters endpoint', `${SITE}/api/filters`, 'Categories, pricing tiers, and tags.'),
     link('Stats endpoint', `${SITE}/api/stats`, 'Live counts of tools and MCP servers.'),
     link('Machine-readable facts', `${SITE}/ai-data.json`, 'Counts, endpoints, and positioning in JSON.'),
+    link('ARD manifest', `${SITE}/.well-known/ai-catalog.json`, 'Agentic Resource Discovery catalog (also at /.well-known/ard.json): MCP server card, OpenAPI, agent docs, guides and sitemap entries.'),
     link('Sitemap', `${SITE}/sitemap.xml`),
   ]);
 
