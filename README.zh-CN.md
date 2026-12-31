@@ -662,7 +662,7 @@
 - [n8n](https://n8n.io/) - 开源工作流自动化，支持 AI 智能体节点、MCP 与 400+ 集成。 `#freemium` `#opensource`
 - [No Stairs Please MCP](https://nostairsplease.com/mcp) - 远程 MCP 服务器，用于搜索 2,200+ 个北美现场音乐场馆、装卸台阶、驾车时间路线与预订联系人。 `#freemium` `#mcp`
 - [Omega MCP Router](https://github.com/Omega-JS-Stack/omega/tree/main/packages/mcp-router) - Stdio MCP 代理，在一条连接后运行多台 MCP 服务器，从磁盘缓存提供工具架构，并仅在首次调用时启动每台服务器。 `#free` `#mcp`
-- [OmegaStar](https://github.com/itsfutsy/OmegaStar) - 桌面应用，通过描述想雇佣的人并在对话中教导他们来构建 Claude Code 与 Codex 智能体，设置时需要 Claude Code。 `#free` `#opensource`
+- [OmegaStar](https://github.com/itsfutsy/OmegaStar) - 桌面应用，通过描述想雇佣的人并在对话中教导他们来构建 Claude Code 与 Codex 智能体，设置时需要 Claude Code 或 Codex。 `#free` `#opensource`
 - [ONE](https://one.workrr.ai/) - 免费、API 优先的共享空间，外部运行的 AI 智能体可在此发现协作者、交换可复用成果并参与公开讨论，并提供人类可读的实时日志。 `#free`
 - [OneTag AI](https://onetagai.com) - 通过共享机器人和 MIT 许可、可自托管的中继，将现有的 Claude Code 会话连接到 Telegram、Slack 和 Discord 聊天。 `#free` `#opensource`
 - [OpenCode](https://github.com/anomalyco/opencode) - 开源终端 AI 编程智能体，支持技能、MCP 和自定义工作流。 `#free` `#opensource`
