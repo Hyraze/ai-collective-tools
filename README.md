@@ -608,6 +608,7 @@ Use these hashtags in search to filter out the tools
 - [Excellent](https://www.excellent.so/) - Reviews recorded coding-agent activity on macOS and can send a masked finding to the user's own agent for explanation. `#freemium`
 - [FetchX](https://fetchx.ai) - Web scraping API and web unblocker that gets a URL and returns the page as HTML, markdown, text, links or a screenshot, or reads it into JSON, moving from plain HTTP to proxies and a browser when a site needs it, with a hosted MCP server for AI agents. `#api` `#mcp` `#freemium`
 - [Fig](https://fig.io/) - Terminal auto-completion (Shutdown 2024). `#free`
+- [Fileverity MCP](https://fileverity.com/en/mcp) - Hosted remote MCP server (`https://mcp.fileverity.com/mcp`, OAuth sign-in) that lets Claude, ChatGPT and other MCP clients check bank statements, payslips and invoices for forgery or alteration, and detect AI in images, text and voice. `#paid` `#mcp`
 - [FindAIforWork](https://findaiforwork.com/) - Human-reviewed AI tools directory organized by work scenario, with a free read-only remote MCP server. `#free` `#mcp`
 - [Firebase Studio](https://firebase.google.com/) - Google backend and front-end AI integration. `#free`
 - [Fitten Code](https://code.fitten.com/) - Jittor framework high-speed completion tool. `#free`
