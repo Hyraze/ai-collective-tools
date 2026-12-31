@@ -843,6 +843,7 @@
 
 ## 实验
 
+- [DSH Explore](https://dshapp.ai/?lang=zh) - 在浏览器里试玩 Beacon AI Labs 互动 AI 作品库中的游戏和 3D 场景，还可选装 DeepSeek Harness 插件，为支持改编的作品起草提示词。 `#free`
 - [Google Labs](https://labs.google/) - Google 的早期体验 AI 实验中心，包括 Whisk、NotebookLM 和其他原型工具。 `#free`
 - [Hey Data](https://heydata.org/) - 个性化提示词框架与快捷方式套件，适用于 Apple 设备，可用 ChatGPT 替代 Siri。 `#paid`
 
