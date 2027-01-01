@@ -872,7 +872,7 @@ Use these hashtags in search to filter out the tools
 
 ## Experiments
 
-- [DSH Explore](https://dshapp.ai/) - Try interactive AI projects in a browser and draft prompts for supported remixes in DeepSeek Harness. `#free`
+- [DSH Explore](https://dshapp.ai/) - Play AI games and try 3D scenes in Beacon AI Labs' web gallery, with an optional DeepSeek Harness plugin for remix prompts on supported projects. `#free`
 - [Google Labs](https://labs.google/) - Google's hub for early-access AI experiments, including Whisk, NotebookLM, and other prototype tools. `#free`
 - [Hey Data](https://heydata.org/) - Personalized prompt framework and shortcut suite for Apple devices that replaces Siri with ChatGPT. `#paid`
 
