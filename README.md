@@ -626,6 +626,7 @@ Use these hashtags in search to filter out the tools
 - [Grok Build](https://cursor.com) - Formerly Cursor, an AI coding editor and agent that edits, runs and reviews code across a whole repository. `#freemium`
 - [Groq](https://groq.com/) - Ultra-fast LLM inference API with free tier for Llama, Mixtral, and Gemma models. `#freemium`
 - [Heabsy](https://heabsy.com/) - OpenAI- and Anthropic-compatible inference API for open models, with an EEA tier on dedicated GPUs in EEA data centres and zero data retention. `#paid`
+- - [Jarbird](https://jarbird.com) - OpenRouter-compatible API for Claude and GPT models that routes across independent inference providers at lower token cost (free starter credits, pay-as-you-go capped at OpenRouter list price). `#freemium`
 - [Hemmingway Cloud](https://cloud.hemmingway.io/) - OpenAI-compatible inference API serving Qwen4-35B (1M context, 1,500 tok/s) and Hemmingway-1.5 writing models with zero data retention, plus a remote MCP server and MIT TypeScript/Python SDKs. `#freemium` `#api` `#mcp`
 - [HeyCLI](https://heycli.com/) - Natural language execution for Linux terminals. `#paid`
 - [Hocoos](https://hocoos.com/) - AI-driven no-code website construction tool. `#paid`
