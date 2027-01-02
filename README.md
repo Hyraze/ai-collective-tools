@@ -734,6 +734,7 @@ Use these hashtags in search to filter out the tools
 - [TensorFlow](https://www.tensorflow.org) - Google's open-source machine-learning platform for building, training and deploying models across servers, browsers and mobile devices. `#free` `#opensource`
 - [The Enso Method](https://github.com/EnsoDynamics/enso-method) - Agent skills for Claude Code and Codex that record business assumptions with evidence and confidence, and preserve requirements as the source of truth. `#free` `#opensource`
 - [TheGitAI](https://thegit.ai/) - AI coding agent (CLI, desktop) with Chrome and computer use on Linux (Wayland, X11), macOS and Windows 11. `#paid` `#agents`
+- [Thermal Engineering MCP by MAZELU Heat Exchange](https://www.wxjnhr.com/en/flange-match-dxf.html) - Keyless Streamable HTTP MCP server (`https://mcp.wxjnhr.com/mcp`) and browser tools for DN25–DN300 five-standard flange bolt-circle matching, acid dew-point calculation, and replacement coil checks. `#free` `#mcp` `#opensource`
 - [TinyTools](https://tinytools-smoky.vercel.app/) - Free single-purpose browser-based utilities (AI Background Remover that runs locally, OG Image Generator, AI Robots.txt Generator, SEO Meta Tag Generator, AI Cost Calculator, AI Content Disclosure for EU AI Act, favicon and color palette generators, domain name generator). Open source, no signup. `#free` `#opensource`
 - [Trae](https://trae.ai/) - AI-native IDE with Builder patterns. `#free`
 - [Together AI](https://together.ai/) - Fast inference platform for open-source models with developer APIs and fine-tuning. `#freemium`
