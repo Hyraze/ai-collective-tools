@@ -9,7 +9,7 @@ import { SITE, SITE_NAME, SITE_SUMMARY } from './site-content.mjs';
 const TOOLS_PAGE_SIZE = 1000;
 const MAX_PAGES = 5;
 const MAX_TOOLS = 5000;
-const CACHE = 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400';
+const CACHE = 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400';
 const CANONICAL_PATHS = {
   llms: '/llms.txt',
   'llms-full': '/llms-full.txt',
