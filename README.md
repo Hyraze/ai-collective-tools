@@ -826,6 +826,7 @@ Use these hashtags in search to filter out the tools
 - [AI Code Detector](https://ai-code-detector.com/for-teachers) - Detects AI-generated code in student submissions with per-file likelihood scores, batch ZIP analysis, and PDF/CSV reports. `#freemium` `#education`
 - [AI University Hall](https://www.aidaxue.com/) - iFlytek programming and AI training platform. `#free`
 - [Alibaba Cloud Path](https://www.alibabagroup.com/) - 871 class hours and 26 free courses. `#free`
+- [Cert Coach](https://szymonpaluch.com/certified-ai-consultant-program/skill) - Practise for Claude certifications in your AI assistant with unofficial quizzes that save progress locally and bring back missed questions. `#education` `#free`
 - [ClassPoint AI](https://www.classpoint.io/) - AI tool for teachers to generate questions out of any PowerPoint slide. `#free`
 - [ClipDish](https://apps.apple.com/us/app/clipdish-simplify-cooking/id1465427291) - AI-Enhanced Recipe Revolution with ClipDish `#paid`
 - [Copyleaks](https://copyleaks.com) - Plagiarism and AI-content detection for schools and enterprises, with LMS integrations and an API. `#paid`
