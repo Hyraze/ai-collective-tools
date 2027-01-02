@@ -234,6 +234,7 @@ Use these hashtags in search to filter out the tools
 
 ## Business
 
+- [BharatMCP](https://bharatmcp.dev/) - Hosted remote MCP server connecting AI agents to 278 Indian business apps for payments, shipping, GST, CRM and ERP. `#free` `#mcp`
 - [ClickUp](https://clickup.com/) - All of your work in one place: Tasks, Docs, Chat, Goals, & more. `#free`
 - [Cookup.ai](https://cookup.ai/) - AI apps for every usecase `#free`
 - [DeskDay](https://deskday.ai/) - Revolutionizing IT Support for MSPs `#paid`
