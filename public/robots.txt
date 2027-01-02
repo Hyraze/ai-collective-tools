@@ -2,6 +2,7 @@
 # Search and user-initiated retrieval are welcome; model-training crawlers are not.
 
 User-agent: *
+Crawl-delay: 5
 Disallow: /api/
 Allow: /api/ai-tools$
 Allow: /api/ai-tools?
@@ -26,6 +27,9 @@ Allow: /llms-full.txt$
 Allow: /ai-data.json$
 Allow: /ai-manifest.json$
 Allow: /
+Disallow: /*?*
+Disallow: /badge-v2/
+Disallow: /widget/
 Disallow: /admin
 Disallow: /dashboard
 Disallow: /login
@@ -77,6 +81,9 @@ Allow: /llms-full.txt$
 Allow: /ai-data.json$
 Allow: /ai-manifest.json$
 Allow: /
+Disallow: /*?*
+Disallow: /badge-v2/
+Disallow: /widget/
 Disallow: /admin
 Disallow: /dashboard
 Disallow: /login
@@ -128,6 +135,9 @@ Allow: /llms-full.txt$
 Allow: /ai-data.json$
 Allow: /ai-manifest.json$
 Allow: /
+Disallow: /*?*
+Disallow: /badge-v2/
+Disallow: /widget/
 Disallow: /admin
 Disallow: /dashboard
 Disallow: /login
@@ -179,6 +189,9 @@ Allow: /llms-full.txt$
 Allow: /ai-data.json$
 Allow: /ai-manifest.json$
 Allow: /
+Disallow: /*?*
+Disallow: /badge-v2/
+Disallow: /widget/
 Disallow: /admin
 Disallow: /dashboard
 Disallow: /login
@@ -230,6 +243,9 @@ Allow: /llms-full.txt$
 Allow: /ai-data.json$
 Allow: /ai-manifest.json$
 Allow: /
+Disallow: /*?*
+Disallow: /badge-v2/
+Disallow: /widget/
 Disallow: /admin
 Disallow: /dashboard
 Disallow: /login
@@ -281,6 +297,9 @@ Allow: /llms-full.txt$
 Allow: /ai-data.json$
 Allow: /ai-manifest.json$
 Allow: /
+Disallow: /*?*
+Disallow: /badge-v2/
+Disallow: /widget/
 Disallow: /admin
 Disallow: /dashboard
 Disallow: /login
@@ -332,6 +351,9 @@ Allow: /llms-full.txt$
 Allow: /ai-data.json$
 Allow: /ai-manifest.json$
 Allow: /
+Disallow: /*?*
+Disallow: /badge-v2/
+Disallow: /widget/
 Disallow: /admin
 Disallow: /dashboard
 Disallow: /login
@@ -359,6 +381,7 @@ Disallow: /ja/register
 Disallow: /ja/compare/
 
 User-agent: Bingbot
+Crawl-delay: 5
 Disallow: /api/
 Allow: /api/ai-tools$
 Allow: /api/ai-tools?
@@ -383,6 +406,9 @@ Allow: /llms-full.txt$
 Allow: /ai-data.json$
 Allow: /ai-manifest.json$
 Allow: /
+Disallow: /*?*
+Disallow: /badge-v2/
+Disallow: /widget/
 Disallow: /admin
 Disallow: /dashboard
 Disallow: /login
@@ -434,6 +460,9 @@ Allow: /llms-full.txt$
 Allow: /ai-data.json$
 Allow: /ai-manifest.json$
 Allow: /
+Disallow: /*?*
+Disallow: /badge-v2/
+Disallow: /widget/
 Disallow: /admin
 Disallow: /dashboard
 Disallow: /login
@@ -486,6 +515,38 @@ Disallow: /
 
 User-agent: Bytespider
 # Training crawler: use llms.txt / public pages via search or user retrieval instead.
+Disallow: /
+
+User-agent: AhrefsBot
+# SEO scraper: no search/retrieval value, pure CDN cost.
+Disallow: /
+
+User-agent: SemrushBot
+# SEO scraper: no search/retrieval value, pure CDN cost.
+Disallow: /
+
+User-agent: MJ12bot
+# SEO scraper: no search/retrieval value, pure CDN cost.
+Disallow: /
+
+User-agent: DotBot
+# SEO scraper: no search/retrieval value, pure CDN cost.
+Disallow: /
+
+User-agent: BLEXBot
+# SEO scraper: no search/retrieval value, pure CDN cost.
+Disallow: /
+
+User-agent: DataForSeoBot
+# SEO scraper: no search/retrieval value, pure CDN cost.
+Disallow: /
+
+User-agent: Amazonbot
+# SEO scraper: no search/retrieval value, pure CDN cost.
+Disallow: /
+
+User-agent: PetalBot
+# SEO scraper: no search/retrieval value, pure CDN cost.
 Disallow: /
 
 Agentmap: https://collectiveai.tools/.well-known/ard.json

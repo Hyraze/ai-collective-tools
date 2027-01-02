@@ -108,6 +108,14 @@ describe('vercel routing', () => {
     expect(rewrite.destination).toBe(`/api/render-public?pagePath=${path}`);
   });
 
+  it('serves hashed assets immutable so repeat views skip the CDN', () => {
+    const assets = config.headers.find(h => h.source === '/assets/(.*)');
+    expect(assets.headers).toContainEqual({
+      key: 'Cache-Control',
+      value: 'public, max-age=31536000, immutable',
+    });
+  });
+
   it('bundles the text function files', () => {
     expect(config.functions['api/render-text.mjs']).toBeDefined();
   });

@@ -769,7 +769,7 @@ export function createMcpHandler(options = {}) {
     };
     if (req.method === 'GET' || req.method === 'HEAD') {
       // Human/agent discovery; CDN-cacheable, never hits the backend.
-      res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800');
+      res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800');
       return sendJson(200, {
         name: SERVER_INFO.name,
         version: SERVER_INFO.version,

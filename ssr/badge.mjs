@@ -104,7 +104,7 @@ export function createBadgeHandler({ fetchImpl = globalThis.fetch, apiOrigin = '
       }
       res.setHeader('Content-Type', type);
       res.setHeader('X-Content-Type-Options', 'nosniff');
-      res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800');
+      res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800');
       return req.method === 'HEAD' ? send(res, 200) : send(res, 200, body);
     } catch {
       res.setHeader('Cache-Control', 'no-store');

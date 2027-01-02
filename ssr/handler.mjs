@@ -54,7 +54,7 @@ export function createPublicHandler({
         page.status === 200
           ? page.degraded
             ? 'public, max-age=0, s-maxage=60, stale-while-revalidate=600'
-            : 'public, max-age=0, s-maxage=300, stale-while-revalidate=600'
+            : 'public, max-age=60, s-maxage=300, stale-while-revalidate=600'
           : 'no-store'
       );
       if (page.status === 503) res.setHeader('Retry-After', '60');
